@@ -4,7 +4,7 @@ Files the Backfill scripts write. The folder is git-ignored apart from this READ
 
 | Folder / file | Written by | What |
 |---|---|---|
-| `scan/messy_records.csv` | `cleanup/find_messy.py` (step 31) | flagged records and their issue types |
+| `scan/messy_records.csv` | `cleanup/find_messy.py` (step 33) | flagged records and their issue types |
 | `dryrun/messy_cleanup_{dryrun,before_after}.csv` | `cleanup/dry_run.py` (32) | the diff; `_before_after.csv` is what a person signs off |
 | `dryrun/messy_cleanup_{changes,summary}.csv` | `cleanup/analyse_diff.py` (33) | each change labelled, plus counts |
 | `apply/messy_cleanup_backup_<ts>.jsonl` | `cleanup/apply_cleanup.py --apply` | before-image; undo with `--restore` |

@@ -38,6 +38,7 @@ csv.field_size_limit(sys.maxsize)  # the record-level `changes` JSON can be huge
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cleanup_rules import (  # noqa: E402
     JSON_LIST_FIELDS,
+    CONTROL_RE,
     MOJIBAKE_RE,
     MULTISPACE_RE,
     PLAIN_LIST_FIELDS,
@@ -86,6 +87,7 @@ def main() -> int:
     residual_tag = residual_space = bad_target = new_moj = 0
     kept_moj = 0
     token_loss = []
+    glued = []   # info: a control char between two letters was deleted, so two word pieces were joined
     n = 0
 
     with open(args.csv_path, encoding="utf-8") as f:
@@ -130,7 +132,12 @@ def main() -> int:
 
             # --- content preservation --------------------------------------------
             if field in TEXT_FIELDS:
-                lost = tokens(visible_text(before)) - tokens(visible_text(after))
+                # The cleanup deletes control characters on purpose (a PDF hyphen shows up as \x02),
+                # so they must not count as lost text: "pro\x02teins" -> "proteins" is the fix, not a loss.
+                lost = tokens(visible_text(CONTROL_RE.sub("", before))) - tokens(visible_text(after))
+                if CONTROL_RE.search(before):
+                    for m in re.finditer(r"(\w{2,})[\x00-\x08\x0b\x0c\x0e-\x1f\x7f](\w{2,})", before):
+                        glued.append((ident, m.group(1) + "|" + m.group(2)))
                 lost = Counter({k: v for k, v in lost.items()
                                 if len(k) > 1 and not any(c in k for c in MOJIBAKE_CHARS)})
                 total = sum(lost.values())
@@ -144,6 +151,9 @@ def main() -> int:
     print(f"  pre-existing markers left alone : {kept_moj} (info: e.g. name 'Ângela')")
     print(f"  invalid target/field combos     : {bad_target}")
     print(f"  rows with possible text loss    : {len(token_loss)}")
+    print(f"  words joined by deleting a control char (info, check a few): {len(glued)}")
+    for ident, pair in glued[:args.samples]:
+        print(f"    [{ident}] {pair.replace('|', ' + ')} -> {pair.replace('|', '')}")
     token_loss.sort(reverse=True)
     for total, ident, field, toks in token_loss[:args.samples]:
         print(f"    lost {total} tokens [{ident}] {field}: {toks}")

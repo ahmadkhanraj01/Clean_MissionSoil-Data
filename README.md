@@ -6,7 +6,7 @@ The cleaned MissionSoil data pipeline. It harvests soil-knowledge records into P
 external sources ──► harvest.* (raw payloads) ──► validate.* (relational, cleaned, linked) ──► metadata.* (published)
 ```
 
-**📊 Pipeline data-flow diagram (DFD): [open the interactive page](https://claude.ai/artifact/Mjc7awFNtsZ8fHSTqD4MUH)**: all 42 steps, with the tables and files each script reads and writes, and a zoomable overview. The same page is in this repo as [`pipeline_dfd.html`](pipeline_dfd.html); download it and open it in a browser.
+**📊 Pipeline data-flow diagram (DFD): [open the interactive page](https://claude.ai/artifact/Mjc7awFNtsZ8fHSTqD4MUH)**: all 43 steps, with the tables and files each script reads and writes, and a zoomable overview. The same page is in this repo as [`pipeline_dfd.html`](pipeline_dfd.html); download it and open it in a browser.
 
 It combines three sources:
 
@@ -45,10 +45,10 @@ cp .env.template .env              # then fill in the DB settings
 ## Run
 
 ```bash
-python Pipeline/run_pipeline.py                            # list the 42 steps and their dry-run flags
+python Pipeline/run_pipeline.py                            # list the 43 steps and their dry-run flags
 python Pipeline/run_pipeline.py --run                      # dry run of every step that has one
 python Pipeline/run_pipeline.py --run --stage backfill     # dry run of one stage
-python Pipeline/run_pipeline.py --run --live --only 35     # real run of one step (asks you to type the DB name)
+python Pipeline/run_pipeline.py --run --live --only 37     # real run of one step (asks you to type the DB name)
 python Pipeline/verify_readonly.py                         # read-only check: tables/columns used by the scripts vs the DB
 MSP_READ_ONLY=1 python <any script>                        # PostgreSQL rejects every write from that process
 ```
@@ -61,18 +61,18 @@ Each run writes a log to `Pipeline/logs/`. `--keep-going` continues after a fail
 | harvest | 1–7 | `Harvesting/*` | ESDAC, EU-FarmBook, EU CAP, CORDIS, SoilWise Solr → `harvest.projects`, `harvest.items` |
 | augment | 8 | `Augmentation/Enrichment` | Crossref / DataCite / OpenAlex → missing abstracts in `harvest.items` |
 | harmonize | 9–11 | `Harmonize/` | `harvest.*` → `validate.*`; source names are made consistent through `common/sources.py` |
-| clean | 12–14 | `Augmentation/Cleanning-Scripts` | subjects, languages, duplicate records in `validate.*` |
-| types | 15–19 | `Augmentation/Resource_Types` | OGC API + DOI registries → `validate.records.resource_type` |
-| soilvoc | 20–29 | `Augmentation/SoilVoc` | SoilVoc.ttl + subjects → `validate.soilvoc`, `validate.record_soilvoc`, noise marks |
-| backfill | 30–39 | `Augmentation/Backfill` | text cleanup, abstracts ← title, `records.url`, `distributions` |
-| spatial | 40 | `Augmentation/Crossborder` | `records.spatial` bounding box → countries covered → `validate.record_crossborder` |
-| migrate | 41 | `Migration/` | `validate.*` → `metadata.*` |
+| clean | 12–15 | `Augmentation/Cleanning-Scripts` | subjects, languages, find duplicates (14), merge them (15) |
+| types | 16–21 | `Augmentation/Resource_Types` | OGC API + DOI registries → `validate.records.resource_type` |
+| soilvoc | 22–31 | `Augmentation/SoilVoc` | SoilVoc.ttl + subjects → `validate.soilvoc`, `validate.record_soilvoc`, noise marks |
+| backfill | 32–41 | `Augmentation/Backfill` | text cleanup, abstracts ← title, `records.url`, `distributions` |
+| spatial | 42 | `Augmentation/Crossborder` | `records.spatial` bounding box → countries covered → `validate.record_crossborder` |
+| migrate | 43 | `Migration/` | `validate.*` → `metadata.*` |
 
 ### What a dry run does
 
-- **Skipped (no dry run):** steps 1, 2, 4, 5, 6, 15, 24, 25 and 28. Step 42 (DOI-registry types) runs between 17 and 18. Run them on purpose with `--live --only N`.
+- **Skipped (no dry run):** steps 1, 2, 4, 5, 6, 16, 26, 27 and 30. Run them on purpose with `--live --only N`.
 - **Write, then roll back:** most other steps. They stop at the first write when `MSP_READ_ONLY=1` is set.
-- **Read only, write files:** SoilVoc 20–23, 26, 27, 29 and Backfill 30–34, 36, 39.
+- **Read only, write files:** SoilVoc 22–25, 28, 29, 31 and Backfill 32–36, 38, 41, and step 14 (duplicate finder).
 - **Manual on purpose, not in the runner:**
   - `Backfill/cleanup/apply_cleanup.py` needs a person to sign off the diff.
   - `SoilVoc/07…/make_review_sheet.py` would overwrite verdicts people filled in.
@@ -104,12 +104,12 @@ Each run writes a log to `Pipeline/logs/`. `--keep-going` continues after a fail
 
 | # | Issue | Where |
 |---|---|---|
-| 1 | ~~Migration dropped `metadata` and copied 16 tables~~ **Fixed 2026-11-20.** Step 41 now renames the old `metadata` to `metadata_backup_<ts>`, copies every `validate` table, and carries over `metadata`-only data (landcover, landuse, `recommendation_events`). Dry run by default, `--commit` to apply. Tested on a throwaway PostgreSQL, not yet on dev or stage | `Migration/migrate_validate_to_metadata.py` |
+| 1 | ~~Migration dropped `metadata` and copied 16 tables~~ **Fixed 2026-11-20.** Step 43 now renames the old `metadata` to `metadata_backup_<ts>`, copies every `validate` table, and carries over `metadata`-only data (landcover, landuse, `recommendation_events`). Dry run by default, `--commit` to apply. Tested on a throwaway PostgreSQL, not yet on dev or stage | `Migration/migrate_validate_to_metadata.py` |
 | 2 | The Solr harvester inserts `harvest.items.updated_date`, which does not exist on stage | `Harvesting/Solar_API/harvest_solr_records.py` |
 | 3 | The CORDIS harvester needs `harvest.sources`, which does not exist on stage | `Harvesting/CORDIS/` |
 | 4 | The subject cleaner turns `'4 per 1000" initiative'` into `'per 1000" initiative'` | `Augmentation/Cleanning-Scripts/clean_stage_subjects.py` |
-| 5 | No script produces `data/language_recovered.csv` or `data/detected_duplicates_for_review.json` | steps 13, 14 |
+| 5 | ~~No script produced `data/detected_duplicates_for_review.json`~~ **Fixed 2026-12-02:** step 14 (`detect_duplicates.py`) writes it. Still no script produces `data/language_recovered.csv` (optional input of step 13) | steps 13, 14 |
 | 6 | Rerunning `harmonize_all_to_validate.py` duplicates distributions, and `--sync-distributions` empties `validate.distributions` | `Harmonize/` |
-| 7 | The cleanup diff needs review: `verify_diff` reports 2 rows that may lose words | Backfill step 34 |
-| 8 | `build_url_column.py --apply` runs `ALTER TABLE`, which needs the owner of `validate.records` | Backfill step 37 |
-| 9 | `record_soilvoc` rows are deleted together with their record, so rerun SoilVoc 22–29 after a dedup (step 14) | SoilVoc |
+| 7 | ~~`verify_diff` reported 2 rows that may lose words~~ **Fixed 2026-12-02:** a deleted PDF-hyphen control character (`\x02`) was counted as lost words. Step 36 now passes and lists the words that were joined (info) | Backfill step 36 |
+| 8 | `build_url_column.py --apply` runs `ALTER TABLE`, which needs the owner of `validate.records` | Backfill step 39 |
+| 9 | `record_soilvoc` rows are deleted together with their record, so rerun SoilVoc 24–31 after a dedup (step 15) | SoilVoc |

@@ -1,5 +1,5 @@
 """
-compute_crossborder.py  (Clean_MissionSoil-Data pipeline step 40, stage "spatial")
+compute_crossborder.py  (Clean_MissionSoil-Data pipeline step 42, stage "spatial")
 
 Copied from K2X/polygons/compute_crossborder.py (2026-11-20). Changes in this copy:
   - DB settings come from the repo .env through common/db.py (DB_*1 or DB_*), and

@@ -24,7 +24,7 @@ On `msp-kh-stage` the schema is managed by Alembic (`validate.alembic_version`) 
 
 ---
 
-## `migrate_validate_to_metadata.py` (pipeline step 41)
+## `migrate_validate_to_metadata.py` (pipeline step 43)
 
 **Purpose:** publishes `validate` as `metadata`. Rewritten on 2026-11-20: the old version dropped `metadata` and copied a fixed list of 16 tables, which on stage/dev would have destroyed the tables that only `metadata` (or only the later pipeline steps) holds.
 

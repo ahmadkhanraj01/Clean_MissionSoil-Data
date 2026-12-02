@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-resolve_types_from_doi_registries.py  (pipeline step 42, runs between steps 17 and 18)
+resolve_types_from_doi_registries.py  (pipeline step 19, runs after step 18)
 --------------------------------------------------------------------------------
 Script version of notebook 05 (notebooks/05_doi_registry_type_resolution.ipynb).
 
@@ -10,7 +10,7 @@ class, and picks the side that agrees with the registry:
     msp / ogc   one side matches the registry (both match -> msp)
     neither     the registry answered, but neither side matches
     unresolved  no DOI, or no registry answer
-Output: data/msp_type_mismatches_with_correct_type.csv (read by steps 18 and 19).
+Output: data/msp_type_mismatches_with_correct_type.csv (read by steps 20 and 21).
 
 No database access. Calls are cached in data/registry_cache.json, so reruns are cheap.
 Writes only local files, so the "dry run" is the real run.
@@ -139,7 +139,7 @@ def main():
     a = ap.parse_args()
 
     if not os.path.exists(a.infile):
-        raise SystemExit(f"Input not found: {a.infile} (run steps 15-17 first)")
+        raise SystemExit(f"Input not found: {a.infile} (run steps 16-18 first)")
     df = pd.read_csv(a.infile, skipinitialspace=True)
     df.columns = df.columns.str.strip()
     for col in df.columns:

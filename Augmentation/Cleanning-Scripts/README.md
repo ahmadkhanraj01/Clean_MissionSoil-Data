@@ -69,7 +69,18 @@ Nothing in the repo produces `language_recovered.csv`; it has to be supplied.
 
 ---
 
-## `clean_and_deduplicate_kh_dev.py` (step 14)
+## `detect_duplicates.py` (step 14)
+
+Finds duplicate records and writes the review file that step 15 reads. **Read-only on the database**; it writes `data/detected_duplicates_for_review.json` and a `.csv` copy for people.
+
+| Rule | Groups records that have |
+|---|---|
+| R1 same DOI | the same DOI after removing case, the `doi.org/` prefix and a `.v2` / `/v3` version suffix |
+| R2 same work | the same normalised title (25+ characters), the same `resource_type` and the same publication year, **unless** every record in the group has a different DOI (that is a series, e.g. Zenodo datasets) |
+
+Never grouped by title alone: Practice Abstract, Project, Service, Output Management Plan, Event and Best Practices are skipped in R2, because equal titles are normal there. The winner is the record with a DOI, then the most linked rows, then the longest abstract. Result on stage (2026-12-02): 36 groups, 37 records to merge away (31 by R2, 5 by R1). Look at the CSV before running step 15 with `--commit`.
+
+## `clean_and_deduplicate_kh_dev.py` (step 15)
 
 **Purpose:** merges clusters of duplicate records listed in a review file. For each cluster:
 1. The winner gets any fields it lacks from the losers.

@@ -66,7 +66,7 @@ The data passes through three database layers in PostgreSQL (`msp-kh-dev`):
 | 18 | Crossborder `compute_crossborder.py` (`Augmentation/Crossborder`, see §10) | `validate.records.spatial`, country GeoJSON | `validate.record_crossborder` | 12–14 |
 | 19 | `migrate_validate_to_metadata.py` | `validate.*` | `metadata.*` | 12–18 |
 
-`Pipeline/run_pipeline.py` numbers the steps one script at a time: 1–14 as above, resource types 15–19, SoilVoc 20–29, backfill 30–39, crossborder 40, migration 41.
+`Pipeline/run_pipeline.py` numbers the steps one script at a time: 1–13 as above, duplicate finder 14, duplicate merge 15, resource types 16–21, SoilVoc 22–31, backfill 32–41, crossborder 42, migration 43 (2026-12-02: renumbered in run order; before that, step 42 ran between 17 and 18).
 
 ---
 
@@ -93,16 +93,16 @@ Clean_MissionSoil-Data/
 │   └── Solar_API/                    SoilWise Solr API harvester (7) + schema.org mapper
 ├── Augmentation/
 │   ├── Enrichment/                   missing abstracts from Crossref/DataCite/OpenAlex (8)
-│   ├── Cleanning-Scripts/            subjects (12), languages (13), record dedup (14)
-│   ├── Resource_Types/               resource_type fixes from OGC + DOI registries (15–19)
-│   ├── Backfill/                     text cleanup, abstracts ← title, records.url, distributions (30–39),
+│   ├── Cleanning-Scripts/            subjects (12), languages (13), duplicate finder (14), record dedup (15)
+│   ├── Resource_Types/               resource_type fixes from OGC + DOI registries (16–21)
+│   ├── Backfill/                     text cleanup, abstracts ← title, records.url, distributions (32–41),
 │   │                                 from SoilWise_metadata_backfill (without crosscheck/)
-│   ├── Crossborder/                  records.spatial bbox → countries → validate.record_crossborder (40),
+│   ├── Crossborder/                  records.spatial bbox → countries → validate.record_crossborder (42),
 │   │                                 from K2X/polygons
-│   └── SoilVoc/                      SoilVoc → validate.soilvoc / record_soilvoc / noise marks (20–29),
+│   └── SoilVoc/                      SoilVoc → validate.soilvoc / record_soilvoc / noise marks (22–31),
 │                                     copied from soil-vocabs/tasks (tasks 01–07, curation/, vocab/)
 ├── Harmonize/                        harvest → validate (9–11)
-├── Migration/                        validate_schema.sql (0), validate → metadata (41)
+├── Migration/                        validate_schema.sql (0), validate → metadata (43)
 ├── Pipeline/                         run_pipeline.py, verify_readonly.py, logs/
 ├── _archive/                         legacy/one-off scripts, reference only
 └── data/                             local input/output files (git-ignored)
@@ -159,11 +159,11 @@ Clean_MissionSoil-Data/
 │   │   ├── clean_and_deduplicate_kh_dev.py merges duplicate clusters from a review JSON (step 14, writes by default!)
 │   │   └── Language Column Data Cleanup .md  the original SQL write-up the language script was built from
 │   ├── Backfill/                      copied from SoilWise_metadata_backfill (commit 450a342), crosscheck/ left out
-│   │   ├── cleanup/                   cleanup_rules, find_messy (31), dry_run (32), analyse_diff (33), verify_diff (34),
+│   │   ├── cleanup/                   cleanup_rules, find_messy (33), dry_run (34), analyse_diff (35), verify_diff (36),
 │   │   │                              apply_cleanup (manual, after sign-off)
-│   │   ├── abstracts/                 fill_abstract_from_title (35)
-│   │   ├── url/                       url_rules, test_url_rules (30), find_urls_external (36), build_url_column (37),
-│   │   │                              add_missing_distributions (38), compare_url_accessurl (39), check_urls*,
+│   │   ├── abstracts/                 fill_abstract_from_title (37)
+│   │   ├── url/                       url_rules, test_url_rules (32), find_urls_external (38), build_url_column (39),
+│   │   │                              add_missing_distributions (40), compare_url_accessurl (41), check_urls*,
 │   │   │                              url_check_ui, apply_source_urls / fix_source_urls_unescape / add_source_distributions (one-off)
 │   │   ├── diagnostics/               7 read-only inspectors
 │   │   ├── docs/                      original reports and plans
@@ -335,7 +335,7 @@ Puts SoilVoc in the DB (PO task #206): concepts → `validate.soilvoc`, one row 
 | `paths.py` | `tasks/paths.py` | Every path; scripts find it by walking up | Changed: `ROOT` = repo root (via `common/db.py`), `VOCAB` = `vocab/`; applies `MSP_READ_ONLY=1` |
 | `04_soilvoc_hierarchy/` (3 scripts) | `tasks/04_…` | Level + tree parent per concept; JSON tree; Mermaid | Copy (steps 20, 21) |
 | `06_keyword_cleaning/` (3 scripts) | `tasks/06_…` | Cleans/translates/matches keywords to SoilVoc, CSV only | Copy (steps 22, 23) |
-| `07_populate_soilvoc_db/` (7 scripts + 2 SQL) | `tasks/07_…` | Creates and fills `soilvoc` / `record_soilvoc`, marks noise | Copy (steps 24–29; `make_review_sheet.py` stays manual because it overwrites verdicts) |
+| `07_populate_soilvoc_db/` (7 scripts + 2 SQL) | `tasks/07_…` | Creates and fills `soilvoc` / `record_soilvoc`, marks noise | Copy (steps 26–31; `make_review_sheet.py` stays manual because it overwrites verdicts) |
 | `01_…`, `05_…` | `tasks/01_…`, `tasks/05_…` | Analyses; 01's matching code is imported by 03, 06 | Copy (not in the runner) |
 | `03_…` | `tasks/03_…` | Side task: stage vs dev | Copy |
 | ~~`02_llm_subject_extraction`~~ | `tasks/02_…` | LLM suggestions for records without subjects (Ollama / Mistral) | **Not copied** (2026-11-18): not used; nothing else reads it |
@@ -350,7 +350,7 @@ Code changes in the scripts are limited to `ROOT / "SoilVoc.ttl"` → `SOILVOC_T
 |---|---|---|---|
 | `cleanup/` (6 scripts) | `scripts/cleanup/` | Messy text in `title` / `abstract` / `raw_metadata`: scan, dry run, classify, verify, apply | Copy. DB from `common/db.py` with `search_path = validate`. Fixed the `verify_diff.py` path in `apply_cleanup.py` (its preflight always failed). Timestamped backups. Apply stays manual |
 | `abstracts/` (1) | `scripts/abstracts/` | Empty / placeholder `abstract` ← `title` | Copy, same changes (step 35) |
-| `url/` (13) | `scripts/url/` | `records.url` from identifier rules + OpenAIRE/page search, `distributions` rows, URL checks | Copy. Fixed the `compare_url_accessurl.py` path in `url_check_ui.py`, a missing `mkdir` and a wrong report path. Steps 30, 36–39; HTTP checks and the 2026-10-07 source pass stay manual (its input CSVs are not in the repo) |
+| `url/` (13) | `scripts/url/` | `records.url` from identifier rules + OpenAIRE/page search, `distributions` rows, URL checks | Copy. Fixed the `compare_url_accessurl.py` path in `url_check_ui.py`, a missing `mkdir` and a wrong report path. Steps 32, 38–41; HTTP checks and the 2026-10-07 source pass stay manual (its input CSVs are not in the repo) |
 | `diagnostics/` (7) | `scripts/diagnostics/` | Read-only inspectors | Copy (`db_check.py` now filters by schema) |
 | `docs/` | `docs/{cleanup,abstracts,url}`, `known_issues_schema_validate.md` | Reports and plans | Copy unchanged |
 | ~~`crosscheck/`~~ | | Title/abstract recovery from the Solr JSON export and source pages | **Not copied**: needs `Sep8_SolrData.json` (130 MB) and the caches |
@@ -486,19 +486,19 @@ Code changes in the scripts are limited to `ROOT / "SoilVoc.ttl"` → `SOILVOC_T
 
 **Source names (`common/sources.py`, `common/source_aliases.json`).** `harmonize_all_to_validate.py` used to match sources only by `strip().lower()`, so `https://data.europa.eu/` or a typo like `data.erupa.eu` would have created a second source. It now maps every name to a canonical one first. Unknown look-alikes (e.g. `data.europe.eu`) are logged as a WARNING and still created, because auto-merging short names like `eea` / `fao` would be unsafe. Stage today has 14 clean source names, 0 duplicate (record, source) pairs and `UNIQUE (record_id, source_id)`. The dedup script's `ON CONFLICT (record_id, source_id) DO NOTHING` already covers two duplicate records that share a source. Existing variant rows are not merged (no such rows on stage). Verified: harmonizer dry run on stage loads the 14 sources, then the read-only guard stops the first INSERT.
 
-**SoilVoc (`Augmentation/SoilVoc`).** Copied from `soil-vocabs/tasks` (the soil-vocabs repo was only read: its 17 uncommitted changes are unchanged). Pipeline steps 20–29; migration moved to step 30.
-- Verified on stage with every session read-only: steps 20–23, 26, 27, 29 run, and their outputs are **byte-identical** to the copied originals. `check_soilvoc_vs_json` reports no mismatches. The writers (24, 25, 28) load and validate their inputs, then stop at the first write. The outputs were then restored from a snapshot.
+**SoilVoc (`Augmentation/SoilVoc`).** Copied from `soil-vocabs/tasks` (the soil-vocabs repo was only read: its 17 uncommitted changes are unchanged). Pipeline steps 22–31; migration moved to step 30.
+- Verified on stage with every session read-only: steps 22–25, 28, 29, 31 run, and their outputs are **byte-identical** to the copied originals. `check_soilvoc_vs_json` reports no mismatches. The writers (24, 25, 28) load and validate their inputs, then stop at the first write. The outputs were then restored from a snapshot.
 - Stage now: `validate.soilvoc` 1,464, `validate.record_soilvoc` 18,601 (one run), 1,534 subjects marked `noise`, three `subjects_pre_soilvoc_backup_*` tables.
 - `.env.template` now uses the `DB_*1` names (the SoilVoc scripts read them directly), with optional `DB_*2` (dev, task 03 only). Your `.env` already has `DB_*1`. It has no `DB_*2`, so task 03 will not run until you add them.
 
 **New findings:**
 1. `migrate_validate_to_metadata.py` does not copy `soilvoc` / `record_soilvoc` either (adds to problem 3 above).
 2. `make_review_sheet.py` overwrites `review_sheet.csv`, so a rerun would erase filled-in verdicts (no verdicts yet). It is kept out of the runner.
-3. `record_soilvoc` is deleted with its record (`ON DELETE CASCADE`): rerun steps 22–29 after any dedup (step 14).
+3. `record_soilvoc` is deleted with its record (`ON DELETE CASCADE`): rerun steps 24–31 after any dedup (step 15).
 
 ## 9. Update (2026-11-18): Backfill scripts
 
-Copied from `SoilWise_metadata_backfill` (commit `450a342`) into `Augmentation/Backfill/`, without `crosscheck/`. 27 scripts in 4 folders; pipeline steps 30–39; migration moved to step 40. Details: `Augmentation/Backfill/README.md`.
+Copied from `SoilWise_metadata_backfill` (commit `450a342`) into `Augmentation/Backfill/`, without `crosscheck/`. 27 scripts in 4 folders; pipeline steps 32–41; migration moved to step 40. Details: `Augmentation/Backfill/README.md`.
 - Every DB script now connects through `common/db.py` (repo `.env`, `MSP_READ_ONLY=1`, `search_path = validate`). This fixes the source repo's known issue that the older scripts no longer ran after the move to `validate`.
 - Bugs fixed: `apply_cleanup.py` called `scripts/verify_diff.py` (moved), so its safety check always failed. `url_check_ui.py` called an old path. `compare_url_accessurl.py` crashed without `output/url/`. Three URL dry runs exited with code 1. Backup file names are now timestamped, so reruns don't stop.
 - Verified read-only on stage (all 27 scripts compile; every DB script ran): scan 348 records / 353 field changes; `verify_diff` says NEEDS REVIEW (2 rows may lose words), so the apply is correctly blocked. 1 placeholder abstract. 0 new URLs from the identifier rules and 6 from the verified OpenAIRE/page candidates (1,991 still without). 204 URLs without a distribution row.

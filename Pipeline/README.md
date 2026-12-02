@@ -11,7 +11,7 @@ Tools to run and check the whole pipeline. Neither tool contains pipeline logic 
 | Mode | Command | What happens |
 |---|---|---|
 | List | `python Pipeline/run_pipeline.py` | prints the steps and each one's dry-run flag; runs nothing |
-| Dry run | `python Pipeline/run_pipeline.py --run` | runs every step with its dry-run flag. Steps **without** a dry run (1, 2, 4, 5, 6, 15, 24, 25, 28) are skipped and reported as skipped |
+| Dry run | `python Pipeline/run_pipeline.py --run` | runs every step with its dry-run flag. Steps **without** a dry run (1, 2, 4, 5, 6, 16, 26, 27, 30) are skipped and reported as skipped |
 | One stage / step | `--stage clean` · `--stage soilvoc` · `--only 12 13` | filter |
 | Live | `--run --live` | real run; you must type the database name to confirm |
 | Keep going | `--keep-going` | do not stop at the first failed step |
@@ -22,21 +22,21 @@ Tools to run and check the whole pipeline. Neither tool contains pipeline logic 
 | Output | `Pipeline/logs/run_<timestamp>_<dry|live>.log` | full output of every step |
 | DB | none directly | each step does its own reads and writes (see the folder READMEs) |
 
-Dry-run flag per step: `--dry-run` for steps 3, 7, 8, 9, 10, 11 and 14. Steps 12, 13, 18 and 19 are dry by default (`--commit` / `--execute` when live). Steps 16 and 17 only read and write local files. SoilVoc steps 20–23, 26, 27 and 29 only read the DB and write files under `Augmentation/SoilVoc/`, so their run is the same in dry and live mode. `make_review_sheet.py` is left out on purpose (it would overwrite filled-in verdicts).
+Dry-run flag per step: `--dry-run` for steps 3, 7, 8, 9, 10, 11 and 15. Steps 12, 13, 20 and 21 are dry by default (`--commit` / `--execute` when live). Step 14 (duplicate finder) only reads the DB and writes `data/detected_duplicates_for_review.json` for step 15. Steps 17 to 19 only read and write local files. SoilVoc steps 22–25, 28, 29 and 31 only read the DB and write files under `Augmentation/SoilVoc/`, so their run is the same in dry and live mode. `make_review_sheet.py` is left out on purpose (it would overwrite filled-in verdicts).
 
-Backfill: steps 35, 37 and 38 get `--apply` in a live run, and their dry run only reads. Step 34 (`verify_diff`) exits 1 when the cleanup diff needs a person to review it, which stops the run unless you pass `--keep-going`. `cleanup/apply_cleanup.py`, the HTTP URL checks and the one-off source-URL pass are not in the runner; see `Augmentation/Backfill/README.md`.
+Backfill: steps 37, 39 and 40 get `--apply` in a live run, and their dry run only reads. Step 36 (`verify_diff`) exits 1 when the cleanup diff needs a person to review it, which stops the run unless you pass `--keep-going`. `cleanup/apply_cleanup.py`, the HTTP URL checks and the one-off source-URL pass are not in the runner; see `Augmentation/Backfill/README.md`.
 
 | Stage | Steps |
 |---|---|
 | harvest | 1–7 |
 | augment | 8 |
 | harmonize | 9–11 |
-| clean | 12–14 |
-| types | 15–19 and 42 (42 runs between 17 and 18) |
-| soilvoc | 20–29 |
-| backfill | 30–39 |
-| spatial | 40 |
-| migrate | 41 |
+| clean | 12–15 |
+| types | 16–21 |
+| soilvoc | 22–31 |
+| backfill | 32–41 |
+| spatial | 42 |
+| migrate | 43 |
 
 > Most `--dry-run` modes write inside a transaction and roll back. To check without any write at all, use `MSP_READ_ONLY=1` (below): such steps then stop at their first INSERT.
 

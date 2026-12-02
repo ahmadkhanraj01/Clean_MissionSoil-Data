@@ -21,26 +21,26 @@ data/OGC_records.json (notebook 01) ──────────────�
                                 └────────► validate.records.resource_type ◄┘
 ```
 
-Steps 18 and 19 are **dry run by default** (`--execute` to apply) and create a backup table first.
+Steps 20 and 21 are **dry run by default** (`--execute` to apply) and create a backup table first.
 
 ---
 
-## `resolve_types_from_doi_registries.py` (step 42, runs between 17 and 18)
+## `resolve_types_from_doi_registries.py` (step 19)
 
 **Purpose:** script version of notebook 05 (`notebooks/05_doi_registry_type_resolution.ipynb`, outputs cleared). For each mismatch row it extracts the DOI, asks Crossref and then DataCite for the registered type, maps it to a common class, and sets `correct_side`: `msp` / `ogc` (one side matches the registry; both match → `msp`), `neither` (registry answered, no side matches), `unresolved` (no DOI or no answer).
 
 | Direction | Source / target | Details |
 |---|---|---|
-| Input | `data/msp_type_mismatches.csv` (`--infile`) | from step 17 |
+| Input | `data/msp_type_mismatches.csv` (`--infile`) | from step 18 |
 | Input | `api.crossref.org`, `api.datacite.org` | 4 threads, retries on 429/503/504 |
 | Cache | `data/registry_cache.json` | reruns only look up new or failed DOIs |
-| Output | `data/msp_type_mismatches_with_correct_type.csv` | read by steps 18 and 19 |
+| Output | `data/msp_type_mismatches_with_correct_type.csv` | read by steps 20 and 21 |
 
 No database access. Writes only local files, so the dry run is the real run. Flags: `--email` (or `CROSSREF_EMAIL`, for the Crossref polite pool), `--workers`, `--limit`. The number 42 only reflects when it was added; the runner puts it between 17 and 18.
 
 ---
 
-## `fetch_soilwise_records.py` (step 15)
+## `fetch_soilwise_records.py` (step 16)
 
 **Purpose:** downloads OGC API – Features records for each resource type listed in `common/config.py` (`RECORD_TYPES`), 50 per page, with a short delay between pages.
 
@@ -56,7 +56,7 @@ python Augmentation/Resource_Types/fetch_soilwise_records.py
 
 ---
 
-## `fetch_msp_kh_records.py` (step 16)
+## `fetch_msp_kh_records.py` (step 17)
 
 **Purpose:** exports every record's identifier, title, abstract and resource type: the MSP side of the comparison.
 
@@ -72,7 +72,7 @@ python Augmentation/Resource_Types/fetch_msp_kh_records.py
 
 ---
 
-## `compare_msp_vs_ogc_types.py` (step 17)
+## `compare_msp_vs_ogc_types.py` (step 18)
 
 **Purpose:** matches each MSP record to an OGC feature, in this order:
 1. identifier = OGC id
@@ -83,8 +83,8 @@ It writes the rows where the MSP type differs from the OGC type.
 
 | Direction | File | Details |
 |---|---|---|
-| Input | `data/msp-kh-dev.json` | from step 16 |
-| Input | `data/OGC_records.json` | full OGC dump, built in `notebooks/01_soilwise_pipeline_and_reconciliation.ipynb` (not by step 15) |
+| Input | `data/msp-kh-dev.json` | from step 17 |
+| Input | `data/OGC_records.json` | full OGC dump, built in `notebooks/01_soilwise_pipeline_and_reconciliation.ipynb` (not by step 16) |
 | Output | `data/msp_type_mismatches.csv` | columns `identifier, title, msp_type, ogc_type, match_method` |
 
 There are no database operations.
@@ -94,13 +94,13 @@ python Augmentation/Resource_Types/compare_msp_vs_ogc_types.py
 
 ---
 
-## `update_resource_types_from_ogc.py` (step 18)
+## `update_resource_types_from_ogc.py` (step 20)
 
 **Purpose:** for mismatches where the DOI registries confirm the **OGC** type is correct, sets that type in `validate.records`. Matching is strictly 1-to-1 on `identifier`. It prints the type distribution before and after.
 
 | Direction | Table / file | Operation | Details |
 |---|---|---|---|
-| Input | `data/msp_type_mismatches_with_correct_type.csv` (`--csv`) | read file | produced by step 42 (notebook 05) |
+| Input | `data/msp_type_mismatches_with_correct_type.csv` (`--csv`) | read file | produced by step 19 (notebook 05) |
 | Input | `<schema>.records` | SELECT | existence check, counts, type distribution |
 | Backup | `<schema>.records_backup_<ts>` | CREATE TABLE AS SELECT * | with `--execute`, unless `--no-backup` |
 | Output | `<schema>.records` | UPDATE | `SET resource_type, updated_at WHERE identifier = …` |
@@ -113,7 +113,7 @@ Flags: `--schema` (default `validate`), `--dbname` (default `.env`).
 
 ---
 
-## `resolve_neither_and_unresolved.py` (step 19)
+## `resolve_neither_and_unresolved.py` (step 21)
 
 **Purpose:** decides the type for the leftover records with rules:
 - **"neither"**: the registry type matched neither MSP nor OGC. Registry types are mapped (`JournalArticle` → Journal Article, `posted-content` → Preprint, …), and Zenodo `Text` is mapped by genre.
@@ -132,4 +132,4 @@ python Augmentation/Resource_Types/resolve_neither_and_unresolved.py            
 python Augmentation/Resource_Types/resolve_neither_and_unresolved.py --execute
 python Augmentation/Resource_Types/resolve_neither_and_unresolved.py --identifier 10.5281/zenodo.123   # explain one record
 ```
-Both step 18 and step 19 used to default `--dbname` to `msp-kh-dev`; they now use `.env`.
+Both step 20 and step 21 used to default `--dbname` to `msp-kh-dev`; they now use `.env`.

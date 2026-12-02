@@ -42,7 +42,7 @@ _BF = "Augmentation/Backfill"
 _MC = f"{_BF}/output/dryrun/messy_cleanup"
 _MC_CSV = _MC + "_before_after.csv"
 _PH = "xx,x,xxx,-,NA,2022"                      # abstract values treated as empty
-_DE = f"{_BF}/output/url/url_candidates_DE.csv"  # written by step 36
+_DE = f"{_BF}/output/url/url_candidates_DE.csv"  # written by step 38
 
 # n, stage, script, dry-run args (None = no dry-run mode), live args
 STEPS = [
@@ -53,69 +53,69 @@ STEPS = [
     (5,  "harvest",   "Harvesting/EUFarmbook/harvest_eufarmbook_contributions.py",       None,                 []),
     (6,  "harvest",   "Harvesting/EUCAP/harvest_eucap_practice_abstracts.py",            None,                 []),
     (7,  "harvest",   "Harvesting/Solar_API/harvest_solr_records.py",                    ["--dry-run"],        []),
-    (8,  "augment",   "Augmentation/Enrichment/enrich_missing_abstracts.py",             ["--dry-run"],        []),
+    (8,  "augment",   "Augmentation/Enrichment/enrich_missing_abstracts.py",             ["--dry-run", "--workers", "1"], ["--workers", "1"]),
     (9,  "harmonize", "Harmonize/harmonize_projects_to_validate.py",                     ["--dry-run"],        []),
     (10, "harmonize", "Harmonize/harmonize_all_to_validate.py",                          ["--dry-run"],        []),
     (11, "harmonize", "Harmonize/insert_eucap_practices.py",                             ["--dry-run"],        []),
     (12, "clean",     "Augmentation/Cleanning-Scripts/clean_stage_subjects.py",          [],                   ["--commit"]),
     (13, "clean",     "Augmentation/Cleanning-Scripts/clean_record_languages.py",        [],                   ["--commit"]),
-    (14, "clean",     "Augmentation/Cleanning-Scripts/clean_and_deduplicate_kh_dev.py",  ["--dry-run"],        []),
-    (15, "types",     "Augmentation/Resource_Types/fetch_soilwise_records.py",           None,                 []),
-    (16, "types",     "Augmentation/Resource_Types/fetch_msp_kh_records.py",             [],                   []),
-    (17, "types",     "Augmentation/Resource_Types/compare_msp_vs_ogc_types.py",         [],                   []),
-    # Step 42 (notebook 05 as a script) is listed here because it must run between 17 and 18;
-    # its number comes after the migration so the numbers 18-41 stay as documented.
-    (42, "types",     "Augmentation/Resource_Types/resolve_types_from_doi_registries.py", [],                  []),
-    (18, "types",     "Augmentation/Resource_Types/update_resource_types_from_ogc.py",   [],                   ["--execute"]),
-    (19, "types",     "Augmentation/Resource_Types/resolve_neither_and_unresolved.py",   [],                   ["--execute"]),
+    (14, "clean",     "Augmentation/Cleanning-Scripts/detect_duplicates.py",             [],                   []),   # writes data/detected_duplicates_for_review.json for step 15
+    (15, "clean",     "Augmentation/Cleanning-Scripts/clean_and_deduplicate_kh_dev.py",  ["--dry-run"],        []),
+    (16, "types",     "Augmentation/Resource_Types/fetch_soilwise_records.py",           None,                 []),
+    (17, "types",     "Augmentation/Resource_Types/fetch_msp_kh_records.py",             [],                   []),
+    (18, "types",     "Augmentation/Resource_Types/compare_msp_vs_ogc_types.py",         [],                   []),
+    (19, "types",     "Augmentation/Resource_Types/resolve_types_from_doi_registries.py", [],                  []),
+    (20, "types",     "Augmentation/Resource_Types/update_resource_types_from_ogc.py",   [],                   ["--execute"]),
+    (21, "types",     "Augmentation/Resource_Types/resolve_neither_and_unresolved.py",   [],                   ["--execute"]),
     # SoilVoc (Augmentation/SoilVoc, from soil-vocabs/tasks): runs after cleaning, because
-    # record_soilvoc rows are deleted with their record (ON DELETE CASCADE) by step 14.
-    (20, "soilvoc",   f"{_SV}/04_soilvoc_hierarchy/scripts/soilvoc_levels.py",            [_TTL, _LEVELS],      [_TTL, _LEVELS]),
-    (21, "soilvoc",   f"{_SV}/04_soilvoc_hierarchy/scripts/soilvoc_json.py",              [_LEVELS, _TREE],     [_LEVELS, _TREE]),
-    (22, "soilvoc",   f"{_SV}/06_keyword_cleaning/scripts/clean_subjects.py",             ["--db", "1"],        ["--db", "1"]),
-    (23, "soilvoc",   f"{_SV}/06_keyword_cleaning/scripts/review_inside_keywords.py",     [],                   []),
-    (24, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/create_soilvoc_tables.py",   None,                 []),
-    (25, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/load_soilvoc.py",            None,                 []),
-    (26, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/build_soilvoc_links.py",     [],                   []),
-    (27, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/build_record_soilvoc.py",    [],                   []),
-    (28, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/load_record_soilvoc.py",     None,                 []),
-    (29, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/check_soilvoc_vs_json.py",   [],                   []),
+    # record_soilvoc rows are deleted with their record (ON DELETE CASCADE) by step 15.
+    (22, "soilvoc",   f"{_SV}/04_soilvoc_hierarchy/scripts/soilvoc_levels.py",            [_TTL, _LEVELS],      [_TTL, _LEVELS]),
+    (23, "soilvoc",   f"{_SV}/04_soilvoc_hierarchy/scripts/soilvoc_json.py",              [_LEVELS, _TREE],     [_LEVELS, _TREE]),
+    (24, "soilvoc",   f"{_SV}/06_keyword_cleaning/scripts/clean_subjects.py",             ["--db", "1"],        ["--db", "1"]),
+    (25, "soilvoc",   f"{_SV}/06_keyword_cleaning/scripts/review_inside_keywords.py",     [],                   []),
+    (26, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/create_soilvoc_tables.py",   None,                 []),
+    (27, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/load_soilvoc.py",            None,                 []),
+    (28, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/build_soilvoc_links.py",     [],                   []),
+    (29, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/build_record_soilvoc.py",    [],                   []),
+    (30, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/load_record_soilvoc.py",     None,                 []),
+    (31, "soilvoc",   f"{_SV}/07_populate_soilvoc_db/scripts/check_soilvoc_vs_json.py",   [],                   []),
     # Backfill (Augmentation/Backfill, from github.com/ahmadkhanraj01/SoilWise_metadata_backfill,
     # without crosscheck/): text cleanup, empty abstracts, records.url, distributions.
-    (30, "backfill",  f"{_BF}/url/test_url_rules.py",                                    [],                   []),
-    (31, "backfill",  f"{_BF}/cleanup/find_messy.py",                                    ["--force"],          ["--force"]),
-    (32, "backfill",  f"{_BF}/cleanup/dry_run.py",                                       ["--out-prefix", _MC, "--force"], ["--out-prefix", _MC, "--force"]),
-    (33, "backfill",  f"{_BF}/cleanup/analyse_diff.py",                                  [_MC_CSV],            [_MC_CSV]),
-    (34, "backfill",  f"{_BF}/cleanup/verify_diff.py",                                   [_MC_CSV],            [_MC_CSV]),
-    (35, "backfill",  f"{_BF}/abstracts/fill_abstract_from_title.py",                    ["--placeholders", _PH], ["--placeholders", _PH, "--apply"]),
-    (36, "backfill",  f"{_BF}/url/find_urls_external.py",                                [],                   []),
-    (37, "backfill",  f"{_BF}/url/build_url_column.py",                                  ["--candidates", _DE], ["--candidates", _DE, "--apply"]),
-    (38, "backfill",  f"{_BF}/url/add_missing_distributions.py",                         [],                   ["--apply"]),
-    (39, "backfill",  f"{_BF}/url/compare_url_accessurl.py",                             [],                   []),
+    (32, "backfill",  f"{_BF}/url/test_url_rules.py",                                    [],                   []),
+    (33, "backfill",  f"{_BF}/cleanup/find_messy.py",                                    ["--force"],          ["--force"]),
+    (34, "backfill",  f"{_BF}/cleanup/dry_run.py",                                       ["--out-prefix", _MC, "--force"], ["--out-prefix", _MC, "--force"]),
+    (35, "backfill",  f"{_BF}/cleanup/analyse_diff.py",                                  [_MC_CSV],            [_MC_CSV]),
+    (36, "backfill",  f"{_BF}/cleanup/verify_diff.py",                                   [_MC_CSV],            [_MC_CSV]),
+    (37, "backfill",  f"{_BF}/abstracts/fill_abstract_from_title.py",                    ["--placeholders", _PH], ["--placeholders", _PH, "--apply"]),
+    (38, "backfill",  f"{_BF}/url/find_urls_external.py",                                [],                   []),
+    (39, "backfill",  f"{_BF}/url/build_url_column.py",                                  ["--candidates", _DE], ["--candidates", _DE, "--apply"]),
+    (40, "backfill",  f"{_BF}/url/add_missing_distributions.py",                         [],                   ["--apply"]),
+    (41, "backfill",  f"{_BF}/url/compare_url_accessurl.py",                             [],                   []),
     # Crossborder (Augmentation/Crossborder, from K2X/polygons): records.spatial bbox -> countries
     # covered -> validate.record_crossborder. After cleaning, since rows go with their record (CASCADE).
-    (40, "spatial",   "Augmentation/Crossborder/compute_crossborder.py",                 ["--dry-run"],        []),
-    (41, "migrate",   "Migration/migrate_validate_to_metadata.py",                       [],                   ["--commit"]),
+    (42, "spatial",   "Augmentation/Crossborder/compute_crossborder.py",                 ["--dry-run"],        []),
+    (43, "migrate",   "Migration/migrate_validate_to_metadata.py",                       [],                   ["--commit"]),
 ]
-# Backfill: 30-34, 36 and 39 only read the DB (and write files under Augmentation/Backfill/output, docs).
-# 34 exits 1 when the cleanup diff needs a person to review it, which stops the run (use --keep-going).
-# 35, 37, 38 are dry runs unless --live (then --apply). Not in the runner on purpose:
+# Backfill: 32-36, 38 and 41 only read the DB (and write files under Augmentation/Backfill/output, docs).
+# 36 exits 1 when the cleanup diff needs a person to review it, which stops the run (use --keep-going).
+# 37, 39, 40 are dry runs unless --live (then --apply). Not in the runner on purpose:
 #   cleanup/apply_cleanup.py      needs a signed-off diff and its counts (--expect-records/--expect-rows)
 #   url/check_urls*.py, url_check_ui.py   long HTTP checks of every URL
 #   url/apply_source_urls.py, fix_source_urls_unescape.py, add_source_distributions.py
 #                                 one-off 2026-10-07 pass; its input CSVs are not in the repo
 #   diagnostics/*                 one-off inspectors
-# Steps 15, 17 and 42 only read external/local files and write local files, so their
-# "dry run" is the real run. Step 16 only reads the DB and writes a local JSON.
-# Steps 20-23, 26, 27 and 29 only read the DB (read-only sessions) and write local files.
+# Step 14 only reads the DB and writes data/detected_duplicates_for_review.json for step 15.
+# Steps 16, 18 and 19 only read external/local files and write local files, so their
+# "dry run" is the real run. Step 17 only reads the DB and writes a local JSON.
+# Steps 22-25, 28, 29 and 31 only read the DB (read-only sessions) and write local files.
 # Not in the runner on purpose: 07 make_review_sheet.py (rewrites review_sheet.csv and so
 # would erase verdicts people filled in), and the analysis tasks 01, 03, 05.
 
 
 # Steps that accept --limit N (a subset of records); the others are fast DB reads.
-LIMIT_STEPS = {8, 32, 36, 42}
+LIMIT_STEPS = {8, 19, 34, 38}
 # Rough seconds per step for a 1,000-record run; used only for the ETA in the progress page.
-EXPECTED = {8: 500, 16: 120, 17: 60, 32: 90, 36: 300, 42: 300, 22: 30, 26: 30, 27: 30}
+EXPECTED = {8: 500, 17: 120, 18: 60, 34: 90, 38: 300, 19: 300, 24: 30, 28: 30, 29: 30}
 DEFAULT_EXPECTED = 15
 
 
@@ -127,7 +127,7 @@ def main():
     ap.add_argument("--only", type=int, nargs="+", help="Only these step numbers")
     ap.add_argument("--keep-going", action="store_true", help="Continue after a failed step")
     ap.add_argument("--limit", type=int, default=0,
-                    help="Use only N records in steps 8, 32, 36, 42 (the slow, API-bound ones)")
+                    help="Use only N records in steps 8, 19, 34, 38 (the slow, API-bound ones)")
     ap.add_argument("--timeout", type=int, default=1800, help="Seconds allowed per step (default 1800)")
     args = ap.parse_args()
 
@@ -205,7 +205,7 @@ def main():
                 say(f"[{i}/{len(steps)}] step {n:>2} {name:<45} SKIPPED (no dry-run)")
                 if bar: bar.update(1)
                 continue
-            if bar: bar.set_description(f"step {n} {name}")
+            if bar: bar.set_description(f"now: step {n} ({stage}) {name}")
             say(f"[{i}/{len(steps)}] step {n:>2} {name:<45} running ...")
             cmd = [sys.executable, str(_ROOT / script)] + (live if args.live else dry)
             if args.limit and n in LIMIT_STEPS:

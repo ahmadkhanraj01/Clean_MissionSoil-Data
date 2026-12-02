@@ -22,13 +22,14 @@ import sys as _sys, pathlib as _pl
 _ROOT = next(p for p in _pl.Path(__file__).resolve().parents if (p / "common" / "db.py").is_file())
 if str(_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_ROOT))
-from common.db import DATA_DIR, get_connection, db_config  # noqa: E402,F401  (loads .env)
+from common.db import DATA_DIR, get_connection, db_config, default_schema  # noqa: E402,F401  (loads .env)
 # --------------------------------------------------------------------------------------------
 import os
 import sys
 import json
 import time
 import hashlib
+import re
 import argparse
 import logging
 from typing import Dict, Any, Tuple, Optional
@@ -107,6 +108,31 @@ def map_doc_to_row(doc: Dict[str, Any]) -> Tuple:
     )
 
 
+_DOI_RE = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:)?(10\.\d{4,9}/\S+)$", re.I)
+_VERSION_RE = re.compile(r"[./-]v\d+$", re.I)
+
+
+def norm_key(identifier: str) -> str:
+    """Comparison key for an identifier: lower case; a DOI without doi.org prefix and version suffix."""
+    ident = (identifier or "").strip()
+    m = _DOI_RE.match(ident)
+    return _VERSION_RE.sub("", m.group(1).lower()) if m else ident.lower()
+
+
+def load_known_keys(conn) -> set:
+    """Keys of every identifier already in <schema>.records (read-only SELECT)."""
+    cur = conn.cursor()
+    try:
+        cur.execute(f"SELECT identifier FROM {default_schema()}.records")
+        return {norm_key(r[0]) for r in cur.fetchall() if r[0]}
+    except Exception as e:
+        conn.rollback()
+        logger.warning(f"Could not read {default_schema()}.records ({e}); only harvest.items will be checked.")
+        return set()
+    finally:
+        cur.close()
+
+
 UPSERT_SQL = """
     INSERT INTO harvest.items (
         identifier, identifiertype, uri, resultobject, resulttype,
@@ -125,7 +151,7 @@ UPSERT_SQL = """
         updated_date = NOW();
 """
 
-def harvest_solr(batch_size=500, limit=None, dry_run=False):
+def harvest_solr(batch_size=500, limit=None, dry_run=False, only_new=False):
     session = requests.Session()
     
     # Step 1: Initial query to discover total numFound
@@ -145,9 +171,15 @@ def harvest_solr(batch_size=500, limit=None, dry_run=False):
         target_records = total_records
 
     conn = None
-    if not dry_run:
+    known_keys = set()
+    skipped_in_harvest = skipped_in_validate = 0
+    if not dry_run or only_new:     # --only-new needs a connection even in a dry run (it only SELECTs then)
         conn = get_db_connection()
         conn.autocommit = False
+    if only_new:
+        known_keys = load_known_keys(conn)
+        logger.info(f"--only-new: {len(known_keys):,} identifiers already in {default_schema()}.records; "
+                    f"records found there or in harvest.items are skipped.")
 
     offset = 0
     total_processed = 0
@@ -199,6 +231,21 @@ def harvest_solr(batch_size=500, limit=None, dry_run=False):
                 dedup_batch[r[-1]] = r
             unique_batch = list(dedup_batch.values())
 
+            if only_new and conn and unique_batch:
+                cur = conn.cursor()
+                cur.execute("SELECT hash FROM harvest.items WHERE hash = ANY(%s)", ([r[-1] for r in unique_batch],))
+                in_harvest = {x[0] for x in cur.fetchall()}
+                cur.close()
+                fresh = []
+                for r in unique_batch:
+                    if r[-1] in in_harvest:
+                        skipped_in_harvest += 1
+                    elif r[0] and norm_key(r[0]) in known_keys:
+                        skipped_in_validate += 1
+                    else:
+                        fresh.append(r)
+                unique_batch = fresh
+
             if not dry_run and conn and unique_batch:
                 cur = conn.cursor()
                 execute_values(
@@ -237,6 +284,11 @@ def harvest_solr(batch_size=500, limit=None, dry_run=False):
     logger.info("=" * 60)
     logger.info(f"HARVEST COMPLETED in {total_time:.1f} seconds")
     logger.info(f"Total records processed: {total_processed:,}")
+    if only_new:
+        logger.info(f"  already in harvest.items (skipped)        : {skipped_in_harvest:,}")
+        logger.info(f"  already in {default_schema()}.records (skipped)   : {skipped_in_validate:,}")
+        logger.info(f"  NEW records {'that would be written' if dry_run else 'written'}  : "
+                    f"{total_processed - skipped_in_harvest - skipped_in_validate:,}")
     logger.info("Breakdown by Authoritative Source:")
     for src, count in sorted(source_stats.items(), key=lambda x: x[1], reverse=True):
         logger.info(f"  • {src:25} : {count:,} records")
@@ -247,6 +299,10 @@ if __name__ == "__main__":
     parser.add_argument("--batch-size", type=int, default=500, help="Number of records per Solr page request")
     parser.add_argument("--limit", type=int, default=None, help="Max number of records to harvest (default: all)")
     parser.add_argument("--dry-run", action="store_true", help="Fetch and parse without writing to database")
+    parser.add_argument("--only-new", action="store_true",
+                        help="Skip records already in harvest.items (same hash) or in validate.records "
+                             "(same identifier; DOIs compared without case, doi.org prefix and version suffix). "
+                             "With --dry-run it only counts new vs known and writes nothing.")
 
     args = parser.parse_args()
-    harvest_solr(batch_size=args.batch_size, limit=args.limit, dry_run=args.dry_run)
+    harvest_solr(batch_size=args.batch_size, limit=args.limit, dry_run=args.dry_run, only_new=args.only_new)

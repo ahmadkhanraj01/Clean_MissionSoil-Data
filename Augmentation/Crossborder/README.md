@@ -37,6 +37,6 @@ Rows have `ON DELETE CASCADE` to `validate.records`, so the step runs after clea
 
 ## Notes
 
-- `metadata.record_crossborder` exists on stage (4,010 rows) but is not written by this script. The migration (step 41) does not copy this table yet, see `Migration/README.md`.
+- `metadata.record_crossborder` exists on stage (4,010 rows) but is not written by this script. The migration (step 43) does not copy this table yet, see `Migration/README.md`.
 - `msp-kh-dev` has no `record_crossborder` table. A live run there creates it.
 - Known limitations (microstates, regional boxes spilling over borders, wrong boxes at the source) are listed in §6 of the plan.

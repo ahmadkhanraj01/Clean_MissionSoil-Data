@@ -509,7 +509,7 @@ draw();
     </div>
   </section>
 
-  <footer>Built from the scripts on branch <code>mahnoor</code> (commit c9ed49c), <code>soil-vocabs/tasks</code> (steps 20–29) and <code>SoilWise_metadata_backfill</code> (steps 30–39) and <code>K2X/polygons</code> (step 40). Folders follow CLEANUP_PLAN.md. Step numbers match <code>Pipeline/run_pipeline.py</code>.</footer>
+  <footer>Built from the scripts on branch <code>mahnoor</code> (commit c9ed49c), <code>soil-vocabs/tasks</code> (steps 22–31) and <code>SoilWise_metadata_backfill</code> (steps 32–41) and <code>K2X/polygons</code> (step 42). Folders follow CLEANUP_PLAN.md. Step numbers match <code>Pipeline/run_pipeline.py</code>.</footer>
 </div>
 
 <script>
@@ -613,136 +613,146 @@ const STEPS = [
     writes: [V("validate.records")], flags: ["only NULL / '' / 'Unknown'", "batches of 100", "resumable"],
     warn: "New script, built from notebook 01 sections 29–30. Nothing in the repo produces language_recovered.csv. The harmonizers also default to 'en' (step 10) or 'eng' (step 9), so codes need one standard." },
 
-  { n: 14, stage: "clean", script: "clean_and_deduplicate_kh_dev.py", folder: "Augmentation/Cleanning-Scripts/",
+  { n: 14, stage: "clean", script: "detect_duplicates.py", folder: "Augmentation/Cleanning-Scripts/",
+    does: "Finds duplicate records (same DOI without version suffix, or same title + type + year when the identifiers are not all different DOIs) and writes the review file that step 15 reads. Read-only on the database.",
+    reads: [V("validate.records"), V("validate.record_source"), V("validate.record_person"), V("validate.record_subject"), V("validate.distributions")],
+    writes: [F("data/detected_duplicates_for_review.json"), F("data/detected_duplicates_for_review.csv")],
+    warn: "Strict on purpose: never groups Practice Abstracts, Projects or Services by title, because equal titles are normal there." },
+  { n: 15, stage: "clean", script: "clean_and_deduplicate_kh_dev.py", folder: "Augmentation/Cleanning-Scripts/",
     does: "Merges duplicate record clusters: fills the winner's missing fields, re-points every link, deletes the losers.",
     reads: [F("data/detected_duplicates_for_review.json"), V("validate.records")],
     writes: [V("validate.records"), V("validate.record_source"), V("validate.record_person"), V("validate.record_organization"),
              V("validate.record_subject"), V("validate.record_project"), V("validate.distributions")],
     warn: "Uses unqualified table names, so it writes to whatever schema the connection's search_path points to." },
 
-  { n: 15, stage: "types", script: "fetch_soilwise_records.py", folder: "Augmentation/Resource_Types/",
+  { n: 16, stage: "types", script: "fetch_soilwise_records.py", folder: "Augmentation/Resource_Types/",
     does: "Downloads OGC catalogue records for each configured resource type.",
     reads: [E("SoilWise OGC API")], writes: [F("data/<Type>_records.json")] },
 
-  { n: 16, stage: "types", script: "fetch_msp_kh_records.py", folder: "Augmentation/Resource_Types/",
+  { n: 17, stage: "types", script: "fetch_msp_kh_records.py", folder: "Augmentation/Resource_Types/",
     does: "Exports identifier and title of every record, as the MSP side of the comparison.",
     reads: [V("validate.records")], writes: [F("msp-kh-dev.json")],
-    warn: "CLEANUP_PLAN.md lists this as not carried over, but step 17 needs it. Keep it here." },
+    warn: "CLEANUP_PLAN.md lists this as not carried over, but step 18 needs it. Keep it here." },
 
-  { n: 17, stage: "types", script: "compare_msp_vs_ogc_types.py", folder: "Augmentation/Resource_Types/",
+  { n: 18, stage: "types", script: "compare_msp_vs_ogc_types.py", folder: "Augmentation/Resource_Types/",
     does: "Matches MSP records to OGC features by ID, then link href, then a validated title, and lists the type mismatches.",
     reads: [F("msp-kh-dev.json"), F("data/OGC_records.json")], writes: [F("data/msp_type_mismatches.csv")],
-    warn: "OGC_records.json comes from notebook 01, not from step 15." },
+    warn: "OGC_records.json comes from notebook 01, not from step 16." },
 
-  { n: 18, stage: "types", script: "update_resource_types_from_ogc.py", folder: "Augmentation/Resource_Types/",
+  { n: 19, stage: "types", script: "resolve_types_from_doi_registries.py", folder: "Augmentation/Resource_Types/",
+    does: "Asks Crossref and then DataCite which type each mismatched DOI is registered as, and picks the side (MSP or OGC) that agrees. No database access; answers are cached.",
+    reads: [F("data/msp_type_mismatches.csv"), F("data/registry_cache.json")], writes: [F("data/msp_type_mismatches_with_correct_type.csv"), F("data/registry_cache.json")],
+    warn: "Sends DOIs to the Crossref and DataCite APIs. Rows with no DOI stay unresolved. Added to the diagram 2026-12-02 (it was missing)." },
+
+  { n: 20, stage: "types", script: "update_resource_types_from_ogc.py", folder: "Augmentation/Resource_Types/",
     does: "Applies the OGC type where Crossref or DataCite confirm it. Takes a backup table first.",
     reads: [F("msp_type_mismatches_with_correct_type.csv"), V("validate.records")],
     writes: [V("validate.records"), V("validate.records_backup_<timestamp>")], flags: ["--dry-run", "--schema"],
     warn: "The registry-checked CSV is produced by notebook 05." },
 
-  { n: 19, stage: "types", script: "resolve_neither_and_unresolved.py", folder: "Augmentation/Resource_Types/",
+  { n: 21, stage: "types", script: "resolve_neither_and_unresolved.py", folder: "Augmentation/Resource_Types/",
     does: "Rule-based types for the remaining 'neither' and 'unresolved' records, such as EU portal deliverables mapped to Report.",
     reads: [F("msp_type_mismatches_with_correct_type.csv"), V("validate.records")],
     writes: [V("validate.records"), V("validate.records_backup_<timestamp>"), F("neither_and_unresolved_resolved.csv")],
     flags: ["--dry-run", "--schema"] },
 
-  { n: 20, stage: "soilvoc", script: "soilvoc_levels.py", folder: "Augmentation/SoilVoc/04_soilvoc_hierarchy/scripts/",
+  { n: 22, stage: "soilvoc", script: "soilvoc_levels.py", folder: "Augmentation/SoilVoc/04_soilvoc_hierarchy/scripts/",
     does: "Gives every SoilVoc concept a level and a tree parent (BFS from the 17 top concepts, label order). 1,215 in levels 1–8, 249 detached procedure codes.",
     reads: [F("vocab/SoilVoc.ttl")], writes: [F("04/outputs/soilvoc_keywords_by_level.csv")], flags: ["files only"] },
 
-  { n: 21, stage: "soilvoc", script: "soilvoc_json.py", folder: "Augmentation/SoilVoc/04_soilvoc_hierarchy/scripts/",
-    does: "Builds the JSON tree (children, descendants, other parents) that step 29 checks the DB against.",
+  { n: 23, stage: "soilvoc", script: "soilvoc_json.py", folder: "Augmentation/SoilVoc/04_soilvoc_hierarchy/scripts/",
+    does: "Builds the JSON tree (children, descendants, other parents) that step 31 checks the DB against.",
     reads: [F("04/outputs/soilvoc_keywords_by_level.csv")], writes: [F("04/outputs/soilvoc_hierarchy.json")], flags: ["files only"] },
 
-  { n: 22, stage: "soilvoc", script: "clean_subjects.py", folder: "Augmentation/SoilVoc/06_keyword_cleaning/scripts/",
+  { n: 24, stage: "soilvoc", script: "clean_subjects.py", folder: "Augmentation/SoilVoc/06_keyword_cleaning/scripts/",
     does: "Cleans and translates every subject label and matches it to SoilVoc, including terms inside longer keywords. Writes CSVs only; labels in the DB stay as they are.",
     reads: [V("validate.subjects"), V("validate.record_subject"), V("validate.records"), F("curation/*.csv"), F("04/outputs/soilvoc_keywords_by_level.csv")],
     writes: [F("06/outputs/subjects_cleaned.csv"), F("06/outputs/record_soilvoc.csv")], flags: ["--db 1", "read-only session"] },
 
-  { n: 23, stage: "soilvoc", script: "review_inside_keywords.py", folder: "Augmentation/SoilVoc/06_keyword_cleaning/scripts/",
+  { n: 25, stage: "soilvoc", script: "review_inside_keywords.py", folder: "Augmentation/SoilVoc/06_keyword_cleaning/scripts/",
     does: "Rule-based verdict (same / narrower / wrong / unclear) for each 'SoilVoc term inside a longer keyword' pair.",
     reads: [F("06/outputs/subjects_cleaned.csv")], writes: [F("curation/inside_keyword_review.csv")], flags: ["files only"] },
 
-  { n: 24, stage: "soilvoc", script: "create_soilvoc_tables.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
+  { n: 26, stage: "soilvoc", script: "create_soilvoc_tables.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
     does: "Runs sql/create_soilvoc_tables.sql in one transaction: creates soilvoc and record_soilvoc if missing, renames the old soilvoc_types, drops the old subject_soilvoc.",
     reads: [F("sql/create_soilvoc_tables.sql")], writes: [V("validate.soilvoc"), V("validate.record_soilvoc")], flags: ["idempotent", "stage only"],
     warn: "No dry run: DDL. Drops validate.subject_soilvoc and an array-shaped record_soilvoc if they exist." },
 
-  { n: 25, stage: "soilvoc", script: "load_soilvoc.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
+  { n: 27, stage: "soilvoc", script: "load_soilvoc.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
     does: "Loads the 1,464 concepts (name, alt labels, level, tree parent) after checking the level histogram. Upsert, then parents in a second pass.",
     reads: [F("vocab/SoilVoc.ttl")], writes: [V("validate.soilvoc"), F("07/outputs/multi_parent_concepts.csv")], flags: ["ON CONFLICT (id) DO UPDATE", "no TRUNCATE"],
     warn: "No dry run." },
 
-  { n: 26, stage: "soilvoc", script: "build_soilvoc_links.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
+  { n: 28, stage: "soilvoc", script: "build_soilvoc_links.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
     does: "Turns the cleaned subjects into subject → concept links with a link type and lists the noise subjects. Applies keep/drop verdicts from review_sheet.csv.",
     reads: [F("06/outputs/subjects_cleaned.csv"), F("curation/inside_keyword_review.csv"), F("07/outputs/review_sheet.csv"), V("validate.subjects"), V("validate.record_subject")],
     writes: [F("07/outputs/dry_run_links.csv"), F("07/outputs/noise_subjects.csv")], flags: ["read-only on the DB"] },
 
-  { n: 27, stage: "soilvoc", script: "build_record_soilvoc.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
+  { n: 29, stage: "soilvoc", script: "build_record_soilvoc.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
     does: "Expands the links to one row per record and concept: the strongest link type wins, accepted beats pending.",
     reads: [F("07/outputs/dry_run_links.csv"), V("validate.record_subject"), V("validate.soilvoc")],
     writes: [F("07/outputs/dry_run_record_soilvoc.csv")], flags: ["read-only session"] },
 
-  { n: 28, stage: "soilvoc", script: "load_record_soilvoc.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
+  { n: 30, stage: "soilvoc", script: "load_record_soilvoc.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
     does: "One transaction: checks every concept and record exists, backs up subjects, replaces all record_soilvoc rows and marks the noise subjects (vocabulary_name = 'noise'). Labels are never changed.",
     reads: [F("07/outputs/dry_run_record_soilvoc.csv"), F("07/outputs/noise_subjects.csv"), V("validate.soilvoc"), V("validate.records")],
     writes: [V("validate.record_soilvoc"), V("validate.subjects"), V("validate.subjects_pre_soilvoc_backup_<timestamp>")],
     flags: ["refuses any DB but msp-kh-stage", "rolls back on error"],
-    warn: "No dry run. DELETEs every record_soilvoc row before inserting the new ones. Rerun 22–29 after a dedup (step 14), because record_soilvoc rows are deleted with their record." },
+    warn: "No dry run. DELETEs every record_soilvoc row before inserting the new ones. Rerun 24–31 after a dedup (step 15), because record_soilvoc rows are deleted with their record." },
 
-  { n: 29, stage: "soilvoc", script: "check_soilvoc_vs_json.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
-    does: "Compares levels, parents, children, descendants and multi-parent concepts in the DB with the step 21 JSON. Last result: no mismatches.",
+  { n: 31, stage: "soilvoc", script: "check_soilvoc_vs_json.py", folder: "Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/",
+    does: "Compares levels, parents, children, descendants and multi-parent concepts in the DB with the step 23 JSON. Last result: no mismatches.",
     reads: [V("validate.soilvoc"), F("04/outputs/soilvoc_hierarchy.json")], writes: [], flags: ["read-only session"] },
 
-  { n: 30, stage: "backfill", script: "test_url_rules.py", folder: "Augmentation/Backfill/url/",
+  { n: 32, stage: "backfill", script: "test_url_rules.py", folder: "Augmentation/Backfill/url/",
     does: "31 checks of the identifier → URL rules in url_rules.py before anything uses them.",
     reads: [], writes: [], flags: ["no DB"] },
 
-  { n: 31, stage: "backfill", script: "find_messy.py", folder: "Augmentation/Backfill/cleanup/",
+  { n: 33, stage: "backfill", script: "find_messy.py", folder: "Augmentation/Backfill/cleanup/",
     does: "Flags records whose title, abstract or raw_metadata text has emoji, pipes, backslashes, control characters, mojibake, HTML tags or irregular spacing.",
     reads: [V("validate.records")], writes: [F("output/scan/messy_records.csv")], flags: ["SELECT only"] },
 
-  { n: 32, stage: "backfill", script: "dry_run.py", folder: "Augmentation/Backfill/cleanup/",
+  { n: 34, stage: "backfill", script: "dry_run.py", folder: "Augmentation/Backfill/cleanup/",
     does: "Applies the cleaning rules in memory and writes a before/after diff per field, with target column / raw_metadata / both.",
     reads: [V("validate.records")], writes: [F("output/dryrun/messy_cleanup_before_after.csv")], flags: ["SELECT only"] },
 
-  { n: 33, stage: "backfill", script: "analyse_diff.py", folder: "Augmentation/Backfill/cleanup/",
+  { n: 35, stage: "backfill", script: "analyse_diff.py", folder: "Augmentation/Backfill/cleanup/",
     does: "Labels every change in the diff (html_tag, multi_space, mojibake, emoji_removed …) for review.",
     reads: [F("output/dryrun/messy_cleanup_before_after.csv")], writes: [F("output/dryrun/messy_cleanup_changes.csv")], flags: ["files only"] },
 
-  { n: 34, stage: "backfill", script: "verify_diff.py", folder: "Augmentation/Backfill/cleanup/",
+  { n: 36, stage: "backfill", script: "verify_diff.py", folder: "Augmentation/Backfill/cleanup/",
     does: "Gate before the apply: leftover tags or mojibake, invalid targets, lost words. Exit 1 means a person must review.",
     reads: [F("output/dryrun/messy_cleanup_before_after.csv")], writes: [], flags: ["files only"],
     warn: "The apply (apply_cleanup.py) is manual: it needs the signed-off diff and its counts. It UPDATEs records.title, abstract and raw_metadata after a before-image and an audit." },
 
-  { n: 35, stage: "backfill", script: "fill_abstract_from_title.py", folder: "Augmentation/Backfill/abstracts/",
+  { n: 37, stage: "backfill", script: "fill_abstract_from_title.py", folder: "Augmentation/Backfill/abstracts/",
     does: "Copies the title into empty, NULL or placeholder abstracts (xx, x, -, NA …). Only the abstract column changes.",
     reads: [V("validate.records")], writes: [V("validate.records"), F("output/apply/abstract_from_title_backup_<ts>.jsonl")], flags: ["--apply", "--placeholders", "--restore"] },
 
-  { n: 36, stage: "backfill", script: "find_urls_external.py", folder: "Augmentation/Backfill/url/",
+  { n: 38, stage: "backfill", script: "find_urls_external.py", folder: "Augmentation/Backfill/url/",
     does: "Finds URLs the identifier rules cannot: OpenAIRE title + year match (tier D), or a record link whose page contains the title (tier E).",
     reads: [V("validate.records"), E("OpenAIRE Graph API + record pages")], writes: [F("output/url/url_candidates_DE.csv")], flags: ["SELECT only"] },
 
-  { n: 37, stage: "backfill", script: "build_url_column.py", folder: "Augmentation/Backfill/url/",
+  { n: 39, stage: "backfill", script: "build_url_column.py", folder: "Augmentation/Backfill/url/",
     does: "Derives records.url from the identifier (DOI, handle, URN, arXiv …) plus the verified tier D/E candidates, and fills only empty URLs; checks that no other column changed.",
     reads: [V("validate.records"), F("output/url/url_candidates_DE.csv")], writes: [V("validate.records"), F("output/url/url_before_image_<ts>.csv")],
     flags: ["--apply", "--candidates", "--refresh"],
     warn: "--apply runs ALTER TABLE … ADD COLUMN IF NOT EXISTS url and VALIDATE CONSTRAINT, which need the table owner." },
 
-  { n: 38, stage: "backfill", script: "add_missing_distributions.py", folder: "Augmentation/Backfill/url/",
+  { n: 40, stage: "backfill", script: "add_missing_distributions.py", folder: "Augmentation/Backfill/url/",
     does: "Adds a distributions row (landing page or download) for every records.url the record does not have yet.",
     reads: [V("validate.records"), V("validate.distributions")], writes: [V("validate.distributions"), F("output/url/missing_distributions_inserted_ids_<ts>.csv")], flags: ["--apply", "INSERT only"] },
 
-  { n: 39, stage: "backfill", script: "compare_url_accessurl.py", folder: "Augmentation/Backfill/url/",
+  { n: 41, stage: "backfill", script: "compare_url_accessurl.py", folder: "Augmentation/Backfill/url/",
     does: "Compares records.url with the decoded distributions.access_url per record and writes a report.",
     reads: [V("validate.records"), V("validate.distributions")], writes: [F("output/url/url_vs_dist_per_record.csv"), F("docs/url/url_vs_accessurl_report.md")], flags: ["SELECT only", "--http"] },
 
-  { n: 40, stage: "spatial", script: "compute_crossborder.py", folder: "Augmentation/Crossborder/",
+  { n: 42, stage: "spatial", script: "compute_crossborder.py", folder: "Augmentation/Crossborder/",
     does: "Parses each records.spatial WKT bounding box and works out which of the 45 European countries it covers (national-bbox match, else share ≥ 10% or inside ≥ 80%). One row per record; cross-border when more than one country. Records touching none of the 45 get no row.",
     reads: [V("validate.records"), F("data/countries_europe45.geojson"), F("data/regions/NOR.geojson")], writes: [V("validate.record_crossborder")],
     flags: ["--dry-run", "one transaction", "replaces older runs"] },
 
-  { n: 41, stage: "migrate", script: "migrate_validate_to_metadata.py", folder: "Migration/",
+  { n: 43, stage: "migrate", script: "migrate_validate_to_metadata.py", folder: "Migration/",
     does: "Renames the existing metadata to metadata_backup_<ts>, recreates metadata from the validate DDL, copies every validate table in foreign-key order, and carries over metadata-only tables (landcover, landuse, recommendation_events) from the backup. Dry run unless --commit; validate is only read.",
     reads: [V("validate.* (all tables)")], writes: [M("metadata.* (all tables)"), M("metadata_backup_<ts>.* (old metadata)")], flags: ["--commit", "one transaction", "skips records_backup_*"],
     warn: "Tested on a throwaway PostgreSQL only. Do a dry run on dev/stage and read the comparison table before --commit." },

@@ -19,7 +19,22 @@ The SoilWise catalogue (Solr) aggregates records from OpenAIRE, BonaRes, CORDIS,
 |---|---|---|---|
 | `harvest.items` | INSERT (batch per page, `execute_values`) | `identifier, identifiertype, uri, resultobject, resulttype, itemtype, title, source, language, date, project, hash, insert_date, updated_date` | `ON CONFLICT (hash) DO UPDATE SET resultobject, resulttype, itemtype, title, source, language, date, project, updated_date = NOW()` |
 
-There are no DB reads. One commit per page. With `--dry-run` it only fetches and maps.
+Without `--only-new` there are no DB reads. One commit per page. With `--dry-run` it only fetches and maps.
+
+**Bringing only new records (`--only-new`, added 2026-12-02).** Without it, every run downloads all Solr records and the upsert (`ON CONFLICT (hash) DO UPDATE`, hash = md5 of `identifier:source`) overwrites the rows already in `harvest.items`, including abstracts that step 8 filled in. Duplicates are not created, but nothing is skipped either. With `--only-new` each page is checked before it is written, and a record is skipped when:
+1. its hash is already in `harvest.items`, or
+2. its identifier is already in `validate.records` (compared in lower case; DOIs without `doi.org/` prefix and without a `.v2` / `/v3` version suffix).
+
+`--only-new --dry-run` counts and writes nothing, so run it first:
+
+```
+python Harvesting/Solar_API/harvest_solr_records.py --dry-run --only-new --limit 1000
+python Harvesting/Solar_API/harvest_solr_records.py --only-new
+```
+
+Checked on stage 2026-12-02: Solr has 43,736 records, `validate.records` has 33,566. In the first 1,000 Solr records, 762 were already in `validate.records` and 238 were new. "New" means a new identifier: the same work under another identifier (OpenAIRE id vs DOI) is not caught here; step 14 (`detect_duplicates.py`) finds those afterwards.
+
+After harvesting, load into `validate` with `Harmonize/harmonize_all_to_validate.py --missing-only`. Without that flag the harmonizer updates existing records (overwriting cleaned titles, languages and URLs with the raw harvest values) and re-inserts their distributions.
 
 **Run**
 ```bash

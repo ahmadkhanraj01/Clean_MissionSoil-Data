@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-migrate_validate_to_metadata.py  (pipeline step 41)
+migrate_validate_to_metadata.py  (pipeline step 43)
 --------------------------------------------------------------------------------
 Publishes the `validate` schema as `metadata` in the database from .env.
 

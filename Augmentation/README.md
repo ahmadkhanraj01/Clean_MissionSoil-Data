@@ -15,7 +15,7 @@ Every script that writes to the DB either has a dry run that is the **default** 
 
 `Backfill/` holds the abstract, messy-text and URL backfills with their reports and undo tooling. Its writers use the same dry-run-by-default rule (`--apply`) and write a before-image first. See [`Backfill/README.md`](Backfill/README.md).
 
-`SoilVoc/` (copied from `soil-vocabs/tasks`) works differently: its builders (steps 20–23, 26, 27, 29) only read the DB and write CSV/JSON, and the three writers (steps 24, 25, 28) have no dry run, so read their CSV outputs before running them. `load_record_soilvoc.py` backs up `validate.subjects` first and refuses any DB except `msp-kh-stage`. See [`SoilVoc/README.md`](SoilVoc/README.md).
+`SoilVoc/` (copied from `soil-vocabs/tasks`) works differently: its builders (steps 22–25, 28, 29, 31) only read the DB and write CSV/JSON, and the three writers (steps 26, 27, 30) have no dry run, so read their CSV outputs before running them. `load_record_soilvoc.py` backs up `validate.subjects` first and refuses any DB except `msp-kh-stage`. See [`SoilVoc/README.md`](SoilVoc/README.md).
 
 `Crossborder/` (copied from `K2X/polygons`) has a `--dry-run` that only reads (read-only session) and prints the counts. A live run is one transaction: create the table if needed, upsert every record, delete rows from older runs, verify, or roll everything back. See [`Crossborder/README.md`](Crossborder/README.md).
 

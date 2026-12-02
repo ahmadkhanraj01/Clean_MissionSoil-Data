@@ -216,8 +216,8 @@ def main() -> int:
             w.writerow({"record_id": rec["id"], "identifier": rec["identifier"], **res})
             fh.flush()
             done += 1
-            if done % 100 == 0:
-                print(f"  {done}/{len(work)}", flush=True)
+            if done % 10 == 0 or done == len(work):
+                print(f"  Progress: {done}/{len(work)}", flush=True)
     print(f"written: {OUT}")
     return 0
 
