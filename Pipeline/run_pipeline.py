@@ -160,7 +160,7 @@ def main():
         from tqdm import tqdm
     except ImportError:
         tqdm = None
-    bar = tqdm(total=len(steps), unit="step", desc="pipeline", dynamic_ncols=True) if tqdm else None
+    bar = tqdm(total=len(steps), unit="step", desc="pipeline", dynamic_ncols=True, position=0) if tqdm else None
     say = (bar.write if bar else print)
     t_start = datetime.now()
     summary = []   # (n, script, status, seconds, detail)
@@ -220,6 +220,7 @@ def main():
             proc = subprocess.Popen(cmd, cwd=_ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, bufsize=1, env=env)
             buf, prog, seen, lastline = [], None, 0, ""
+            sbar = None   # second bar: records of the current step, with a rate (rec/s)
             reader = threading.Thread(target=lambda: [buf.append(l) for l in proc.stdout], daemon=True)
             reader.start()
             timed_out = False
@@ -233,6 +234,13 @@ def main():
                             re.search(r"\[(\d+)/(\d+)\]", ln) or re.search(r"\b(\d+)/(\d+)\s*\[", ln)
                         if m and int(m[2].replace(",", "")):
                             prog = (int(m[1].replace(",", "")), int(m[2].replace(",", "")))
+                    if tqdm and prog:
+                        if sbar is None:
+                            sbar = tqdm(total=prog[1], unit="rec", desc=f"  step {n} records",
+                                        leave=False, dynamic_ncols=True, position=1)
+                        sbar.total = prog[1]
+                        d = prog[0] - sbar.n
+                        sbar.update(d) if d > 0 else sbar.refresh()
                     shown = [x for x in new if x.strip()]
                     if shown:
                         lastline = shown[-1].strip()[:160]
@@ -241,6 +249,7 @@ def main():
                 if time.time() - t0 > args.timeout:
                     proc.kill(); timed_out = True; break
             proc.wait()
+            if sbar: sbar.close()
             out, rc = clean("".join(buf)), (None if timed_out else proc.returncode)
             secs = time.time() - t0
             log.write(out); log.flush()
