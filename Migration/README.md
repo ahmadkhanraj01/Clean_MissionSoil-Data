@@ -26,32 +26,30 @@ On `msp-kh-stage` the schema is managed by Alembic (`validate.alembic_version`) 
 
 ## `migrate_validate_to_metadata.py` (pipeline step 41)
 
-**Purpose:** publishes `validate` as `metadata`.
-1. `pg_dump --schema-only --schema=validate` (excluding `validate.records_backup_*`) gives the DDL. The script rewrites `validate` → `metadata` in it.
-2. It drops the `metadata` schema and recreates it from that DDL.
-3. It copies the data table by table in dependency order:
+**Purpose:** publishes `validate` as `metadata`. Rewritten on 2026-11-20: the old version dropped `metadata` and copied a fixed list of 16 tables, which on stage/dev would have destroyed the tables that only `metadata` (or only the later pipeline steps) holds.
 
-| Tier | Tables copied |
-|---|---|
-| 1, parents | `sources`, `organizations`, `persons`, `projects`, `subjects`, `alembic_version` |
-| 2, core | `records` |
-| 3, children | `person_organization`, `record_source`, `record_person`, `record_organization`, `record_project`, `record_subject`, `distributions`, `attributes`, `recommendation_events` |
-
-4. It compares row counts (validate vs metadata) and checks for orphans in the junction tables.
+One transaction:
+1. `pg_dump --schema-only` of `validate` (without `records_backup_*`) gives the DDL, rewritten for `metadata`. The dump's `SET` lines are removed, because a newer `pg_dump` writes settings an older server rejects (`transaction_timeout` on PostgreSQL 14).
+2. The existing `metadata` is **not dropped**: it is renamed to `metadata_backup_<timestamp>` and stays as a full backup.
+3. A new `metadata` is created from the DDL, and **every** table found in `validate` is copied in foreign-key order. Tables the later steps add (`soilvoc`, `record_soilvoc`, `record_crossborder`, ...) are included automatically.
+4. A table that is **empty in `validate`** but had rows in the old `metadata` (landcover, landuse, `recommendation_events`, `alembic_version`, ...) is carried over from the backup. A nullable reference to a record that no longer exists is set to NULL; any other orphan row is skipped and counted.
+5. It prints validate / old metadata / new metadata row counts per table and warns where the new table is smaller than the old one, or where a table exists only in the old `metadata`.
 
 | Direction | Schema / table | Operation | Details |
 |---|---|---|---|
-| Input | `validate.*` | `pg_dump` (schema only), SELECT * | **read only**: nothing in `validate` is changed |
-| Input | `information_schema.tables` | SELECT | which tables exist |
-| Output | `metadata` | **DROP SCHEMA metadata CASCADE**; CREATE SCHEMA; run DDL | all existing `metadata` tables and data are removed |
-| Output | `metadata.<table>` | INSERT INTO … SELECT * FROM validate.<table> | for the 16 tables above |
-| Check | `metadata.*`, `validate.*` | SELECT count(*), orphan joins | printed report |
+| Input | `validate.*` | `pg_dump` (schema only), SELECT | **read only** |
+| Backup | `metadata` → `metadata_backup_<ts>` | `ALTER SCHEMA … RENAME` | only when `metadata` already has tables |
+| Output | `metadata.<table>` | CREATE (from DDL), INSERT … SELECT | every `validate` table |
+| Output | `metadata.<table>` | INSERT … SELECT from the backup | only tables empty in `validate` |
 
-Autocommit is on, so each statement is applied immediately. There is no dry run.
+**Dry run by default:** everything runs and is rolled back. `--commit` keeps it. With `MSP_READ_ONLY=1` it stops at the first write.
 
 ```bash
-python Migration/migrate_validate_to_metadata.py
+python Migration/migrate_validate_to_metadata.py            # dry run
+python Migration/migrate_validate_to_metadata.py --commit   # apply
 ```
-It requires `pg_dump` on the PATH.
+Needs `pg_dump` on the PATH and the right to rename/create schemas. `--source` / `--target` change the schema names.
 
-> ⚠ **Do not run on `msp-kh-stage` as it is.** The DDL recreates all validate tables, but only the 16 listed above get their data back. On stage, `metadata` also holds `record_soilvoc` (18,587 rows), `record_landcover` (14,842), `record_landuse` (14,419), `soilvoc` (543), `landcover_types` (99), `landuse_types` (52) and `record_crossborder` (4,010, checked 2026-11-20). Those would end up empty or reduced to whatever `validate` has. `metadata.recommendation_events` (3,051 rows) would be replaced by validate's 1,004. `validate.soilvoc` (1,464) and `validate.record_soilvoc` (18,601), written by `Augmentation/SoilVoc` (steps 24–28), are not copied either. Add the missing tables to the tier lists (`soilvoc`, `landcover_types`, `landuse_types` with the parents; `record_soilvoc`, `record_crossborder`, `record_landcover`, `record_landuse` with the children), and decide what should happen to `recommendation_events`, before running it.
+**Tested on a throwaway PostgreSQL 14** with a small `validate` (including `soilvoc`, `record_soilvoc`, `record_crossborder`) and a legacy `metadata` with landcover and event rows. The dry run left no trace; `--commit` produced the new `metadata`, kept the old data in the backup schema, left `validate` unchanged, and kept all events (one with its record link set to NULL). **Not yet run on dev or stage.** Before the first real run, do a dry run there (it needs a user that may rename and create schemas) and read the comparison table.
+
+Things to know on dev (2026-11-20): `metadata` there is an older dataset (33,566 records, against 38,211 in `validate`), and it holds `record_landcover` (14,842), `record_landuse` (14,419), the type tables and `recommendation_events` (1,004), all empty in `validate`. These are carried over, minus rows whose record is not in `validate`; the old schema stays in the backup.

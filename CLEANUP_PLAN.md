@@ -524,3 +524,8 @@ Copied from `K2X/polygons` into `Augmentation/Crossborder/`; the original folder
 ## 11. Update (2026-11-20): notebook 05 as step 42
 
 `MissionSoil-Data/notebooks/05_doi_registry_type_resolution.ipynb` is now `Augmentation/Resource_Types/resolve_types_from_doi_registries.py` (step 42, listed between 17 and 18 in the runner) plus the notebook in `Resource_Types/notebooks/` (outputs cleared, the author's e-mail replaced by a placeholder; the script takes `--email` / `CROSSREF_EMAIL`). It produces `msp_type_mismatches_with_correct_type.csv`, the input of steps 18 and 19, so those no longer depend on a manual notebook run. `resolve_neither_and_unresolved.py` was already step 19. The notebook's CLI cell has a broken regex quote; the script uses the working regex of the batch cell.
+
+## 12. Update (2026-11-20): migration fixed (step 41)
+
+`Migration/migrate_validate_to_metadata.py` was rewritten (see `Migration/README.md`): it keeps the old `metadata` as `metadata_backup_<ts>`, copies every `validate` table instead of 16 fixed ones, carries over tables that are empty in `validate` but filled in the old `metadata` (landcover, landuse, `recommendation_events`), strips `SET` lines from the `pg_dump` output (a PostgreSQL 18 `pg_dump` against a 14 server failed on `transaction_timeout`), and is a dry run unless `--commit`. In the runner step 41 now has a dry-run mode. Verified on a throwaway PostgreSQL 14 (dry run leaves nothing; commit gives the expected tables and keeps all data). Open: first dry run on dev/stage. `recommendation_events` rule used: keep what only `metadata` has.
+

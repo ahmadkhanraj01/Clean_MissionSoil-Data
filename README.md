@@ -70,7 +70,7 @@ Each run writes a log to `Pipeline/logs/`. `--keep-going` continues after a fail
 
 ### What a dry run does
 
-- **Skipped (no dry run):** steps 1, 2, 4, 5, 6, 15, 24, 25, 28 and 41. Step 42 (DOI-registry types) runs between 17 and 18. Run them on purpose with `--live --only N`.
+- **Skipped (no dry run):** steps 1, 2, 4, 5, 6, 15, 24, 25 and 28. Step 42 (DOI-registry types) runs between 17 and 18. Run them on purpose with `--live --only N`.
 - **Write, then roll back:** most other steps. They stop at the first write when `MSP_READ_ONLY=1` is set.
 - **Read only, write files:** SoilVoc 20–23, 26, 27, 29 and Backfill 30–34, 36, 39.
 - **Manual on purpose, not in the runner:**
@@ -104,7 +104,7 @@ Each run writes a log to `Pipeline/logs/`. `--keep-going` continues after a fail
 
 | # | Issue | Where |
 |---|---|---|
-| 1 | **Do not run the migration (step 41) on stage as it is.** It drops `metadata` and copies only 16 tables. `soilvoc`, `record_soilvoc`, `record_crossborder`, `record_landcover`, `record_landuse` and the type tables would be lost, and `recommendation_events` would shrink from 3,051 to 1,004 rows | `Migration/migrate_validate_to_metadata.py` |
+| 1 | ~~Migration dropped `metadata` and copied 16 tables~~ **Fixed 2026-11-20.** Step 41 now renames the old `metadata` to `metadata_backup_<ts>`, copies every `validate` table, and carries over `metadata`-only data (landcover, landuse, `recommendation_events`). Dry run by default, `--commit` to apply. Tested on a throwaway PostgreSQL, not yet on dev or stage | `Migration/migrate_validate_to_metadata.py` |
 | 2 | The Solr harvester inserts `harvest.items.updated_date`, which does not exist on stage | `Harvesting/Solar_API/harvest_solr_records.py` |
 | 3 | The CORDIS harvester needs `harvest.sources`, which does not exist on stage | `Harvesting/CORDIS/` |
 | 4 | The subject cleaner turns `'4 per 1000" initiative'` into `'per 1000" initiative'` | `Augmentation/Cleanning-Scripts/clean_stage_subjects.py` |

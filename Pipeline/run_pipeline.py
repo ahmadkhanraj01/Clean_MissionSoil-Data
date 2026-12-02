@@ -95,7 +95,7 @@ STEPS = [
     # Crossborder (Augmentation/Crossborder, from K2X/polygons): records.spatial bbox -> countries
     # covered -> validate.record_crossborder. After cleaning, since rows go with their record (CASCADE).
     (40, "spatial",   "Augmentation/Crossborder/compute_crossborder.py",                 ["--dry-run"],        []),
-    (41, "migrate",   "Migration/migrate_validate_to_metadata.py",                       None,                 []),
+    (41, "migrate",   "Migration/migrate_validate_to_metadata.py",                       [],                   ["--commit"]),
 ]
 # Backfill: 30-34, 36 and 39 only read the DB (and write files under Augmentation/Backfill/output, docs).
 # 34 exits 1 when the cleanup diff needs a person to review it, which stops the run (use --keep-going).

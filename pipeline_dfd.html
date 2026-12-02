@@ -743,9 +743,9 @@ const STEPS = [
     flags: ["--dry-run", "one transaction", "replaces older runs"] },
 
   { n: 41, stage: "migrate", script: "migrate_validate_to_metadata.py", folder: "Migration/",
-    does: "Drops and rebuilds metadata from the validate DDL, then copies 16 validate tables into metadata in dependency order and checks row counts and orphans. validate is only read.",
-    reads: [V("validate.* (all tables)")], writes: [M("metadata.* (same tables)")], flags: ["skips records_backup_*"],
-    warn: "Copies only 16 tables: soilvoc, record_soilvoc, record_crossborder, record_landcover, record_landuse and the type tables would end up empty in metadata. Do not run on stage as it is." },
+    does: "Renames the existing metadata to metadata_backup_<ts>, recreates metadata from the validate DDL, copies every validate table in foreign-key order, and carries over metadata-only tables (landcover, landuse, recommendation_events) from the backup. Dry run unless --commit; validate is only read.",
+    reads: [V("validate.* (all tables)")], writes: [M("metadata.* (all tables)"), M("metadata_backup_<ts>.* (old metadata)")], flags: ["--commit", "one transaction", "skips records_backup_*"],
+    warn: "Tested on a throwaway PostgreSQL only. Do a dry run on dev/stage and read the comparison table before --commit." },
 ];
 
 const TAG = { ext: "src", harvest: "", validate: "", metadata: "", file: "file" };
