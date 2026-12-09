@@ -44,7 +44,7 @@ Backfill: steps 37, 39 and 40 get `--apply` in a live run, and their dry run onl
 
 `parse_progress(line)` in `run_pipeline.py` reads `Progress: N/M`, `[n/m]` and tqdm lines (tested in `tests/unit/test_runner_safety.py`). Steps 26 and 27 need `MSP_ALLOW_NON_STAGE=1` on any database other than `msp-kh-stage` (the local `.env` sets it for `mydb`).
 
-`--timeout` is the default for every step (1800 s). Steps 6 (full EU CAP crawl) and 8 (DOI enrichment) use longer built-in defaults (2 h and 4 h) unless you pass an explicit different `--timeout`. A live step 8 runs with 8 workers.
+`--timeout` is the default for every step (1800 s). Steps 6 (full EU CAP crawl) and 8 (DOI enrichment) use longer built-in defaults (2 h and 4 h) unless you pass an explicit different `--timeout`. A live step 6 crawls 8 project pages at once; a live step 8 runs with 12 workers.
 
 ---
 

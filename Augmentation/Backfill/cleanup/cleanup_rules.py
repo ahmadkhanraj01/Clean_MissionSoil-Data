@@ -92,8 +92,18 @@ FTFY_CONFIG = ftfy.TextFixerConfig(
 
 
 def strip_html(s: str) -> str:
-    """Replace markup with a space (never delete) so words don't merge."""
-    return HTML_TAG_RE.sub(" ", s)
+    """Replace markup with a space (never delete) so words don't merge.
+
+    ``<sub>``/``<sup>`` are the exception: they only mark characters inside a
+    word (``N<sub>2</sub>O`` -> ``N2O``), so their tags are dropped without a
+    space, exactly as ``clean_html_only`` does. Keeping the two paths aligned
+    stops the cleanup verifier from reporting "lost" tokens such as ``N2O``.
+    """
+    s = _strip_inline_tags(s)
+    s = HTML_TAG_RE.sub(" ", s)
+    s = SENTINEL_BEFORE_PUNCT_RE.sub("", s)
+    s = re.sub(rf"\s*{INLINE_SENTINEL}", "", s)
+    return s.replace(INLINE_SENTINEL, "")
 
 
 # Escaped markup: &lt;p&gt;, &amp;lt;p&amp;gt;, &#60;p&#62; (data is often double-escaped).

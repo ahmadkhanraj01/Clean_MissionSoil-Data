@@ -11,7 +11,7 @@ and Identifier from the database (harvest.projects / eufarmbook_projects.json).
 Features:
 - Rotating User-Agent headers to avoid FPFIS bot-fingerprint blocks.
 - Incremental saving & auto-resume (skips already-harvested projects).
-- Polite sequential crawling with jitter to avoid CloudFront 429 WAF blocks.
+- Polite concurrent crawling with jitter to avoid CloudFront 429 WAF blocks.
 - Smart 30s cooldown if a 429 is ever encountered.
 """
 
@@ -493,7 +493,7 @@ async def crawl_all_projects_sequentially(
     db_projects: List[Dict[str, str]],
     output_path: Path,
     request_delay: float = 1.0,
-    concurrency: int = 3,
+    concurrency: int = 8,
 ) -> List[Dict[str, Any]]:
     """
     Crawls project detail pages with a polite delay and auto-resume.
@@ -606,8 +606,8 @@ def main():
     parser.add_argument(
         "--concurrency",
         type=int,
-        default=3,
-        help="Number of project pages fetched at once (default: 3)."
+        default=8,
+        help="Number of project pages fetched at once (default: 8)."
     )
     args = parser.parse_args()
     asyncio.run(main_async(args))

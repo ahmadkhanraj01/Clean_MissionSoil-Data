@@ -31,6 +31,10 @@ def test_cr1_html_tags_and_double_escaped_entities_removed(cr):
     assert cr.clean_plain_text("Some <b>bold</b> text", do_html=True) == "Some bold text"
     out = cr.clean_plain_text("CO&amp;lt;sub&amp;gt;2&amp;lt;/sub&amp;gt; in soil", do_html=True)
     assert "<" not in out and ">" not in out
+    # sub/sup mark characters inside a word: no space may be left behind
+    # (mirrors clean_html_only, so verify_diff cannot report N2O as lost).
+    assert cr.clean_plain_text("N<sub>2</sub>O and [CO<sub>2</sub>]", do_html=True) == "N2O and [CO2]"
+    assert out == "CO2 in soil"
 
 
 def test_cr1b_html_not_touched_when_not_requested(cr):

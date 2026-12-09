@@ -34,7 +34,7 @@ Usage:
     python enrich_missing_abstracts.py --source openaire
 
     # Use multiple threads for faster API calls:
-    python enrich_missing_abstracts.py --workers 5
+    python enrich_missing_abstracts.py --workers 12
 
 Author: MissionSoil Data Pipeline
 """
@@ -284,7 +284,7 @@ def run_enrichment(
     dry_run: bool = False,
     source: Optional[str] = None,
     limit: Optional[int] = None,
-    workers: int = 3,
+    workers: int = 12,
 ):
     conn = get_db_connection()
     records = fetch_records_missing_abstracts(conn, source=source, limit=limit)
@@ -412,8 +412,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--workers",
         type=int,
-        default=3,
-        help="Number of parallel API request threads (default: 3). Be polite.",
+        default=12,
+        help="Number of parallel API request threads (default: 12). Be polite.",
     )
 
     args = parser.parse_args()

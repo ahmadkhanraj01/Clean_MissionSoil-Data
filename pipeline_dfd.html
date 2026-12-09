@@ -566,7 +566,7 @@ const STEPS = [
   { n: 6, stage: "harvest", script: "harvest_eucap_practice_abstracts.py", folder: "Harvesting/EUCAP/",
     does: "Polite crawl of all EU CAP Practice Abstracts, each matched to a project in the database.",
     reads: [H("harvest.projects"), E("EU CAP Network portal")],
-    writes: [F("data/eu_cap_practice_abstracts.json")], flags: ["resume checkpoints", "429 cooldown"],
+    writes: [F("data/eu_cap_practice_abstracts.json")], flags: ["resume checkpoints", "--delay", "--concurrency", "429 cooldown"],
     warn: "Writes a JSON file instead of harvest.items. The plan moves this into harvest.items." },
 
   { n: 7, stage: "harvest", script: "harvest_solr_records.py", folder: "Harvesting/Solar_API/",

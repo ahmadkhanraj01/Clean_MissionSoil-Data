@@ -70,6 +70,8 @@ python Harvesting/EUCAP/harvest_eucap_practice_abstracts.py --max-pages 2 --max-
 python Harvesting/EUCAP/harvest_eucap_practice_abstracts.py --output data/test_pa.json
 ```
 
+`--delay` (default 1.0 s per worker) and `--concurrency` (default 8 parallel project pages) control the polite crawl; a 429 triggers a longer cooldown.
+
 ---
 
 ## `enrich_eucap_practice_abstracts.py` (helper, run after step 6)
