@@ -68,7 +68,7 @@ Reconciliation with v1 (unchanged): 7,132 v2 rows touch `raw_metadata`, plus the
 | `find_messy.py` | Scan: flags records containing emoji, pipes, backslashes, control chars, mojibake, HTML tags, URL-encoding or irregular spacing. | `output/scan/messy_records.csv` (path via `--out`) |
 | `dry_run.py` | Dry run: applies the rules and emits diffs, **never** an UPDATE. | `<prefix>_dryrun.csv`, `<prefix>_before_after.csv` |
 | `analyse_diff.py` | Classify every change (html_tag / multi_space / entity_decoded / nfc / placeholder_drop / mojibake / stray_quote / bom_removed / linebreak / pipe_strip / emoji_removed / whitespace_only) and emit a review-friendly CSV. | `<prefix>_changes.csv`, `<prefix>_summary.csv` |
-| `verify_diff.py` | Gate: residual tags/mojibake/spacing, invalid targets, token-level content loss. Exit 1 = needs review. | console only |
+| `verify_diff.py` | Gate: residual tags/mojibake/spacing, invalid targets, token-level content loss (both sides use the same cleaner, so `CO<sub>2</sub>` → `CO2` on both). Exit 1 = needs review. | console only |
 | `apply_cleanup.py` | **The only writer** for the cleanup pass: applies a signed-off `*_before_after.csv`: staleness check against the live DB, before-image backup, per-target `UPDATE`/`jsonb_set`, row-count assertion, rollback on mismatch; `--restore` writes a backup back. | `output/apply/*_backup.jsonl`, DB |
 
 
@@ -102,11 +102,11 @@ Dependencies: `psycopg2`, `python-dotenv`, `ftfy` (6.x).
 
 ### Just the HTML tags in title / abstract
 
-If the only problem is markup such as `<b>`, `<sub>`, `<jats:p>`, `<scp>`, `<jats:styled-content>`, use the focused pass instead of the full v4 cleanup. In the pipeline it runs as **sub-step 34b** (backfill), right after step 34; like 34 it only writes the review CSV:
+If the only problem is markup such as `<b>`, `<sub>`, `<jats:p>`, `<scp>`, `<jats:styled-content>`, use the focused pass instead of the full v4 cleanup. In the pipeline it runs as **sub-step 34b** (backfill), right after step 34, and it is added automatically whenever step 34 is selected (`--no-34b` skips it); like 34 it only writes the review CSV:
 
 ```bash
 # pipeline: read-only pass, writes the review CSV
-python Pipeline/run_pipeline.py --run --only 34b     # or --stage backfill
+python Pipeline/run_pipeline.py --run --only 34      # 34b runs with it; add --no-34b to skip
 python Pipeline/run_pipeline.py --run --only 34b --limit 500
 
 # or run the script directly
@@ -146,6 +146,9 @@ python3 Augmentation/Backfill/cleanup/clean_html_text.py --apply --force
 
 1. HTML/XML tags in `title`, `abstract`, `subjects` → replaced with a space (so
    `AbstractUndisturbed` → `Abstract Undisturbed`), **stripped twice** — see fix #1.
+   `<sub>`/`<sup>` are the exception: their tags are dropped without a space
+   (`CO<sub>2</sub>` → `CO2`), exactly as in `clean_html_text.py`, so the verifier
+   does not count the joined token as lost text.
 2. Stray backslash-quotes (`\"`) in plain text.
 3. Mojibake via `ftfy` (quote-curling/width/ligature fixes disabled so only real
    encoding corruption is touched), with a gated CP1252 fallback for rare cases.
@@ -194,6 +197,11 @@ superseded by this folder. Full write-up: `../docs/cleanup/cleanup_scripts_revie
    matches on tab+space too.
 5. **`clean_json_list` guards against non-object JSON**, and dropping an empty-string
    placeholder now counts as a change instead of being silently discarded.
+6. **Sub/superscripts are joined in the full pass too.** `strip_html` used to
+   replace every tag with a space, so step 34 emitted `N 2 O` / `CO 2` while
+   `verify_diff` compared with `clean_html_only` (`N2O` / `CO2`). That made step 36
+   report 928 rows of false "text loss". Both paths now use the same sentinel
+   logic, and a regression test covers `clean_plain_text`.
 
 ---
 

@@ -22,7 +22,7 @@ a throwaway PostgreSQL only. Plan and test IDs: `TEST_PLAN.md` (private, git-ign
 | `unit/test_only_new.py` | NK1 to NK8 | `norm_key`, `filter_new` (hash known, DOI known in another case, empty identifier), `--only-new --dry-run` writes nothing |
 | `unit/test_solr_mapping.py` | SM1 to SM5 | `map_doc_to_row` (identifier, source, project, schema JSON, both hash branches) and `load_known_keys` (normalise, empty rows, missing table rollback) |
 | `unit/test_verify_diff.py` | VD1, VD2, VD3, VD8 | control characters are not lost text, joined words are listed, a real loss fails, empty CSV passes |
-| `unit/test_runner_safety.py` | RP1, X3, X4 | progress parser; `--live` with the wrong database name is cancelled; the right name is asked once |
+| `unit/test_runner_safety.py` | RP1, X3, X4, X11 to X14 | progress parser; `--live` with the wrong database name is cancelled; the right name is asked once; step 34b is added automatically with step 34 (and can be switched off with `--no-34b`) |
 | `unit/test_stage_guard.py` | X5, X6 | steps 26, 27 and 30 refuse any database except `msp-kh-stage` before connecting |
 
 | `db/conftest.py` | | starts a private PostgreSQL cluster in a temp folder (or uses `TEST_DATABASE_URL`), loads `Migration/validate_schema.sql` plus minimal `harvest.*` tables, removes it at the end |

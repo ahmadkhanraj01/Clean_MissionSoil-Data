@@ -63,3 +63,25 @@ def test_x8_limit_run_writes_to_a_separate_folder(runner, n, flag):
 def test_x8_step_8_has_no_output_file_to_redirect(runner):
     cmd = runner.limited_cmd(8, ["py", "s.py"], 10)
     assert cmd == ["py", "s.py", "--limit", "10"]
+
+
+def test_x11_step_34b_runs_automatically_with_step_34(runner):
+    nums = [str(s[0]) for s in runner.select_steps(runner.STEPS, only=["34"])]
+    assert nums == ["34", "34b"]
+    assert nums[-1] == "34b"
+
+
+def test_x12_step_34b_can_be_switched_off(runner):
+    nums = [str(s[0]) for s in runner.select_steps(runner.STEPS, only=["34"], auto_34b=False)]
+    assert nums == ["34"]
+
+
+def test_x13_full_run_keeps_exactly_one_34b_after_34(runner):
+    nums = [str(s[0]) for s in runner.select_steps(runner.STEPS)]
+    assert nums.count("34b") == 1
+    assert nums[nums.index("34") + 1] == "34b"
+
+
+def test_x14_34b_is_not_added_by_unrelated_selections(runner):
+    assert "34b" not in [str(s[0]) for s in runner.select_steps(runner.STEPS, only=["35", "36"])]
+    assert "34b" not in [str(s[0]) for s in runner.select_steps(runner.STEPS, stage="clean")]

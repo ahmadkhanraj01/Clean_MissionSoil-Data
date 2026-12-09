@@ -4,7 +4,7 @@ Fills gaps in harvested records using external registries, **before** they are h
 
 ## `enrich_missing_abstracts.py` (pipeline step 8)
 
-**Purpose:** finds `harvest.items` records that have a DOI but no abstract. It asks **Crossref → DataCite → OpenAlex**, in that order, for the abstract. Crossref JATS XML is stripped, and OpenAlex's inverted index is rebuilt into text. The abstract is then written back into the record's JSON. Requests run in a thread pool (`--workers`, default 12).
+**Purpose:** finds `harvest.items` records that have a DOI but no abstract. It asks **Crossref → DataCite → OpenAlex**, in that order, for the abstract. Crossref JATS XML is stripped, and OpenAlex's inverted index is rebuilt into text. The abstract is then written back into the record's JSON. Requests run in a thread pool (`--workers`, default 12); the pipeline runner passes 12 live and 4 in dry runs.
 
 | Direction | Source / target | Details |
 |---|---|---|

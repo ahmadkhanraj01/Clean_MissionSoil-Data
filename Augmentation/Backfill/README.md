@@ -18,6 +18,8 @@ The scripts were copied from [`ahmadkhanraj01/SoilWise_metadata_backfill`](https
 | The backup and inserted-ids files get a timestamp, so a second `--apply` no longer stops with "refusing to overwrite" | `fill_abstract_from_title`, `apply_cleanup`, `build_url_column`, `add_missing_distributions` |
 | **Bug fix:** the dry runs of `add_missing_distributions`, `add_source_distributions` and `fix_source_urls_unescape` ended with `sys.exit("dry run…")`, which is exit code 1. They now exit 0 | `url/` |
 | `--env` is accepted but ignored (the settings come from `.env`) | `cleanup/find_messy`, `dry_run`, `apply_cleanup` |
+| **Bug fix:** the full cleanup joined `<sub>`/`<sup>` with a space while `verify_diff` joined them without one, so step 36 reported 928 rows of false text loss (`N2O`, `CO2`, …). `strip_html` now matches `clean_html_only` | `cleanup/cleanup_rules.py` |
+| Sub-step 34b is added automatically whenever step 34 is selected (`--no-34b` opts out); a full run already included it | `Pipeline/run_pipeline.py` |
 
 The rules, SQL and checks are otherwise unchanged. `docs/` keeps the original reports. Their paths (`scripts/url/…`) are those of the source repo: read them as `Augmentation/Backfill/url/…`.
 
@@ -39,11 +41,11 @@ The rules, SQL and checks are otherwise unchanged. `docs/` keeps the original re
 | Script | Purpose | Input | Output | DB operation |
 |---|---|---|---|---|
 | `cleanup_rules.py` | Shared detection + cleaning rules (HTML tags twice, `\"`, mojibake via `ftfy`, placeholder `"\|"` entries, multi-space, emoji, edge pipes) | – | – | none (library) |
-| `clean_html_text.py [--limit N] [--columns-only] [--apply]` | Focused HTML-only pass for `title`/`abstract` (column + `raw_metadata` copies): strips tags, decodes entities, repairs entity-encoded mojibake, collapses spaces. Writes the same before/after CSV; `--apply` delegates to `apply_cleanup.py` | `records` (`id, identifier, title, abstract, raw_metadata`) | `output/dryrun/html_cleanup_before_after.csv` | SELECT; with `--apply` **UPDATE `records`** through `apply_cleanup.py` |
+| `clean_html_text.py [--limit N] [--columns-only] [--apply]` | Sub-step 34b (runs automatically with step 34). Focused HTML-only pass for `title`/`abstract` (column + `raw_metadata` copies): strips tags, decodes entities, repairs entity-encoded mojibake, collapses spaces. Writes the same before/after CSV; `--apply` delegates to `apply_cleanup.py` | `records` (`id, identifier, title, abstract, raw_metadata`) | `output/dryrun/html_cleanup_before_after.csv` | SELECT; with `--apply` **UPDATE `records`** through `apply_cleanup.py` |
 | `find_messy.py` (step 33) | Flags records with emoji, pipes, backslashes, control characters, mojibake, HTML tags, URL-encoding, irregular spacing | `records` (`id, identifier, title, abstract, raw_metadata`) | `output/scan/messy_records.csv` | SELECT |
 | `dry_run.py` (step 34) | Applies the rules in memory and writes a before/after diff. `target` = `both` / `column` / `raw_metadata`. Never creates new jsonb keys | same | `output/dryrun/messy_cleanup_dryrun.csv`, `…_before_after.csv` | SELECT |
 | `analyse_diff.py` (step 35) | Labels every change (html_tag, multi_space, mojibake, …) | `…_before_after.csv` | `…_changes.csv`, `…_summary.csv` | none |
-| `verify_diff.py` (step 36) | Gate: leftover tags/mojibake, invalid targets, lost words. **Exit 1 = a person must review** | `…_before_after.csv` | console | none |
+| `verify_diff.py` (step 36) | Gate: leftover tags/mojibake, invalid targets, lost words (both sides use the same cleaner, so `CO<sub>2</sub>` → `CO2` on both). **Exit 1 = a person must review** | `…_before_after.csv` | console | none |
 | `apply_cleanup.py <csv> --expect-records N --expect-rows M [--apply]` | Writes the signed-off diff. Runs `verify_diff` first, checks the live value still equals `before`, writes a before-image, one UPDATE per record in one transaction, then audits that only the intended fields changed. `--restore` undoes | `…_before_after.csv` | `output/apply/messy_cleanup_backup_<ts>.jsonl` | **UPDATE `records`** `title`, `abstract`, `raw_metadata` (`jsonb_set`, keys never created); `updated_at` only with `--touch-updated-at`. **Manual, not in the runner** |
 
 ### abstracts/

@@ -149,6 +149,22 @@ def limited_cmd(n, cmd, limit):
     return cmd
 
 
+def select_steps(steps, stage=None, only=None, auto_34b=True):
+    """Filter STEPS for --stage / --only, keeping sub-step 34b with step 34.
+
+    A full run already picks up 34b (it sits right after 34 in STEPS). This makes
+    ``--only 34`` do the same, because forgetting 34b leaves the HTML-only review
+    CSV stale. Pass ``auto_34b=False`` (the --no-34b flag) to opt out.
+    """
+    chosen = [s for s in steps
+              if (not stage or s[1] == stage) and (not only or str(s[0]) in only)]
+    numbers = {s[0] for s in chosen}
+    if auto_34b and "34b" not in numbers and 34 in numbers:
+        i = next(i for i, s in enumerate(chosen) if s[0] == 34) + 1
+        chosen.insert(i, next(s for s in steps if s[0] == "34b"))
+    return chosen
+
+
 def parse_progress(line):
     """(done, total) from "Progress: 300/1000", "[3/10]" or a tqdm "n/m [" line, else None."""
     m = re.search(r"(?i)progress\D{0,3}(\d[\d,]*)\s*/\s*(\d[\d,]*)", line) or \
@@ -168,13 +184,14 @@ def main():
                     help="Dry runs are read-only by default (MSP_READ_ONLY=1: PostgreSQL refuses every write). "
                          "Use this to let dry runs write inside their own rolled-back transaction, as before")
     ap.add_argument("--keep-going", action="store_true", help="Continue after a failed step")
+    ap.add_argument("--no-34b", action="store_true",
+                    help="Do not run sub-step 34b automatically when step 34 is selected")
     ap.add_argument("--limit", type=int, default=0,
                     help="Use only N records in steps 8, 19, 34, 34b, 38 (the slow, API-bound ones)")
     ap.add_argument("--timeout", type=int, default=1800, help="Seconds allowed per step (default 1800)")
     args = ap.parse_args()
 
-    steps = [s for s in STEPS
-             if (not args.stage or s[1] == args.stage) and (not args.only or str(s[0]) in args.only)]
+    steps = select_steps(STEPS, args.stage, args.only, auto_34b=not args.no_34b)
     cfg = db_config()
 
     if not args.run:

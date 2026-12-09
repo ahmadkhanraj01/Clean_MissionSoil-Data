@@ -121,11 +121,13 @@ def test_bf32_to_41_each_step_produces_real_rows(seeded, sandbox, offline_env, l
     r = run(sandbox, offline_env, f"{BF}/url/add_missing_distributions.py")
     assert r.returncode == 0, r.stdout[-1000:] + r.stderr[-1000:]
     assert "records with url: 1 | to insert: 1" in r.stdout and "dry run - nothing written" in r.stdout
+    ids_glob = "missing_distributions_inserted_ids_*.csv"
+    before_files = set((sandbox / OUT / "url").glob(ids_glob))
     r = run(sandbox, offline_env, f"{BF}/url/add_missing_distributions.py", "--apply")
     assert r.returncode == 0, r.stdout[-1000:] + r.stderr[-1000:]
     assert "committed 1" in r.stdout
-    inserted = list((sandbox / OUT / "url").glob("missing_distributions_inserted_ids_*.csv"))
-    assert inserted and len(rows(inserted[0])) == 1
+    inserted = list(set((sandbox / OUT / "url").glob(ids_glob)) - before_files)
+    assert len(inserted) == 1 and len(rows(inserted[0])) == 1
     assert q(seeded, "SELECT count(*) FROM validate.distributions")[0][0] == before + 1
 
     # Step 41: the structural compare writes both CSVs and covers every record.

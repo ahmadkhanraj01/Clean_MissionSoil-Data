@@ -718,7 +718,7 @@ const STEPS = [
 
   { n: "34b", stage: "backfill", script: "clean_html_text.py", folder: "Augmentation/Backfill/cleanup/",
     does: "Focused HTML-only alternative to 34: strips HTML/JATS tags and decodes entities in title and abstract (column + raw_metadata copies), drops <jats:title>Abstract</jats:title> labels, joins CO<sub>2</sub> to CO2. It does not touch emoji, pipes or mojibake.",
-    reads: [V("validate.records")], writes: [F("output/dryrun/html_cleanup_before_after.csv")], flags: ["SELECT only", "apply is manual"], },
+    reads: [V("validate.records")], writes: [F("output/dryrun/html_cleanup_before_after.csv")], flags: ["SELECT only", "runs with step 34", "apply is manual"], },
 
   { n: 35, stage: "backfill", script: "analyse_diff.py", folder: "Augmentation/Backfill/cleanup/",
     does: "Labels every change in the diff (html_tag, multi_space, mojibake, emoji_removed …) for review.",

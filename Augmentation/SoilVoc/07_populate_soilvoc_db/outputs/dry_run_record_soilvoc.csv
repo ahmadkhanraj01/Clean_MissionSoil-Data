@@ -1751,6 +1751,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 06e5834f-b4bc-4c5c-b3c9-c700ecbeb1f0,https://w3id.org/eusoilvoc#ForestSoils,broader,accepted,forest soils,6
 06e86e73-6f8e-4822-822a-478ca1cdfe5b,https://w3id.org/eusoilvoc#AgriculturalSustainability,exact,accepted,agricultural sustainability,3
 06eb2050-1404-4317-832e-9f08003686b9,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
+06ee7473-7908-4266-be42-7e592d3fe301,https://w3id.org/eusoilvoc#Humus,inside,accepted,humus,5
 06efb6f9-aede-428d-9b2b-fd150a92624c,https://w3id.org/eusoilvoc#NutrientDynamics,exact,accepted,nutrient dynamics,2
 06f08c7e-0c87-4973-8d25-950227f1bca3,https://w3id.org/eusoilvoc#AgriculturalSustainability,exact,accepted,agricultural sustainability,3
 06f08c7e-0c87-4973-8d25-950227f1bca3,https://w3id.org/eusoilvoc#FoodProduction,exact,accepted,food production,2
@@ -4030,6 +4031,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 10a84bb4-2a30-45ca-9e2a-a1970b0d304e,https://w3id.org/eusoilvoc#EdaphicFactors,mapped,accepted,edaphic factors,2
 10ae858a-4c34-4d1f-96d8-f34095959f03,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 10ae858a-4c34-4d1f-96d8-f34095959f03,https://w3id.org/eusoilvoc#SoilOrganicCarbon,exact,accepted,soil organic carbon,4
+10bda2e4-1794-40e3-ae1b-ada5ea3eb892,https://w3id.org/eusoilvoc#EcosystemServices,exact,accepted,ecosystem services,1
 10c14689-0210-45f2-948b-4196a0eecfc3,https://w3id.org/eusoilvoc#SoilMicroorganisms,exact,accepted,soil microorganisms,3
 10c14689-0210-45f2-948b-4196a0eecfc3,https://w3id.org/eusoilvoc#Microbes,inside,accepted,microbes,3
 10c43d74-b84d-4513-bbec-f88c2bea37d7,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
@@ -4310,6 +4312,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 120cfc56-98c5-418d-9417-4e92bb4e013a,https://w3id.org/eusoilvoc#SoilChemicophysicalProperties,exact,accepted,soil chemicophysical properties,2
 120cfc56-98c5-418d-9417-4e92bb4e013a,https://w3id.org/eusoilvoc#Emissions,broader,accepted,emissions,4
 120cfc56-98c5-418d-9417-4e92bb4e013a,https://w3id.org/eusoilvoc#Nitrogen,inside,accepted,nitrogen,4
+1210397f-9803-4540-828e-613e195862ea,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 12103d8f-5a42-47d4-b405-18eb21a2cc27,https://w3id.org/eusoilvoc#Rain,exact,accepted,rain,4
 12165f30-c9ee-418e-8cab-009f0c1fc378,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 12165f30-c9ee-418e-8cab-009f0c1fc378,https://w3id.org/eusoilvoc#Biomass,exact,accepted,biomass,4
@@ -4846,6 +4849,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 15087391-b085-4d07-9ace-59f440e09ade,https://w3id.org/eusoilvoc#TropicalSoils,exact,accepted,tropical soils,6
 15165e53-d50d-470f-91c7-93b5bcf17d20,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 15165e53-d50d-470f-91c7-93b5bcf17d20,https://w3id.org/eusoilvoc#Climate,broader,accepted,climate,2
+151660c7-ecd5-4419-8304-02dacb70b4c1,https://w3id.org/eusoilvoc#SoilProductivity,mapped,accepted,soil productivity,2
 1516fa4e-85f3-4afe-bbbe-eed468697d83,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 15198124-16a1-4da0-80b3-e7ed209e12ce,https://w3id.org/eusoilvoc#GroundwaterDepth,exact,accepted,groundwater depth,5
 1526800e-0609-407f-b202-4e4ce980abb2,https://w3id.org/eusoilvoc#Copper,exact,accepted,copper,4
@@ -5881,6 +5885,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 1974c668-8106-4522-afcd-ae6b6a8161be,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 1974cc5c-972e-496d-994f-1de22988abd9,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 1975ae8b-f51c-4e22-85d7-3a44e4f6af1d,https://w3id.org/eusoilvoc#SoilWaterInfiltration,exact,accepted,soil water infiltration,3
+19775b39-a806-4b29-a1d4-b85c786727e7,https://w3id.org/eusoilvoc#Habitats,exact,accepted,habitats,2
 197786ac-2bd9-498f-9c87-8326c66f4cb7,https://w3id.org/eusoilvoc#SoilAmendments,inside,pending,soil amendments,2
 19811346-3dc5-4622-a9ea-cb6550f69c0c,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 19811346-3dc5-4622-a9ea-cb6550f69c0c,https://w3id.org/eusoilvoc#SoilMicroorganisms,exact,accepted,soil microorganisms,3
@@ -8813,6 +8818,8 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 26338656-a6a0-4f2b-9ac1-6bc6b31a03a5,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 26350f3e-946f-4829-99bc-5f9ef21125ee,https://w3id.org/eusoilvoc#SoilOrganicCarbon,exact,accepted,soil organic carbon,4
 26350f3e-946f-4829-99bc-5f9ef21125ee,https://w3id.org/eusoilvoc#SoilTotalCarbon,exact,accepted,soil total carbon,3
+2637bb42-c3bb-45fb-8c54-a68af2a5e8ef,https://w3id.org/eusoilvoc#Inputs,inside,accepted,inputs,4
+2637bb42-c3bb-45fb-8c54-a68af2a5e8ef,https://w3id.org/eusoilvoc#Nitrogen,inside,accepted,nitrogen,4
 263b1423-d56b-436f-8df9-7b3ab6b7e436,https://w3id.org/eusoilvoc#Clay,exact,accepted,clay,4
 263b1423-d56b-436f-8df9-7b3ab6b7e436,https://w3id.org/eusoilvoc#SoilElectricalConductivity,exact,accepted,soil electrical conductivity,4
 263b1423-d56b-436f-8df9-7b3ab6b7e436,https://w3id.org/eusoilvoc#SoilOrganicCarbon,exact,accepted,soil organic carbon,4
@@ -11718,6 +11725,8 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 329e21f0-3fdd-4cf4-a3ea-80a67280f433,https://w3id.org/eusoilvoc#SoilDegradation,inside,accepted,soil degradation,2
 32a10c18-a1c8-41e9-b4d3-de39c9bd629e,https://w3id.org/eusoilvoc#SoilHeatConvection,exact,accepted,soil heat convection,6
 32a10c18-a1c8-41e9-b4d3-de39c9bd629e,https://w3id.org/eusoilvoc#TropicalSoils,exact,accepted,tropical soils,6
+32a25177-787c-4d82-959f-92c48f6d8067,https://w3id.org/eusoilvoc#Macronutrients,exact,accepted,macronutrients,3
+32a25177-787c-4d82-959f-92c48f6d8067,https://w3id.org/eusoilvoc#Nitrogen,exact,accepted,nitrogen,4
 32a2b046-3655-4643-9ec8-0c11f3e23af1,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 32a2b046-3655-4643-9ec8-0c11f3e23af1,https://w3id.org/eusoilvoc#SoilPollutants,exact,accepted,soil pollutants,3
 32a58abb-49cd-4452-96bd-afec33dfab42,https://w3id.org/eusoilvoc#SoilOrganicMatter,exact,accepted,soil organic matter,4
@@ -12148,6 +12157,8 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 3478c78b-8af0-4f33-a686-46704ef3ad4f,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 3478c78b-8af0-4f33-a686-46704ef3ad4f,https://w3id.org/eusoilvoc#SoilFormation,mapped,accepted,soil formation,3
 347bb429-0587-4ff8-958a-646605fcf992,https://w3id.org/eusoilvoc#Physiography,exact,accepted,physiography,1
+348cf793-11c8-48ff-b3a6-6e0a8d4533fb,https://w3id.org/eusoilvoc#CropYield,exact,accepted,crop yield,3
+348cf793-11c8-48ff-b3a6-6e0a8d4533fb,https://w3id.org/eusoilvoc#Harrowing,inside,accepted,harrowing,3
 34962b31-d8a1-43cd-8590-190f2e9111c1,https://w3id.org/eusoilvoc#ForestSoils,exact,accepted,forest soils,6
 34962b31-d8a1-43cd-8590-190f2e9111c1,https://w3id.org/eusoilvoc#SoilHealth,exact,accepted,soil health,1
 34962b31-d8a1-43cd-8590-190f2e9111c1,https://w3id.org/eusoilvoc#SoilQuality,exact,accepted,soil quality,2
@@ -13419,6 +13430,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 3a7a737c-98ce-4a46-8a14-91defcf830ff,https://w3id.org/eusoilvoc#Phosphorus,exact,accepted,phosphorus,4
 3a7a737c-98ce-4a46-8a14-91defcf830ff,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 3a7a737c-98ce-4a46-8a14-91defcf830ff,https://w3id.org/eusoilvoc#SoilNutrients,synonym,accepted,soil nutrients,2
+3a7f28fb-b5c5-4218-9548-b6a924498b20,https://w3id.org/eusoilvoc#Transpiration,exact,accepted,transpiration,3
 3a7f7232-aaba-4f08-b02d-f5ed8e58a4e0,https://w3id.org/eusoilvoc#Biomass,exact,accepted,biomass,4
 3a7f7232-aaba-4f08-b02d-f5ed8e58a4e0,https://w3id.org/eusoilvoc#Nitrogen,exact,accepted,nitrogen,4
 3a7f7232-aaba-4f08-b02d-f5ed8e58a4e0,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
@@ -14082,6 +14094,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 3d1df61d-129e-49e5-95a4-47aadfadf6a8,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 3d1df61d-129e-49e5-95a4-47aadfadf6a8,https://w3id.org/eusoilvoc#SoilMicroorganisms,exact,accepted,soil microorganisms,3
 3d1df61d-129e-49e5-95a4-47aadfadf6a8,https://w3id.org/eusoilvoc#SoilBiology,mapped,accepted,soil biology,2
+3d282725-7161-43ab-959d-352abdd2b473,https://w3id.org/eusoilvoc#Microbes,inside,accepted,microbes,3
 3d2b42fd-e79d-4a47-a1ea-a2847ecefbb6,https://w3id.org/eusoilvoc#Geology,exact,accepted,geology,1
 3d2c0676-5919-4324-948b-789b3f66af1b,https://w3id.org/eusoilvoc#InterrillErosion,exact,accepted,interrill erosion,4
 3d2c0676-5919-4324-948b-789b3f66af1b,https://w3id.org/eusoilvoc#SoilParticleSizeDistribution,exact,accepted,soil particle size distribution,5
@@ -17073,6 +17086,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 496afc98-f4a1-4255-bdbc-ef1527790be0,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 496afc98-f4a1-4255-bdbc-ef1527790be0,https://w3id.org/eusoilvoc#SoilSciences,exact,accepted,soil sciences,1
 496afc98-f4a1-4255-bdbc-ef1527790be0,https://w3id.org/eusoilvoc#SoilBiology,broader,accepted,soil biology,2
+496d54f0-d959-4b3c-a9d0-12d1e874f492,https://w3id.org/eusoilvoc#Crop,exact,accepted,crop,3
 4971b674-703f-4c29-8a8c-dd172a45782f,https://w3id.org/eusoilvoc#SoilMicroorganisms,exact,accepted,soil microorganisms,3
 4971b674-703f-4c29-8a8c-dd172a45782f,https://w3id.org/eusoilvoc#Microbes,inside,accepted,microbes,3
 4971d7e0-5bba-4768-a570-804aab6b7940,https://w3id.org/eusoilvoc#Planking,exact,accepted,planking,3
@@ -18273,6 +18287,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 4dfe2da8-d233-40bc-9eb9-f674d61f13d2,https://w3id.org/eusoilvoc#Arsenic,inside,accepted,arsenic,4
 4dfe2da8-d233-40bc-9eb9-f674d61f13d2,https://w3id.org/eusoilvoc#Cadmium,inside,accepted,cadmium,4
 4dfe2da8-d233-40bc-9eb9-f674d61f13d2,https://w3id.org/eusoilvoc#Iron,inside,accepted,iron,4
+4e0296c2-eee4-48a8-9fdf-be3fa388803f,https://w3id.org/eusoilvoc#SoilProductivity,mapped,accepted,soil productivity,2
 4e02b81f-bd7b-46b2-89ac-88e5c9c3ac0f,https://w3id.org/eusoilvoc#LandCover,exact,accepted,land cover,1
 4e02b81f-bd7b-46b2-89ac-88e5c9c3ac0f,https://w3id.org/eusoilvoc#LandUse,exact,accepted,land use,4
 4e12d20b-5a3b-4921-acc9-6de650de3cbc,https://w3id.org/eusoilvoc#SoilCarbonDensity,exact,accepted,soil carbon density,5
@@ -18724,6 +18739,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 502d2776-2bce-4e76-90db-68231d954e1e,https://w3id.org/eusoilvoc#SoilTransport,exact,accepted,soil transport,3
 502fabad-b59a-401a-9329-b4ae23d7b944,https://w3id.org/eusoilvoc#Microplastics,exact,accepted,microplastics,4
 502fabad-b59a-401a-9329-b4ae23d7b944,https://w3id.org/eusoilvoc#SurfaceRunoff,exact,accepted,surface runoff,4
+5030c558-4b5f-4f31-bec4-a2dc0ebc4d55,https://w3id.org/eusoilvoc#NoTill,inside,accepted,no till,2
 503109f0-5348-497a-bd0a-65857fd21354,https://w3id.org/eusoilvoc#AlluvialSoils,inside,accepted,alluvial soils,6
 503109f0-5348-497a-bd0a-65857fd21354,https://w3id.org/eusoilvoc#OrganicAmendments,inside,accepted,organic amendments,3
 503109f0-5348-497a-bd0a-65857fd21354,https://w3id.org/eusoilvoc#Zinc,inside,accepted,zinc,4
@@ -18774,6 +18790,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 505ea451-618d-4405-be7b-b92aea0be535,https://w3id.org/eusoilvoc#TechnosolsWRB,exact,accepted,Technosols,8
 5067c924-3060-41a4-aa8b-b23984643dfa,https://w3id.org/eusoilvoc#SoilAmendments,exact,accepted,soil amendments,2
 5067c924-3060-41a4-aa8b-b23984643dfa,https://w3id.org/eusoilvoc#SoilSciences,exact,accepted,soil sciences,1
+50680d6f-2a9b-424c-ba69-273a1da3a222,https://w3id.org/eusoilvoc#Inputs,inside,accepted,inputs,4
 50696717-edb5-4336-9701-da31dcc8b7b5,https://w3id.org/eusoilvoc#SoilHydrology,exact,accepted,soil hydrology,2
 506f6be3-e6c6-499c-94cf-e67c94b10d11,https://w3id.org/eusoilvoc#SoilCarbonSequestration,exact,accepted,soil carbon sequestration,2
 506f6be3-e6c6-499c-94cf-e67c94b10d11,https://w3id.org/eusoilvoc#SoilMicrofauna,exact,accepted,soil microfauna,4
@@ -21165,6 +21182,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 5ae1b6f4-97a2-47cc-8d98-90c41928deb4,https://w3id.org/eusoilvoc#SoilMicrobialBiomass,exact,accepted,soil microbial biomass,5
 5ae7502f-9e81-427b-9b60-09f9b23dd250,https://w3id.org/eusoilvoc#Nitrogen,inside,accepted,nitrogen,4
 5ae7502f-9e81-427b-9b60-09f9b23dd250,https://w3id.org/eusoilvoc#Vegetation,inside,accepted,vegetation,3
+5af17baa-4260-401d-883d-0ddda3a5d344,https://w3id.org/eusoilvoc#Harrowing,inside,accepted,harrowing,3
 5af5eece-4fec-4529-9d52-874ca9a943f5,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 5af5eece-4fec-4529-9d52-874ca9a943f5,https://w3id.org/eusoilvoc#SoilMaps,exact,accepted,soil maps,3
 5af5eece-4fec-4529-9d52-874ca9a943f5,https://w3id.org/eusoilvoc#SoilOrganicCarbon,exact,accepted,soil organic carbon,4
@@ -21813,6 +21831,11 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 5dcdea89-54c8-440e-990b-ef1641c4f93d,https://w3id.org/eusoilvoc#SubsurfaceDrainage,exact,accepted,subsurface drainage,3
 5dd27cda-5ec4-4fa6-b2a3-88bc04a618c4,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 5dd27cda-5ec4-4fa6-b2a3-88bc04a618c4,https://w3id.org/eusoilvoc#SoilPollutants,exact,accepted,soil pollutants,3
+5dd45c9e-d03f-498c-ac21-7eaf248f22e6,https://w3id.org/eusoilvoc#MinimumTillage,exact,accepted,minimum tillage,4
+5dd45c9e-d03f-498c-ac21-7eaf248f22e6,https://w3id.org/eusoilvoc#SoilBiology,exact,accepted,soil biology,2
+5dd45c9e-d03f-498c-ac21-7eaf248f22e6,https://w3id.org/eusoilvoc#SoilCompaction,exact,accepted,soil compaction,2
+5dd45c9e-d03f-498c-ac21-7eaf248f22e6,https://w3id.org/eusoilvoc#SoilFauna,exact,accepted,soil fauna,3
+5dd45c9e-d03f-498c-ac21-7eaf248f22e6,https://w3id.org/eusoilvoc#SoilCarbonSequestration,mapped,accepted,soil carbon sequestration,2
 5dd77efd-8493-45ea-9e4f-a086c96aa5cc,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 5dd77efd-8493-45ea-9e4f-a086c96aa5cc,https://w3id.org/eusoilvoc#ConventionalTillage,exact,accepted,conventional tillage,3
 5dd77efd-8493-45ea-9e4f-a086c96aa5cc,https://w3id.org/eusoilvoc#NoTill,exact,accepted,no till,2
@@ -23202,6 +23225,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 640387e5-736a-4882-a646-5fca7b219a66,https://w3id.org/eusoilvoc#Transpiration,exact,accepted,transpiration,3
 640387e5-736a-4882-a646-5fca7b219a66,https://w3id.org/eusoilvoc#Trees,exact,accepted,trees,4
 640387e5-736a-4882-a646-5fca7b219a66,https://w3id.org/eusoilvoc#SoilNutrients,synonym,accepted,soil nutrients,2
+6407fe09-f212-4e69-8172-da92830f0221,https://w3id.org/eusoilvoc#Crop,mapped,accepted,crop,3
 640ae4a2-9c76-43da-9924-1bedbeaba791,https://w3id.org/eusoilvoc#SoilSciences,exact,accepted,soil sciences,1
 640f2cf4-44bd-4b16-86a2-80d3a9dd3154,https://w3id.org/eusoilvoc#LandUseForests,exact,accepted,land use forests,5
 640f2cf4-44bd-4b16-86a2-80d3a9dd3154,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
@@ -23572,6 +23596,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 65c82ea6-8e6f-48ef-bd86-7db5dec2cef5,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 65c8fb0c-3ba7-4504-aaf5-84bdf50a3d43,https://w3id.org/eusoilvoc#SoilConservationLegislation,exact,accepted,soil conservation legislation,3
 65c8fb0c-3ba7-4504-aaf5-84bdf50a3d43,https://w3id.org/eusoilvoc#LandTake,inside,accepted,land take,3
+65ca091c-6285-40e9-92ab-59ac887eebb0,https://w3id.org/eusoilvoc#NoTill,inside,accepted,no till,2
 65ca9381-b524-44dd-9f19-fa0e83f9a438,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 65ccaac6-e724-4394-9e58-c3e3cd6a7ffd,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 65ccaac6-e724-4394-9e58-c3e3cd6a7ffd,https://w3id.org/eusoilvoc#Nitrogen,exact,accepted,nitrogen,4
@@ -26137,6 +26162,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 7047c176-9143-4d9c-a58a-3f1986c2e629,https://w3id.org/eusoilvoc#PlantPart,variant,accepted,plant part,3
 70496177-4def-4aef-ad88-6e1e6879b346,https://w3id.org/eusoilvoc#SoilConservation,exact,accepted,soil conservation,2
 70496177-4def-4aef-ad88-6e1e6879b346,https://w3id.org/eusoilvoc#Climate,broader,accepted,climate,2
+704e67ad-7e03-43fc-86af-b74e65262c70,https://w3id.org/eusoilvoc#SoilHealth,exact,accepted,soil health,1
 704e9487-1c93-4f66-897c-b4ab805b2619,https://w3id.org/eusoilvoc#LandUseClass,exact,accepted,land use class,2
 704e9487-1c93-4f66-897c-b4ab805b2619,https://w3id.org/eusoilvoc#LandUse,inside,accepted,land use,4
 70504d6e-7340-450d-aced-92f44f3570a3,https://w3id.org/eusoilvoc#Evapotranspiration,exact,accepted,evapotranspiration,3
@@ -27314,6 +27340,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 75440c91-005b-4e03-9075-7a2625693305,https://w3id.org/eusoilvoc#SoilSciences,exact,accepted,soil sciences,1
 75440c91-005b-4e03-9075-7a2625693305,https://w3id.org/eusoilvoc#SoilTillage,exact,accepted,soil tillage,2
 75466455-c12b-48e8-81f9-3122fb4bda28,https://w3id.org/eusoilvoc#SoilMoisture,exact,accepted,soil moisture,3
+75499d30-d084-4583-b767-d1bef2563968,https://w3id.org/eusoilvoc#SoilProductivity,mapped,accepted,soil productivity,2
 754a3876-b5e2-4637-a6b3-669127f8a791,https://w3id.org/eusoilvoc#SoilNutrientAvailability,exact,accepted,soil nutrient availability,4
 754a3876-b5e2-4637-a6b3-669127f8a791,https://w3id.org/eusoilvoc#SoilNutrients,exact,accepted,soil nutrients,2
 754acc60-9750-407c-aa40-424a1a16042f,https://w3id.org/eusoilvoc#SoilMicroorganisms,exact,accepted,soil microorganisms,3
@@ -27593,6 +27620,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 76b88b0e-c947-46e2-9143-e74c5d864f03,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 76b88b0e-c947-46e2-9143-e74c5d864f03,https://w3id.org/eusoilvoc#SoilCarbonSequestration,exact,accepted,soil carbon sequestration,2
 76b9ca66-2c53-4143-858e-bb961411db1d,https://w3id.org/eusoilvoc#LandUse,synonym,accepted,land use,4
+76bea8a2-9daf-400e-82f8-998ad5c931dc,https://w3id.org/eusoilvoc#BiologicalNitrogenFixation,synonym,accepted,biological nitrogen fixation,3
 76c093ae-9937-46e1-bf1d-e92ceeb293ae,https://w3id.org/eusoilvoc#SoilHydraulicConductivity,exact,accepted,soil hydraulic conductivity,4
 76c093ae-9937-46e1-bf1d-e92ceeb293ae,https://w3id.org/eusoilvoc#SoilWaterPotential,exact,accepted,soil water potential,3
 76c55e89-cbde-478f-96ad-9dc9985de395,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
@@ -27870,6 +27898,7 @@ record_id,soilvoc_id,link_type,status,soilvoc_name,level
 77fed729-0327-4213-82e4-1a19dc597aff,https://w3id.org/eusoilvoc#SoilStructuralMovement,exact,accepted,soil structural movement,4
 77fed729-0327-4213-82e4-1a19dc597aff,https://w3id.org/eusoilvoc#SoilStructure,inside,accepted,soil structure,3
 7801c6ba-9aff-4029-8681-3f68d2e5674b,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
+7806d0b4-6aa2-430e-a359-1b89dd9be678,https://w3id.org/eusoilvoc#Microbes,inside,accepted,microbes,3
 7807ec59-15ae-4885-a7fc-6f8ef20f8cbd,https://w3id.org/eusoilvoc#CropResidueMulch,exact,accepted,crop residue mulch,3
 7807ec59-15ae-4885-a7fc-6f8ef20f8cbd,https://w3id.org/eusoilvoc#LandUseClass,exact,accepted,land use class,2
 7807ec59-15ae-4885-a7fc-6f8ef20f8cbd,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
@@ -37566,6 +37595,7 @@ a11140a4-c9f8-458d-8590-3d83283c3842,https://w3id.org/eusoilvoc#Soil,exact,accep
 a1153401-e880-4d07-a0da-06d339732a26,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 a11acbe2-1b7f-4e67-8ee0-d5d48c8d7829,https://w3id.org/eusoilvoc#AgriculturalSoils,exact,accepted,agricultural soils,6
 a11acbe2-1b7f-4e67-8ee0-d5d48c8d7829,https://w3id.org/eusoilvoc#SoilSciences,exact,accepted,soil sciences,1
+a123d0b2-27c3-43bc-8a4f-ba22fb656558,https://w3id.org/eusoilvoc#BiologicalNitrogenFixation,synonym,accepted,biological nitrogen fixation,3
 a124f3e5-1a2e-471a-ba14-40f7b75f21ae,https://w3id.org/eusoilvoc#SoilStabilization,exact,accepted,soil stabilization,3
 a1285f86-2ceb-44ef-a622-298a529c3651,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 a1285f86-2ceb-44ef-a622-298a529c3651,https://w3id.org/eusoilvoc#SoilCarbonSequestration,exact,accepted,soil carbon sequestration,2
@@ -38521,6 +38551,8 @@ a46fe3e9-92b5-4826-9600-322f52f7872b,https://w3id.org/eusoilvoc#LandUse,inside,a
 a47a5663-7e7c-4ce8-9a68-04304923c5f1,https://w3id.org/eusoilvoc#Nematodes,exact,accepted,nematodes,5
 a47a5663-7e7c-4ce8-9a68-04304923c5f1,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 a4840b5c-0827-4c2e-8ac8-041625494d5b,https://w3id.org/eusoilvoc#SoilFungi,inside,accepted,soil fungi,4
+a4846db4-7cd2-4dd7-8f8a-7d4877a7ab70,https://w3id.org/eusoilvoc#SoilQuality,exact,accepted,soil quality,2
+a4846db4-7cd2-4dd7-8f8a-7d4877a7ab70,https://w3id.org/eusoilvoc#SoilProductivity,mapped,accepted,soil productivity,2
 a4852832-b26f-4b82-a133-c64a9e1617a0,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 a4852832-b26f-4b82-a133-c64a9e1617a0,https://w3id.org/eusoilvoc#Nitrogen,exact,accepted,nitrogen,4
 a4852832-b26f-4b82-a133-c64a9e1617a0,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
@@ -40447,6 +40479,8 @@ acee2da7-728d-47ed-9327-e07d3587d04f,https://w3id.org/eusoilvoc#SoilMoisture,exa
 acee2da7-728d-47ed-9327-e07d3587d04f,https://w3id.org/eusoilvoc#SoilMoistureContents,exact,accepted,soil moisture contents,2
 acee2da7-728d-47ed-9327-e07d3587d04f,https://w3id.org/eusoilvoc#SoilPermittivity,exact,accepted,soil permittivity,4
 acee2da7-728d-47ed-9327-e07d3587d04f,https://w3id.org/eusoilvoc#SoilTemperature,exact,accepted,soil temperature,3
+acf0698a-ff3d-42f7-ae36-4fc116acf0c0,https://w3id.org/eusoilvoc#CropYield,exact,accepted,crop yield,3
+acf0698a-ff3d-42f7-ae36-4fc116acf0c0,https://w3id.org/eusoilvoc#Inputs,inside,accepted,inputs,4
 acf14562-fc0c-4334-9d76-95b57db54375,https://w3id.org/eusoilvoc#SoilStructure,inside,accepted,soil structure,3
 acf1abba-9059-487c-8810-31f6799017be,https://w3id.org/eusoilvoc#Mercury,exact,accepted,mercury,4
 acf1abba-9059-487c-8810-31f6799017be,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
@@ -40926,6 +40960,7 @@ af1d346a-3363-4a95-8f2b-284dc221c80e,https://w3id.org/eusoilvoc#FerralsolsFAO,ex
 af1ef122-e3af-4fcd-bc3a-14f9a9670b6b,https://w3id.org/eusoilvoc#Nitrogen,inside,accepted,nitrogen,4
 af1ef122-e3af-4fcd-bc3a-14f9a9670b6b,https://w3id.org/eusoilvoc#Snow,inside,accepted,snow,4
 af229aaf-5caf-4003-925f-3b6467a17bf9,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
+af2911b4-f8db-43f0-9be7-1e9ec6a4f2e2,https://w3id.org/eusoilvoc#MinimumTillage,exact,accepted,minimum tillage,4
 af2a556f-b1a2-4eca-a55d-6c483e8c0d82,https://w3id.org/eusoilvoc#Earthworms,inside,accepted,earthworms,3
 af2d0971-2712-4407-bc42-2b52ff1eb536,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 af2d0971-2712-4407-bc42-2b52ff1eb536,https://w3id.org/eusoilvoc#SoilWater,exact,accepted,soil water,3
@@ -46925,6 +46960,7 @@ c97f9074-99dc-4d93-b3a4-1c88fb8efa65,https://w3id.org/eusoilvoc#SoilStructuralMo
 c97f9074-99dc-4d93-b3a4-1c88fb8efa65,https://w3id.org/eusoilvoc#SoilStructure,inside,accepted,soil structure,3
 c97fb7dc-c92c-49c8-952f-850ac9379a06,https://w3id.org/eusoilvoc#SoilMoisture,inside,accepted,soil moisture,3
 c981ac81-4537-4398-bbd3-5d1a8196adbc,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
+c983d864-d3ef-489b-a0f8-8ec5d6a3b4f3,https://w3id.org/eusoilvoc#Crop,mapped,accepted,crop,3
 c98500e5-9329-4db8-982d-a99315ede002,https://w3id.org/eusoilvoc#Geology,exact,accepted,geology,1
 c98500e5-9329-4db8-982d-a99315ede002,https://w3id.org/eusoilvoc#Irrigation,exact,accepted,irrigation,2
 c98a816e-a578-4106-8ef0-5d8198ba37d0,https://w3id.org/eusoilvoc#Phosphorus,inside,accepted,phosphorus,4
@@ -47898,6 +47934,8 @@ cdcbe75c-f559-40f0-a39f-d75a3c9c2f81,https://w3id.org/eusoilvoc#SoilPhysics,exac
 cdcbe75c-f559-40f0-a39f-d75a3c9c2f81,https://w3id.org/eusoilvoc#SoilTemperature,exact,accepted,soil temperature,3
 cdccc695-4bbd-46bb-b537-22617ef65a10,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 cdccc695-4bbd-46bb-b537-22617ef65a10,https://w3id.org/eusoilvoc#SoilNutrients,synonym,accepted,soil nutrients,2
+cdd02e0d-844b-4ae5-abab-75ba605c1e89,https://w3id.org/eusoilvoc#Climate,broader,accepted,climate,2
+cdd02e0d-844b-4ae5-abab-75ba605c1e89,https://w3id.org/eusoilvoc#ForestSoils,broader,accepted,forest soils,6
 cdd8e116-0ca6-4c2e-91d9-580e7d8b5491,https://w3id.org/eusoilvoc#SoilProperties,exact,accepted,soil properties,1
 cdd8e116-0ca6-4c2e-91d9-580e7d8b5491,https://w3id.org/eusoilvoc#SoilWaterMovement,exact,accepted,soil water movement,4
 cdd8e116-0ca6-4c2e-91d9-580e7d8b5491,https://w3id.org/eusoilvoc#SoilWater,inside,accepted,soil water,3
@@ -50013,6 +50051,8 @@ d6ffbac5-823e-4ca0-b614-7053e5ce1e69,https://w3id.org/eusoilvoc#Nitrogen,exact,a
 d6ffbac5-823e-4ca0-b614-7053e5ce1e69,https://w3id.org/eusoilvoc#SoilOrganicCarbon,exact,accepted,soil organic carbon,4
 d706dab4-1e96-4358-ab1c-8bfaf2f4d48d,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 d7075150-29fe-40fd-9db7-0ca146f8ad95,https://w3id.org/eusoilvoc#SoilOrganicMatter,exact,accepted,soil organic matter,4
+d7079d67-1812-4169-9ed7-ca1f745aba91,https://w3id.org/eusoilvoc#Habitats,exact,accepted,habitats,2
+d7079d67-1812-4169-9ed7-ca1f745aba91,https://w3id.org/eusoilvoc#SoilLandscapes,broader,accepted,soil landscapes,2
 d7080458-476c-444e-8037-c4b4f83121d5,https://w3id.org/eusoilvoc#LandUseGrasses,exact,accepted,land use grasses,5
 d7080458-476c-444e-8037-c4b4f83121d5,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 d7080458-476c-444e-8037-c4b4f83121d5,https://w3id.org/eusoilvoc#SoilMoisture,exact,accepted,soil moisture,3
@@ -51067,6 +51107,7 @@ db14e70a-b369-4f62-8b33-9af6d6bef3df,https://w3id.org/eusoilvoc#Soil,exact,accep
 db167dd7-1089-46b7-a909-e51cef3d699a,https://w3id.org/eusoilvoc#SoilOrganicCarbon,inside,accepted,soil organic carbon,4
 db1b9298-610c-4b85-9c93-650cc21becc0,https://w3id.org/eusoilvoc#SoilSciences,exact,accepted,soil sciences,1
 db25795e-9d6b-47c4-8c05-5d4a2d67bced,https://w3id.org/eusoilvoc#SoilHealth,inside,accepted,soil health,1
+db2a72e7-7452-456d-bf31-26505ac8da98,https://w3id.org/eusoilvoc#Microbes,inside,accepted,microbes,3
 db311558-cd29-455f-ab58-d257da5010e1,https://w3id.org/eusoilvoc#Climate,broader,accepted,climate,2
 db33bff6-0521-4855-adab-52ff7233c618,https://w3id.org/eusoilvoc#BuriedSoils,inside,accepted,buried soils,6
 db33bff6-0521-4855-adab-52ff7233c618,https://w3id.org/eusoilvoc#Sand,inside,accepted,sand,5
@@ -54561,6 +54602,8 @@ ea8e8a2b-83dd-4817-ba1b-70fd0d9e6264,https://w3id.org/eusoilvoc#Soil,exact,accep
 ea8e8a2b-83dd-4817-ba1b-70fd0d9e6264,https://w3id.org/eusoilvoc#SoilQuality,exact,accepted,soil quality,2
 ea8f93bc-9c3e-425c-aff1-b29fc3018b41,https://w3id.org/eusoilvoc#SoilConservation,exact,accepted,soil conservation,2
 ea93ca59-9d3a-416b-96f8-ed861b8d40c3,https://w3id.org/eusoilvoc#SoilNutrientAvailability,exact,accepted,soil nutrient availability,4
+ea943e9f-777c-42b0-ab69-3e68bfa6a98d,https://w3id.org/eusoilvoc#CropYield,exact,accepted,crop yield,3
+ea943e9f-777c-42b0-ab69-3e68bfa6a98d,https://w3id.org/eusoilvoc#EcosystemServices,exact,accepted,ecosystem services,1
 ea94d2bd-f36b-48d6-ac05-1f2e43928732,https://w3id.org/eusoilvoc#PlantCover,exact,accepted,plant cover,2
 ea94d2bd-f36b-48d6-ac05-1f2e43928732,https://w3id.org/eusoilvoc#Soil,exact,accepted,soil,1
 ea95da2f-58db-4a38-8ae9-b2877eb08732,https://w3id.org/eusoilvoc#LandUseForests,exact,accepted,land use forests,5
@@ -55968,6 +56011,7 @@ f05b310e-6cf4-4fcb-856f-fbf9b8057a57,https://w3id.org/eusoilvoc#SoilSciences,exa
 f05e4ab2-a723-4bcd-8929-af6a89ee6ebf,https://w3id.org/eusoilvoc#SoilTexture,exact,accepted,soil texture,3
 f0603b0a-e021-4219-b1a4-a3d2ec079003,https://w3id.org/eusoilvoc#SoilMicroorganisms,exact,accepted,soil microorganisms,3
 f0603b0a-e021-4219-b1a4-a3d2ec079003,https://w3id.org/eusoilvoc#SoilBiology,mapped,accepted,soil biology,2
+f06478d4-dd9a-4d84-ab37-385e95d692ea,https://w3id.org/eusoilvoc#AgriculturalSoils,broader,accepted,agricultural soils,6
 f06d69c3-5e48-488b-a908-e611bedb3195,https://w3id.org/eusoilvoc#SoilMacrofauna,exact,accepted,soil macrofauna,4
 f0728f87-6b30-4e52-8605-915c9b8bf0db,https://w3id.org/eusoilvoc#SoilMicroorganisms,exact,accepted,soil microorganisms,3
 f07f2169-10ab-4449-b8a2-3805836ce94e,https://w3id.org/eusoilvoc#SoilCarbonDensity,exact,accepted,soil carbon density,5
@@ -57725,6 +57769,7 @@ f84b8f9f-3c58-4b7e-8892-77089b1d65c0,https://w3id.org/eusoilvoc#Soil,exact,accep
 f84b8f9f-3c58-4b7e-8892-77089b1d65c0,https://w3id.org/eusoilvoc#SoilDenitrification,exact,accepted,soil denitrification,5
 f84bab13-296b-457c-936c-2b1ba83e1c97,https://w3id.org/eusoilvoc#SoilReclamationPlants,exact,accepted,soil reclamation plants,3
 f84bab13-296b-457c-936c-2b1ba83e1c97,https://w3id.org/eusoilvoc#LandUse,inside,accepted,land use,4
+f84c19c4-394b-4f9a-9c59-92e106941485,https://w3id.org/eusoilvoc#SoilCarbonSequestration,mapped,accepted,soil carbon sequestration,2
 f84d6569-1705-41f2-8a97-7d93c5c1bbf3,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 f854c853-030a-42be-a5ad-fa5e253af25f,https://w3id.org/eusoilvoc#Agrology,exact,accepted,agrology,2
 f854c853-030a-42be-a5ad-fa5e253af25f,https://w3id.org/eusoilvoc#Nitrogen,exact,accepted,nitrogen,4

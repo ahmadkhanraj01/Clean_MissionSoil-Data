@@ -112,6 +112,7 @@ soil organic carbon sequestration,soil organic carbon,9,narrower,,https://w3id.o
 iron compounds,iron,8,narrower,,https://w3id.org/eusoilvoc#Iron
 land use type,land use,8,narrower,,https://w3id.org/eusoilvoc#LandUse
 nitrogen availability,nitrogen,8,narrower,,https://w3id.org/eusoilvoc#Nitrogen
+nitrogen uptake,nitrogen,8,narrower,,https://w3id.org/eusoilvoc#Nitrogen
 phosphorus limitation,phosphorus,8,narrower,,https://w3id.org/eusoilvoc#Phosphorus
 soil nitrogen cycling,nitrogen,8,narrower,,https://w3id.org/eusoilvoc#Nitrogen
 soil organic carbon content,soil organic carbon,8,narrower,,https://w3id.org/eusoilvoc#SoilOrganicCarbon
@@ -122,7 +123,7 @@ land use management,land use,7,narrower,,https://w3id.org/eusoilvoc#LandUse
 nitrogen fertilisation,nitrogen,7,narrower,,https://w3id.org/eusoilvoc#Nitrogen
 nitrogen in ammonium,nitrogen,7,narrower,,https://w3id.org/eusoilvoc#Nitrogen
 nitrogen ratio,nitrogen,7,narrower,,https://w3id.org/eusoilvoc#Nitrogen
-nitrogen uptake,nitrogen,7,narrower,,https://w3id.org/eusoilvoc#Nitrogen
+no till farming,no till,7,narrower,,https://w3id.org/eusoilvoc#NoTill
 organic matter inputs,inputs,7,narrower,,https://w3id.org/eusoilvoc#Inputs
 root zone soil moisture,soil moisture,7,narrower,,https://w3id.org/eusoilvoc#SoilMoisture
 snow cover,snow,7,narrower,,https://w3id.org/eusoilvoc#Snow
@@ -144,7 +145,6 @@ iron minerals,iron,6,narrower,,https://w3id.org/eusoilvoc#Iron
 land cover mapping,land cover,6,narrower,,https://w3id.org/eusoilvoc#LandCover
 nitrogen balance,nitrogen,6,narrower,,https://w3id.org/eusoilvoc#Nitrogen
 nitrogen in nitrate,nitrogen,6,narrower,,https://w3id.org/eusoilvoc#Nitrogen
-no till farming,no till,6,narrower,,https://w3id.org/eusoilvoc#NoTill
 phosphorus availability,phosphorus,6,narrower,,https://w3id.org/eusoilvoc#Phosphorus
 phosphorus cycling,phosphorus,6,narrower,,https://w3id.org/eusoilvoc#Phosphorus
 ploughing depth,ploughing,6,narrower,,https://w3id.org/eusoilvoc#Ploughing
@@ -205,6 +205,7 @@ earth science > land surface > soils > soil respiration,soil respiration,4,narro
 expansive clay,clay,4,narrower,,https://w3id.org/eusoilvoc#Clay
 forest soil monitoring,forest soils,4,narrower,,https://w3id.org/eusoilvoc#ForestSoils
 grass clover,grasses,4,narrower,,https://w3id.org/eusoilvoc#Grasses
+host microbe interactions,microbes,4,narrower,,https://w3id.org/eusoilvoc#Microbes
 idp topics land cover,land cover,4,narrower,,https://w3id.org/eusoilvoc#LandCover
 iron oxide,iron,4,narrower,,https://w3id.org/eusoilvoc#Iron
 iron reduction,iron,4,narrower,,https://w3id.org/eusoilvoc#Iron
@@ -286,6 +287,7 @@ land use types,land use,3,narrower,,https://w3id.org/eusoilvoc#LandUse
 legacy phosphorus,phosphorus,3,narrower,,https://w3id.org/eusoilvoc#Phosphorus
 loamy sand,sand,3,narrower,,https://w3id.org/eusoilvoc#Sand
 low input agriculture,inputs,3,narrower,,https://w3id.org/eusoilvoc#Inputs
+low input farming,inputs,3,narrower,,https://w3id.org/eusoilvoc#Inputs
 mobile potassium,potassium,3,narrower,,https://w3id.org/eusoilvoc#Potassium
 modeling in soil science,soil sciences,3,narrower,,https://w3id.org/eusoilvoc#SoilSciences
 near surface soil moisture,soil moisture,3,narrower,,https://w3id.org/eusoilvoc#SoilMoisture
@@ -481,7 +483,6 @@ hazelnut irrigation scheduling stem water potential vapor pressure deficit nitro
 hazelnut irrigation scheduling stem water potential vapor pressure deficit nitrogen fertilization orchard establishment soil management,soil management,2,narrower,,https://w3id.org/eusoilvoc#SoilManagement
 heterotrophic nitrogen fixation,nitrogen,2,narrower,,https://w3id.org/eusoilvoc#Nitrogen
 history of soil sciences,soil sciences,2,narrower,,https://w3id.org/eusoilvoc#SoilSciences
-host microbe interactions,microbes,2,narrower,,https://w3id.org/eusoilvoc#Microbes
 human intestinal nematode infections,nematodes,2,narrower,,https://w3id.org/eusoilvoc#Nematodes
 iceland iron biogeochemistry organic carbon colloids wetlands,iron,2,narrower,,https://w3id.org/eusoilvoc#Iron
 impacts on soil fauna,soil fauna,2,narrower,,https://w3id.org/eusoilvoc#SoilFauna
@@ -1738,6 +1739,7 @@ homestead agricultural soils,agricultural soils,1,narrower,,https://w3id.org/eus
 horticultural inputs,inputs,1,narrower,,https://w3id.org/eusoilvoc#Inputs
 hospodaření v krajině srážko odtokové události rainfall runoff events malá povodí small catchments land management soil moisture nasycenost půdy api30,runoff,1,narrower,,https://w3id.org/eusoilvoc#Runoff
 hospodaření v krajině srážko odtokové události rainfall runoff events malá povodí small catchments land management soil moisture nasycenost půdy api30,soil moisture,1,narrower,,https://w3id.org/eusoilvoc#SoilMoisture
+host microbe interaction,microbes,1,narrower,,https://w3id.org/eusoilvoc#Microbes
 humic acids soil function soil organic matter humification biochar aromaticity,soil functions,1,narrower,,https://w3id.org/eusoilvoc#SoilFunctions
 humic acids soil function soil organic matter humification biochar aromaticity,soil organic matter,1,narrower,,https://w3id.org/eusoilvoc#SoilOrganicMatter
 humic based soil amendment,soil amendments,1,narrower,,https://w3id.org/eusoilvoc#SoilAmendments
@@ -1781,6 +1783,7 @@ inland sand dune,sand,1,narrower,,https://w3id.org/eusoilvoc#Sand
 innovation agriculture sustainability viticulture soil conservation,soil conservation,1,narrower,,https://w3id.org/eusoilvoc#SoilConservation
 input allocation decisions,inputs,1,narrower,,https://w3id.org/eusoilvoc#Inputs
 input management,inputs,1,narrower,,https://w3id.org/eusoilvoc#Inputs
+input reduction,inputs,1,narrower,,https://w3id.org/eusoilvoc#Inputs
 insect microbe interactions,microbes,1,narrower,,https://w3id.org/eusoilvoc#Microbes
 integrated soil fertility management practices,integrated soil fertility management,1,narrower,,https://w3id.org/eusoilvoc#IntegratedSoilFertilityManagement
 integrated soil management,soil management,1,narrower,,https://w3id.org/eusoilvoc#SoilManagement
@@ -1953,7 +1956,6 @@ lopatovskaya o g saline soils pedohalogenesis gis in soil science landscape adap
 loss of soil horizons,soil horizons,1,narrower,,https://w3id.org/eusoilvoc#SoilHorizons
 loss of soil microbes,microbes,1,narrower,,https://w3id.org/eusoilvoc#Microbes
 low input,inputs,1,narrower,,https://w3id.org/eusoilvoc#Inputs
-low input farming,inputs,1,narrower,,https://w3id.org/eusoilvoc#Inputs
 low input remediation,inputs,1,narrower,,https://w3id.org/eusoilvoc#Inputs
 low input systems,inputs,1,narrower,,https://w3id.org/eusoilvoc#Inputs
 low pesticide use,pesticide use,1,narrower,,https://w3id.org/eusoilvoc#PesticideUse
@@ -2281,6 +2283,7 @@ no till corn,no till,1,narrower,,https://w3id.org/eusoilvoc#NoTill
 no till cropping system,no till,1,narrower,,https://w3id.org/eusoilvoc#NoTill
 no till farming system,no till,1,narrower,,https://w3id.org/eusoilvoc#NoTill
 no till horticulture,no till,1,narrower,,https://w3id.org/eusoilvoc#NoTill
+no till systems,no till,1,narrower,,https://w3id.org/eusoilvoc#NoTill
 no till transition,no till,1,narrower,,https://w3id.org/eusoilvoc#NoTill
 nodules de fer manganèse,manganese,1,narrower,,https://w3id.org/eusoilvoc#Manganese
 non forest land uses in deforested mangrove lands,land use,1,narrower,,https://w3id.org/eusoilvoc#LandUse
@@ -3278,6 +3281,7 @@ the inorganic nitrogen content in the soil,nitrogen content,1,narrower,,https://
 the second national soil survey,soil surveys,1,narrower,,https://w3id.org/eusoilvoc#SoilSurveys
 thinning forest floor carbon nitrogen scots pine,nitrogen,1,narrower,,https://w3id.org/eusoilvoc#Nitrogen
 three dimensional fluorescence excitation emission matrix spectroscopy,emissions,1,narrower,,https://w3id.org/eusoilvoc#Emissions
+tine harrowing,harrowing,1,narrower,,https://w3id.org/eusoilvoc#Harrowing
 tinyml soil moisture rice irrigation embedded system weather data,soil moisture,1,narrower,,https://w3id.org/eusoilvoc#SoilMoisture
 tolerable soil loss,soil denudation,1,narrower,,https://w3id.org/eusoilvoc#SoilDenudation
 tomato seedling emergence,seedling emergence,1,narrower,,https://w3id.org/eusoilvoc#SeedlingEmergence
@@ -3417,6 +3421,7 @@ water stability of soil aggregates,soil aggregate,1,narrower,,https://w3id.org/e
 water stability of soil structure,soil structure,1,narrower,,https://w3id.org/eusoilvoc#SoilStructure
 water storage clay,clay,1,narrower,,https://w3id.org/eusoilvoc#Clay
 wave propagation in alluvial soils,alluvial soils,1,narrower,,https://w3id.org/eusoilvoc#AlluvialSoils
+weed harrowing,harrowing,1,narrower,,https://w3id.org/eusoilvoc#Harrowing
 weeds pesticides fertilization nitrous oxide soil organic carbon storage greenhouse gases,soil organic carbon,1,narrower,,https://w3id.org/eusoilvoc#SoilOrganicCarbon
 well graded gravel rubber mixtures,gravel,1,narrower,,https://w3id.org/eusoilvoc#Gravel
 western ghats plantation agriculture soil organic carbon soil quality index greenhouse gas emissions land use change agroforestry microbial biomass biodiversity hotspot carbon sequestration,biomass,1,narrower,soil biota biomass,https://w3id.org/eusoilvoc#Biomass
@@ -3439,6 +3444,7 @@ wilton silt loam,silt,1,narrower,,https://w3id.org/eusoilvoc#Silt
 windbreaks soil conservation,soil conservation,1,narrower,,https://w3id.org/eusoilvoc#SoilConservation
 winter wheat cultivars soil tillage yield morphophysiological traits grain quality weather conditions,soil tillage,1,narrower,,https://w3id.org/eusoilvoc#SoilTillage
 woody peat,peat,1,narrower,,https://w3id.org/eusoilvoc#Peat
+worm humus,humus,1,narrower,,https://w3id.org/eusoilvoc#Humus
 xanthan gelatine degradable polymers topsoil cover soil conditioner mulch tomato sustainability,soil conditioners,1,narrower,,https://w3id.org/eusoilvoc#SoilConditioners
 xl terrasoil nano soil stabilizer road construction water quality environmental impact,water quality,1,narrower,,https://w3id.org/eusoilvoc#WaterQuality
 zea mays fertilizer application nitrogen fertilizers urea nitrates leaching groundwater pollution nitrification inhibitors pollution control crop yield,crop yield,1,narrower,,https://w3id.org/eusoilvoc#CropYield
@@ -3543,6 +3549,7 @@ biomass carbon stocks,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is u
 biomass concentrations,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass conversion technologies,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass correction,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
+biomass densification,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass density,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass energy potential,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass estimation methods,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
@@ -3553,6 +3560,7 @@ biomass improvement,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is und
 biomass k concentration,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass mapping,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass models,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
+biomass monitoring,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass p concentration,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass partitioning,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass pellets,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
@@ -3562,6 +3570,7 @@ biomass recycle degraded soils restoration hydrothermal carbonization nmr based 
 biomass reduction,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass regression,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass sampling,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
+biomass stabilisation,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass to liquids,biomass,1,wrong,bioenergy,https://w3id.org/eusoilvoc#Biomass
 biomass upcycling,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 biomass valorization,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
@@ -3630,6 +3639,7 @@ valorisation of lignocellulosic biomass,biomass,1,wrong,plant/energy biomass; So
 vanadium carbide,vanadium,1,wrong,materials science,https://w3id.org/eusoilvoc#Vanadium
 vegetative biomass optimization,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 water and biomass supply,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
+weed biomass,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 wood biomass,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 wooded firebreak areas normal diameter understory biomass se spain,biomass,1,wrong,plant/energy biomass; SoilVoc biomass is under soil biota,https://w3id.org/eusoilvoc#Biomass
 zinc transporter,zinc,1,wrong,gene/protein,https://w3id.org/eusoilvoc#Zinc

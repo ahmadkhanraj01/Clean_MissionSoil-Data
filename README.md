@@ -74,7 +74,7 @@ Each run writes a log to `Pipeline/logs/`. `--keep-going` continues after a fail
 - **Write, then roll back:** most other steps. They stop at the first write when `MSP_READ_ONLY=1` is set.
 - **Read only, write files:** SoilVoc 22–25, 28, 29, 31 and Backfill 32–36 (incl. 34b), 38, 41, and step 14 (duplicate finder).
 - **Manual on purpose, not in the runner:**
-  - `Backfill/cleanup/apply_cleanup.py` needs a person to sign off the diff. Sub-step 34b only writes `output/dryrun/html_cleanup_before_after.csv`; applying it uses this same manual step.
+  - `Backfill/cleanup/apply_cleanup.py` needs a person to sign off the diff. Sub-step 34b only writes `output/dryrun/html_cleanup_before_after.csv` (it runs automatically with step 34); applying it uses this same manual step.
   - `SoilVoc/07…/make_review_sheet.py` would overwrite verdicts people filled in.
   - The HTTP URL checks take hours.
 
@@ -102,7 +102,7 @@ Each run writes a log to `Pipeline/logs/`. `--keep-going` continues after a fail
 
 ## Tests
 
-`python -m pytest` (needs `pip install -r requirements-dev.txt`) runs about 180 checks in about 30 seconds: static, unit, and a database part that starts its own throwaway PostgreSQL (never stage or dev). See `tests/README.md`. CI runs them on every pull request (`.github/workflows/pr.yml`).
+`python -m pytest` (needs `pip install -r requirements-dev.txt`) runs about 210 checks in about 50 seconds: static, unit, and a database part that starts its own throwaway PostgreSQL (never stage or dev). See `tests/README.md`. CI runs them on every pull request (`.github/workflows/pr.yml`).
 
 ## Open issues (checked read-only on msp-kh-stage)
 

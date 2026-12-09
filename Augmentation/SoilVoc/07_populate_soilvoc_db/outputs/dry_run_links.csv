@@ -165,7 +165,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 082d21d6-d79e-4873-b168-59f0980ca08b,contaminated soil,contaminated soil,variant,https://w3id.org/eusoilvoc#PollutedSoils,polluted soils,6,True,16,relation=variant
 083eb998-0685-4ad7-8bf8-42358853d092,calcium chloride extractable,calcium chloride extractable,inside,https://w3id.org/eusoilvoc#Calcium,calcium,4,True,1,inside verdict=narrower
 084e74ab-b22c-4f4a-8380-daacfea77d38,enhanced root growth,enhanced root growth,inside,https://w3id.org/eusoilvoc#RootGrowth,root growth,3,True,1,inside verdict=narrower
-0856d2fe-7b94-4ed6-906e-52a82e14662f,nitrogen,nitrogen,exact,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1135,relation=exact
+0856d2fe-7b94-4ed6-906e-52a82e14662f,nitrogen,nitrogen,exact,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1136,relation=exact
 086ba0ca-f704-4016-b49e-680427778958,soil microbiota,soil microbiota,mapped,https://w3id.org/eusoilvoc#SoilMicrofauna,soil microfauna,4,True,12,relation=mapped
 08776086-7213-4c7b-bb0a-cd29e9524ca0,soil organic carbon stocks,soil organic carbon stocks,inside,https://w3id.org/eusoilvoc#SoilOrganicCarbon,soil organic carbon,4,True,9,inside verdict=narrower
 087ce1f8-c128-4664-8aa8-809661e5d54e,polycyclic aromatic hydrocarbons (pahs)permafrost permafrost landform feature classes soil organic carbon random forest modelling,polycyclic aromatic hydrocarbons (pahs)permafrost permafrost landform feature classes soil organic carbon random forest modelling,inside,https://w3id.org/eusoilvoc#PolycyclicAromaticHydrocarbons,polycyclic aromatic hydrocarbons,4,True,1,inside verdict=narrower
@@ -239,7 +239,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 0b9ce8a4-3d6e-4eb4-8064-485e895a0e12,fungal ecology carbon cycling soil carbon storage mycorrhizal symbiosis greenhouse gas flux peatland carbon nitrogen transformations climate feedback,fungal ecology carbon cycling soil carbon storage mycorrhizal symbiosis greenhouse gas flux peatland carbon nitrogen transformations climate feedback,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
 0ba764c5-390a-45f8-be8e-b24d285bf5c3,rice growth indicators multi-stage vegetation index unmanned aerial vehicle optimal index method object-oriented segmentation method estimation accuracy,rice growth indicators multi-stage vegetation index unmanned aerial vehicle optimal index method object-oriented segmentation method estimation accuracy,inside,https://w3id.org/eusoilvoc#Vegetation,vegetation,3,True,1,inside verdict=narrower
 0bc008c6-e285-4a29-a87c-a11c689e6f28,soil macropores,soil macropores,variant,https://w3id.org/eusoilvoc#SoilMacropore,soil macropore,3,True,3,relation=variant
-0bc47e63-3147-4928-95d3-77b19976f952,soil fertility,soil fertility,mapped,https://w3id.org/eusoilvoc#SoilProductivity,soil productivity,2,True,338,relation=mapped
+0bc47e63-3147-4928-95d3-77b19976f952,soil fertility,soil fertility,mapped,https://w3id.org/eusoilvoc#SoilProductivity,soil productivity,2,True,342,relation=mapped
 0bd43f2c-094e-44f1-b7d9-a52f95a88236,organic soils,organic soils,exact,https://w3id.org/eusoilvoc#OrganicSoils,organic soils,6,True,24,relation=exact
 0bd46e01-ed37-4bdd-915f-ecb725f31162,capacite d'echange cationique,capacite d'echange cationique,translation,https://w3id.org/eusoilvoc#CationExchangeCapacity,cation exchange capacity,5,True,1,relation=translation
 0be6e904-34d4-4c62-8cb5-34d1c545b336,recursive soil bearing architecture rsba sexa recursive energy functional sref boundary-induced stress decoupling geotechnical engineering soil mechanics variational mechanics synthetic landmass engineering stress topology engineering energy-variational geomechanics recursive field theory,recursive soil bearing architecture rsba sexa recursive energy functional sref boundary-induced stress decoupling geotechnical engineering soil mechanics variational mechanics synthetic landmass engineering stress topology engineering energy-variational geomechanics recursive field theory,inside,https://w3id.org/eusoilvoc#SoilMechanics,soil mechanics,2,True,1,inside verdict=narrower
@@ -611,7 +611,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 1d25fd29-1681-43c2-a71e-5987ebd41fb4,urban soil health,urban soil health,inside,https://w3id.org/eusoilvoc#SoilHealth,soil health,1,True,1,inside verdict=narrower
 1d5aa181-0901-4539-acef-335fa0c0adb5,total soil nitrogen,total soil nitrogen,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
 1d63b43e-fcdf-42a1-87a8-dbea161a7ee3,soil organic carbon change over time,soil organic carbon change over time,inside,https://w3id.org/eusoilvoc#SoilOrganicCarbon,soil organic carbon,4,True,1,inside verdict=narrower
-1d694fec-1719-489d-a3a7-d7eb5b4894e2,soil health,soil health,exact,https://w3id.org/eusoilvoc#SoilHealth,soil health,1,True,507,relation=exact
+1d694fec-1719-489d-a3a7-d7eb5b4894e2,soil health,soil health,exact,https://w3id.org/eusoilvoc#SoilHealth,soil health,1,True,508,relation=exact
 1d6b33da-88dd-4224-bdd1-6b299f2bf8c2,nitrogen accumulation,nitrogen accumulation,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
 1d81654b-8f33-4dd0-9a61-d5af92821119,phytolith translocation tillage phytolith morphotypes phytolith dissolution soil erosion status,phytolith translocation tillage phytolith morphotypes phytolith dissolution soil erosion status,inside,https://w3id.org/eusoilvoc#SoilErosion,soil erosion,2,True,1,inside verdict=narrower
 1d87af2b-35e5-467c-ace3-d87b16743aac,clay belt,clay belt,inside,https://w3id.org/eusoilvoc#Clay,clay,4,True,1,inside verdict=narrower
@@ -1023,7 +1023,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 2e573c6e-0afe-4aaf-ade3-7d32eebd2ce1,magnesium sulfate,magnesium sulfate,inside,https://w3id.org/eusoilvoc#Magnesium,magnesium,4,True,2,inside verdict=narrower
 2e59436a-4591-41d0-a57d-57f452cc7772,igneous rock soils,igneous rock soils,exact,https://w3id.org/eusoilvoc#IgneousRockSoils,igneous rock soils,6,True,1,relation=exact
 2e66a4e5-ed51-490a-a515-912f59d20a8e,vegetation restoration process,vegetation restoration process,inside,https://w3id.org/eusoilvoc#Vegetation,vegetation,3,True,1,inside verdict=narrower
-2e6a2361-4e21-4f9c-a191-3117413fcdda,nitrogen uptake,nitrogen uptake,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,7,inside verdict=narrower
+2e6a2361-4e21-4f9c-a191-3117413fcdda,nitrogen uptake,nitrogen uptake,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,8,inside verdict=narrower
 2e93b15c-c324-4836-af3c-3ee46f5de098,soil volumetric moisture content,soil volumetric moisture content,exact,https://w3id.org/eusoilvoc#SoilVolumetricMoistureContents,soil volumetric moisture contents,3,True,1,relation=exact
 2e950978-245e-4623-b642-e99d9b813e78,émission d'azote,émission d'azote,inside,https://w3id.org/eusoilvoc#Emissions,emissions,4,True,1,inside verdict=narrower
 2e974dc3-3a2b-4bc5-829b-29ab74c3aab0,nematodes trophic groups,nematodes trophic groups,inside,https://w3id.org/eusoilvoc#Nematodes,nematodes,5,True,1,inside verdict=narrower
@@ -1103,6 +1103,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 31b3054f-d629-428a-86aa-6c1a53c976a0,land use pressure,land use pressure,inside,https://w3id.org/eusoilvoc#LandUse,land use,4,True,1,inside verdict=narrower
 31bf2677-0cd3-4195-8f7d-873dc87fa129,biological integrity | focal species or communities | vegetation complex,vegetation complex,inside,https://w3id.org/eusoilvoc#Vegetation,vegetation,3,True,3,inside verdict=narrower
 31c9740d-834c-44a1-9f07-239902ed1f0c,nitrogen allocation,nitrogen allocation,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
+31cf05c6-99ee-4e50-8730-2635b8ba7f30,weed harrowing,weed harrowing,inside,https://w3id.org/eusoilvoc#Harrowing,harrowing,3,True,1,inside verdict=narrower
 31ec0f50-d2d6-4c13-9fc3-4fab13b5f509,degree of phosphorus mobility phosphate capacity of soil gray soil leached chernozem agrocenosis,degree of phosphorus mobility phosphate capacity of soil gray soil leached chernozem agrocenosis,inside,https://w3id.org/eusoilvoc#ChernozemsWRB,Chernozems,8,True,1,inside verdict=narrower
 31ec0f50-d2d6-4c13-9fc3-4fab13b5f509,degree of phosphorus mobility phosphate capacity of soil gray soil leached chernozem agrocenosis,degree of phosphorus mobility phosphate capacity of soil gray soil leached chernozem agrocenosis,inside,https://w3id.org/eusoilvoc#Phosphorus,phosphorus,8,True,1,inside verdict=narrower
 31f942a5-6833-4e1c-ac21-93cbb50cd05d,soil water index,soil water index,inside,https://w3id.org/eusoilvoc#SoilWater,soil water,3,True,9,inside verdict=narrower
@@ -1167,7 +1168,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 3517b406-6b9d-451a-a7ed-5a81f525d899,vegetation gas exchange,vegetation gas exchange,inside,https://w3id.org/eusoilvoc#Vegetation,vegetation,3,True,1,inside verdict=narrower
 353476f8-0be8-4c79-8c83-a49f0f822622,microbes,microbes,exact,https://w3id.org/eusoilvoc#Microbes,microbes,3,True,53,relation=exact
 3564175d-0559-475f-a9ed-96193675724d,soil clay mineral,soil clay mineral,exact,https://w3id.org/eusoilvoc#SoilClayMineral,soil clay mineral,5,True,5,relation=exact
-356f99fa-0fc5-4adc-ad46-861d8f4a9bd4,landscape,landscape,broader,https://w3id.org/eusoilvoc#SoilLandscapes,soil landscapes,2,True,32,relation=broader
+356f99fa-0fc5-4adc-ad46-861d8f4a9bd4,landscape,landscape,broader,https://w3id.org/eusoilvoc#SoilLandscapes,soil landscapes,2,True,33,relation=broader
 3574cf6f-f2a1-43b5-b7a5-d6f7c4ebef65,soil aggregate formation,soil aggregate formation,inside,https://w3id.org/eusoilvoc#SoilAggregate,soil aggregate,3,True,1,inside verdict=narrower
 3579418b-9ca0-410f-936f-ed71bc921029,soil hardsetting,soil hardsetting,exact,https://w3id.org/eusoilvoc#SoilHardsetting,soil hardsetting,4,True,1,relation=exact
 358dc6fb-d350-44f3-8913-b3d4f20e94c6,vegetation indicator,vegetation indicator,inside,https://w3id.org/eusoilvoc#Vegetation,vegetation,3,True,2,inside verdict=narrower
@@ -1231,6 +1232,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 3813e0aa-dd1e-4b5d-8a29-ad91add9068f,soil mechanics soil characterization electrical resistivity tomography seismic refraction seismic velocity vp vs vs30 pressiometer penetrometer bearing capacity elastic modulus shear modulus unified model correlation empirical relations artificial intelligence machine learning predictive modelling data fusion soil-structure interaction ground investigation non-invasive testing applied geophysics field data validation,soil mechanics soil characterization electrical resistivity tomography seismic refraction seismic velocity vp vs vs30 pressiometer penetrometer bearing capacity elastic modulus shear modulus unified model correlation empirical relations artificial intelligence machine learning predictive modelling data fusion soil-structure interaction ground investigation non-invasive testing applied geophysics field data validation,inside,https://w3id.org/eusoilvoc#SoilStructure,soil structure,3,True,1,inside verdict=narrower
 3839e3a4-d848-43da-b665-6c454368685d,karst soil protection,karst soil protection,inside,https://w3id.org/eusoilvoc#KarstSoils,karst soils,6,True,1,inside verdict=narrower
 384cf0ee-f75f-4060-9898-6ee06646d158,seasonal soil moisture variability,seasonal soil moisture variability,inside,https://w3id.org/eusoilvoc#SoilMoisture,soil moisture,3,True,1,inside verdict=narrower
+38967d00-4dc3-4de3-8f2e-b08fec7d8ea3,macronutrient,macronutrient,exact,https://w3id.org/eusoilvoc#Macronutrients,macronutrients,3,True,1,relation=exact
 38c6a25b-91c8-46cd-ba8c-6c5714081750,respiration du sol,respiration du sol,translation,https://w3id.org/eusoilvoc#SoilRespiration,soil respiration,3,True,4,relation=translation
 38c8d7ee-8bca-48fe-b889-c1e7de9f7c41,exchangeable calcium,exchangeable calcium,inside,https://w3id.org/eusoilvoc#Calcium,calcium,4,True,2,inside verdict=narrower
 38d0c858-0084-41f6-8d16-ddf49d78097b,total phosphorus,total phosphorus,inside,https://w3id.org/eusoilvoc#Phosphorus,phosphorus,4,True,12,inside verdict=narrower
@@ -1325,7 +1327,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 3d2ce8c6-7ef0-4ad9-9d81-187e3c222d34,fragment size,fragment size,exact,https://w3id.org/eusoilvoc#FragmentSize,fragment size,5,True,3,relation=exact
 3d312d4d-c229-489c-9ee1-b9ad9a7a9af0,illitic soil,illitic soil,exact,https://w3id.org/eusoilvoc#IlliticSoils,illitic soils,6,True,1,relation=exact
 3d3c5cf4-08e2-4412-88ab-ad9d050e7ee3,compost amendment - soil c balance - soil nitrates - vegetable crops - greenhouse - soil enzyme activity,compost amendment - soil c balance - soil nitrates - vegetable crops - greenhouse - soil enzyme activity,inside,https://w3id.org/eusoilvoc#GreenhouseSoils,greenhouse soils,6,True,1,inside verdict=narrower
-3d4e77ee-5290-4640-a8c4-62061583814a,nitrogen fixation,nitrogen fixation,synonym,https://w3id.org/eusoilvoc#BiologicalNitrogenFixation,biological nitrogen fixation,3,True,89,relation=synonym
+3d4e77ee-5290-4640-a8c4-62061583814a,nitrogen fixation,nitrogen fixation,synonym,https://w3id.org/eusoilvoc#BiologicalNitrogenFixation,biological nitrogen fixation,3,True,91,relation=synonym
 3d67798e-73c9-4fd5-8f8d-1dd4053a810e,land use intensity,land use intensity,inside,https://w3id.org/eusoilvoc#LandUse,land use,4,True,3,inside verdict=narrower
 3d68ead1-83f9-4aaf-9668-48dbb501ded4,soil crusts,soil crusts,exact,https://w3id.org/eusoilvoc#SoilCrusts,soil crusts,2,True,7,relation=exact
 3d6ab0f4-a215-4c5a-9949-7c95f7ad4b7d,vegetation moisture content,vegetation moisture content,inside,https://w3id.org/eusoilvoc#SoilMoistureContents,soil moisture contents,2,True,1,inside verdict=narrower
@@ -1371,7 +1373,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 3f260663-30ed-4774-af3d-88ad05226705,google earth imagery gully erosion land use/cover random forests the global scale,google earth imagery gully erosion land use,inside,https://w3id.org/eusoilvoc#GullyErosion,gully erosion,4,True,1,inside verdict=narrower
 3f260663-30ed-4774-af3d-88ad05226705,google earth imagery gully erosion land use/cover random forests the global scale,google earth imagery gully erosion land use,inside,https://w3id.org/eusoilvoc#LandUse,land use,4,True,1,inside verdict=narrower
 3f41dbf1-2c03-4b43-9ddc-d6c2c8e500c0,mean annual area of land-use change from settlement area,mean annual area of land-use change from settlement area,inside,https://w3id.org/eusoilvoc#LandUse,land use,4,True,60,inside verdict=narrower
-3f4691da-9eac-46e0-888a-510c0a7b008b,transpiration,transpiration,exact,https://w3id.org/eusoilvoc#Transpiration,transpiration,3,True,53,relation=exact
+3f4691da-9eac-46e0-888a-510c0a7b008b,transpiration,transpiration,exact,https://w3id.org/eusoilvoc#Transpiration,transpiration,3,True,54,relation=exact
 3f4a9de6-bcfe-4283-a24c-095a3fb84473,soil dissolved inorganic nitrogen,soil dissolved inorganic nitrogen,inside,https://w3id.org/eusoilvoc#InorganicNitrogen,inorganic nitrogen,5,True,1,inside verdict=narrower
 3f55d736-f2fc-4534-82b9-e134e20501c4,earthworm burrows,earthworm burrows,inside,https://w3id.org/eusoilvoc#Earthworms,earthworms,3,True,1,inside verdict=narrower
 3f75230c-6984-4353-b890-ccf27542f6e0,season,season,exact,https://w3id.org/eusoilvoc#Season,season,2,True,4,relation=exact
@@ -1439,7 +1441,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 41fdd2c2-8309-4002-8030-ec770d9f8c7d,boreal forest soil,boreal forest soil,inside,https://w3id.org/eusoilvoc#ForestSoils,forest soils,6,True,1,inside verdict=narrower
 42082e6a-49d4-45ad-93fb-37353bdd6a45,soil type prediction,soil type prediction,inside,https://w3id.org/eusoilvoc#SoilTypes,soil types,4,True,1,inside verdict=narrower
 421915db-3c75-4999-9fb2-e014fff9a074,nitrogen oxides,nitrogen oxides,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,False,7,inside verdict=unclear
-421afec1-6440-4281-931e-45df8b7f1e72,minimum tillage,minimum tillage,exact,https://w3id.org/eusoilvoc#MinimumTillage,minimum tillage,4,True,28,relation=exact
+421afec1-6440-4281-931e-45df8b7f1e72,minimum tillage,minimum tillage,exact,https://w3id.org/eusoilvoc#MinimumTillage,minimum tillage,4,True,30,relation=exact
 4231dc8d-75f4-4099-a3b2-4d3740a5b908,unsaturated soil hydraulic conductivity function,unsaturated soil hydraulic conductivity function,inside,https://w3id.org/eusoilvoc#SoilHydraulicConductivity,soil hydraulic conductivity,4,True,1,inside verdict=narrower
 424576e5-5aac-4752-83dc-94d69290212c,arid polluted lands ecotypic variation germination lithium toxicity soil erosion,arid polluted lands ecotypic variation germination lithium toxicity soil erosion,inside,https://w3id.org/eusoilvoc#SoilErosion,soil erosion,2,True,1,inside verdict=narrower
 426df40a-6645-4307-9d48-ea3322a1d44c,seaweed biostimulants plant growth promotion abiotic stress tolerance soil health bioactive compounds sustainable agriculture,seaweed biostimulants plant growth promotion abiotic stress tolerance soil health bioactive compounds sustainable agriculture,inside,https://w3id.org/eusoilvoc#SoilHealth,soil health,1,True,1,inside verdict=narrower
@@ -1667,7 +1669,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 4d3b0b2e-ce8f-49d3-b728-6a85bc60f09e,chernozem on loess,chernozem on loess,inside,https://w3id.org/eusoilvoc#ChernozemsWRB,Chernozems,8,True,1,inside verdict=narrower
 4d3b0b2e-ce8f-49d3-b728-6a85bc60f09e,chernozem on loess,chernozem on loess,inside,https://w3id.org/eusoilvoc#Loess,loess,8,True,1,inside verdict=narrower
 4d3c313d-5eb1-48fc-90df-25e94fe085b2,sustainability dynamic properties industrial waste dynamic response analysis clay soil,sustainability dynamic properties industrial waste dynamic response analysis clay soil,inside,https://w3id.org/eusoilvoc#ClaySoils,clay soils,6,True,1,inside verdict=narrower
-4d5da148-2549-4262-995b-69faeefef801,carbon sequestration,carbon sequestration,mapped,https://w3id.org/eusoilvoc#SoilCarbonSequestration,soil carbon sequestration,2,True,446,relation=mapped
+4d5da148-2549-4262-995b-69faeefef801,carbon sequestration,carbon sequestration,mapped,https://w3id.org/eusoilvoc#SoilCarbonSequestration,soil carbon sequestration,2,True,448,relation=mapped
 4d87633e-0ef2-42be-85a6-464be37ec640,soil organic carbon (soc),soil organic carbon (soc),exact,https://w3id.org/eusoilvoc#SoilOrganicCarbon,soil organic carbon,4,True,26,relation=exact
 4d87981e-afc7-4ea4-8ba2-39b8d6fe5e77,earth science > land surface > soils > soil salinity/soil sodicity,earth science > land surface > soils > soil salinity,inside,https://w3id.org/eusoilvoc#SoilSalinity,soil salinity,3,True,2,inside verdict=narrower
 4d8e93f4-b6f2-4b16-abf7-414334f8b7da,soil–water loss,soil–water loss,exact,https://w3id.org/eusoilvoc#SoilWaterLoss,soil water loss,4,True,1,relation=exact
@@ -1773,7 +1775,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 518f0091-a160-483f-a891-186fce0deae3,soil microbial biomass nitrogen,soil microbial biomass nitrogen,inside,https://w3id.org/eusoilvoc#SoilMicrobialBiomass,soil microbial biomass,5,True,2,inside verdict=narrower
 5196a67e-5621-45b6-86e6-978af2c734dc,nitrogen and phosphorous fertilization,nitrogen and phosphorous fertilization,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
 51cccae8-1e15-43bb-a375-2f24c9c218ee,soil fungal communities climate change otc snow fence fungal ecology its,soil fungal communities climate change otc snow fence fungal ecology its,inside,https://w3id.org/eusoilvoc#Snow,snow,4,True,1,inside verdict=narrower
-51d1c5bb-48ce-442f-be54-2e4b621fc236,low-input farming,low-input farming,inside,https://w3id.org/eusoilvoc#Inputs,inputs,4,True,1,inside verdict=narrower
+51d1c5bb-48ce-442f-be54-2e4b621fc236,low-input farming,low-input farming,inside,https://w3id.org/eusoilvoc#Inputs,inputs,4,True,3,inside verdict=narrower
 51d63030-1b1e-424b-92ce-07386dfbc23a,geología,geología,translation,https://w3id.org/eusoilvoc#Geology,geology,1,True,6,relation=translation
 51efc187-7ff3-4e5a-b4d5-3f39e202ac06,microbiology (for),microbiology (for),broader,https://w3id.org/eusoilvoc#SoilBiology,soil biology,2,True,4,relation=broader
 51f6ad7f-2d3d-4e96-a2e9-c83efc79d636,keywords: carbon emission,keywords: carbon emission,inside,https://w3id.org/eusoilvoc#Emissions,emissions,4,True,1,inside verdict=narrower
@@ -1943,7 +1945,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 59cab32b-e02c-4b2c-be6c-38c9fc37948e,broccoli oxygenation soil biology soil compaction,broccoli oxygenation soil biology soil compaction,inside,https://w3id.org/eusoilvoc#SoilBiology,soil biology,2,True,1,inside verdict=narrower
 59cab32b-e02c-4b2c-be6c-38c9fc37948e,broccoli oxygenation soil biology soil compaction,broccoli oxygenation soil biology soil compaction,inside,https://w3id.org/eusoilvoc#SoilCompaction,soil compaction,2,True,1,inside verdict=narrower
 59d0f438-a909-4e9f-b5e1-b1396b71561d,soil hydraulic properties pedotransfer function terrain analysis dem,soil hydraulic properties pedotransfer function terrain analysis dem,inside,https://w3id.org/eusoilvoc#SoilHydraulicProperties,soil hydraulic properties,3,True,1,inside verdict=narrower
-59e10d6a-79ec-4a98-a9e4-ae07144e5544,farmland,farmland,broader,https://w3id.org/eusoilvoc#AgriculturalSoils,agricultural soils,6,True,3,relation=broader
+59e10d6a-79ec-4a98-a9e4-ae07144e5544,farmland,farmland,broader,https://w3id.org/eusoilvoc#AgriculturalSoils,agricultural soils,6,True,4,relation=broader
 59e44837-05e1-4877-8492-2aa426980f1b,soil particle distribution,soil particle distribution,inside,https://w3id.org/eusoilvoc#SoilParticles,soil particles,3,True,1,inside verdict=narrower
 59f232ac-5859-421c-8de9-8cbf397520ad,soil organic matter stabilisation,soil organic matter stabilisation,inside,https://w3id.org/eusoilvoc#SoilOrganicMatter,soil organic matter,4,True,1,inside verdict=narrower
 59fbf5f0-2664-4b6d-9268-4eca8799e80e,soil sciences,soil sciences,exact,https://w3id.org/eusoilvoc#SoilSciences,soil sciences,1,True,1072,relation=exact
@@ -2208,7 +2210,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 66b5b89a-b6eb-4897-91fc-e3e462f15f99,river terrace soils,river terrace soils,exact,https://w3id.org/eusoilvoc#RiverTerraceSoils,river terrace soils,6,True,1,relation=exact
 66c2b2e9-9e76-4782-be23-880d328b117c,roadside soil,roadside soil,exact,https://w3id.org/eusoilvoc#RoadsideSoils,roadside soils,6,True,3,relation=exact
 66c426e2-e894-4ebf-a53d-61b40c73910d,ferrihydrite lepidocrocite mossbauer iron reduction microsite fe(ii)-catalyzed isotope,ferrihydrite lepidocrocite mossbauer iron reduction microsite fe(ii)-catalyzed isotope,inside,https://w3id.org/eusoilvoc#Iron,iron,4,True,2,inside verdict=narrower
-66cb4070-6055-41e8-811f-649812ba8a56,forest,forest,broader,https://w3id.org/eusoilvoc#ForestSoils,forest soils,6,True,99,relation=broader
+66cb4070-6055-41e8-811f-649812ba8a56,forest,forest,broader,https://w3id.org/eusoilvoc#ForestSoils,forest soils,6,True,100,relation=broader
 66cd134a-d588-4d55-bf63-1513b9bf9fb6,texture du sol,texture du sol,translation,https://w3id.org/eusoilvoc#SoilCohesion,soil cohesion,3,False,1,ambiguous candidate
 66cd134a-d588-4d55-bf63-1513b9bf9fb6,texture du sol,texture du sol,translation,https://w3id.org/eusoilvoc#SoilTexture,soil texture,4,False,1,ambiguous candidate
 66e5e4e7-4049-44a0-9e46-241195f41598,geotechnics deep excavation soil-structure interaction risk assessment settlement building susceptibility,geotechnics deep excavation soil-structure interaction risk assessment settlement building susceptibility,inside,https://w3id.org/eusoilvoc#SoilStructure,soil structure,3,True,3,inside verdict=narrower
@@ -2386,7 +2388,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 6ff4354f-12fc-4314-97fa-ab05c11bae97,iron plaque,iron plaque,inside,https://w3id.org/eusoilvoc#Iron,iron,4,True,2,inside verdict=narrower
 6ff44215-7f91-4293-b3a3-1c51ae3301a3,no net land take,no net land take,inside,https://w3id.org/eusoilvoc#LandTake,land take,3,True,1,inside verdict=narrower
 6ff76a7b-d4ea-4a38-b68e-aa396187cf82,interflow,interflow,exact,https://w3id.org/eusoilvoc#Interflow,interflow,3,True,1,relation=exact
-70006d12-493d-4ff1-bd6a-21d277a8fe36,soil compaction,soil compaction,exact,https://w3id.org/eusoilvoc#SoilCompaction,soil compaction,2,True,124,relation=exact
+70006d12-493d-4ff1-bd6a-21d277a8fe36,soil compaction,soil compaction,exact,https://w3id.org/eusoilvoc#SoilCompaction,soil compaction,2,True,125,relation=exact
 7016adbc-ecb6-42f2-abf4-563e3fa7b9f6,payments for ecosystem services,payments for ecosystem services,inside,https://w3id.org/eusoilvoc#EcosystemServices,ecosystem services,1,True,2,inside verdict=narrower
 704d92e4-f76a-4c1b-a517-a2c89ec89d25,soil nutrient activation,soil nutrient activation,inside,https://w3id.org/eusoilvoc#SoilNutrients,soil nutrients,2,True,1,inside verdict=narrower
 70846721-e103-4ff6-98d5-eb78be2b8f74,functional soil volume,functional soil volume,inside,https://w3id.org/eusoilvoc#SoilVolume,soil volume,4,True,1,inside verdict=narrower
@@ -2565,7 +2567,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 78f63559-0a26-42bd-961f-3ce4fe0c7dea,land use soil vulnerability water erosion agneby watershed,land use soil vulnerability water erosion agneby watershed,inside,https://w3id.org/eusoilvoc#WaterErosion,water erosion,4,True,1,inside verdict=narrower
 79073292-d0bc-4694-8aae-0bc577963104,high-resolution soil moisture,high-resolution soil moisture,inside,https://w3id.org/eusoilvoc#SoilMoisture,soil moisture,3,True,1,inside verdict=narrower
 7908cf7a-31c4-4df2-9565-7dcf93be96a4,scat inputs,scat inputs,inside,https://w3id.org/eusoilvoc#Inputs,inputs,4,True,1,inside verdict=narrower
-7911218a-e80c-4652-938d-4b7656ce4104,soil biology,soil biology,exact,https://w3id.org/eusoilvoc#SoilBiology,soil biology,2,True,137,relation=exact
+7911218a-e80c-4652-938d-4b7656ce4104,soil biology,soil biology,exact,https://w3id.org/eusoilvoc#SoilBiology,soil biology,2,True,138,relation=exact
 79428852-68af-4d18-8ad9-1a7c8fc82d43,expansive marly clay,expansive marly clay,inside,https://w3id.org/eusoilvoc#Clay,clay,4,True,1,inside verdict=narrower
 7969f6c6-dbdb-458a-9c3d-05cb64a586aa,zinc uptake,zinc uptake,inside,https://w3id.org/eusoilvoc#Zinc,zinc,4,True,1,inside verdict=narrower
 796bce33-17df-4fd1-9213-3a5df6ae3176,clay loam acrisol,clay loam acrisol,inside,https://w3id.org/eusoilvoc#AcrisolsWRB,Acrisols,8,True,1,inside verdict=narrower
@@ -2639,6 +2641,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 7c45ecd2-d4f7-44b8-8936-563cfd24f0b2,runoff monitoring,runoff monitoring,inside,https://w3id.org/eusoilvoc#Runoff,runoff,3,True,1,inside verdict=narrower
 7c45fb8c-d4fc-4fa9-91ac-66ff189ab43a,microbial community plant genotype rhizosphere soil water deficit zea mays,microbial community plant genotype rhizosphere soil water deficit zea mays,inside,https://w3id.org/eusoilvoc#SoilWater,soil water,3,True,1,inside verdict=narrower
 7c5f2ce2-eb53-477b-ad5c-bc269ca5e55e,nitrogen fertilisation experiments,nitrogen fertilisation experiments,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
+7c626a15-dd03-422d-91ca-974e90b7c9c3,no-till systems,no-till systems,inside,https://w3id.org/eusoilvoc#NoTill,no till,2,True,1,inside verdict=narrower
 7c66c1b7-f506-4843-ab17-d1affbae8ed7,nitrogen deposition,nitrogen deposition,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,41,inside verdict=narrower
 7ca487bf-0d74-4a5f-8e51-354b14bad111,soil drying,soil drying,exact,https://w3id.org/eusoilvoc#SoilDrying,soil drying,4,True,5,relation=exact
 7ca91176-1cad-46ab-978f-4380ca25a5cb,biocontrol cocoa growth organic amendments seedling blight sustainable nursery management,biocontrol cocoa growth organic amendments seedling blight sustainable nursery management,inside,https://w3id.org/eusoilvoc#OrganicAmendments,organic amendments,3,True,1,inside verdict=narrower
@@ -2799,6 +2802,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 8499a347-ccf7-46e2-a0b7-10597b6fdf34,agricultural soil harmonisation soc soil health indicators soil monitoring standardisation,agricultural soil harmonisation soc soil health indicators soil monitoring standardisation,inside,https://w3id.org/eusoilvoc#SoilHealth,soil health,6,True,1,inside verdict=narrower
 849d701d-f6f1-426a-99b0-4239e3181512,moroccan clay,moroccan clay,inside,https://w3id.org/eusoilvoc#Clay,clay,4,True,1,inside verdict=narrower
 84a5577a-690e-45cc-8446-c96e3f86907b,soil carbonates,soil carbonates,inside,https://w3id.org/eusoilvoc#Carbonate,carbonate,4,True,1,inside verdict=narrower
+84c8712c-dda1-42f0-82b5-58324b4ec468,tine harrowing,tine harrowing,inside,https://w3id.org/eusoilvoc#Harrowing,harrowing,3,True,1,inside verdict=narrower
 84d9c7b8-5bbe-42ea-963f-aa7474926732,soil nutrient enrichment,soil nutrient enrichment,inside,https://w3id.org/eusoilvoc#SoilNutrients,soil nutrients,2,True,1,inside verdict=narrower
 84e0d064-6115-4d53-a325-99d5f1ab2f0b,potassium chloride,potassium chloride,inside,https://w3id.org/eusoilvoc#Potassium,potassium,4,True,2,inside verdict=narrower
 84eda2b9-30d2-4fa8-9497-69830875e736,silica sand,silica sand,inside,https://w3id.org/eusoilvoc#Sand,sand,5,True,1,inside verdict=narrower
@@ -2876,6 +2880,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 87e0c99e-9b1a-4c97-904b-f778dcff5ddb,lessivage phytophthora soil hydraulic properties luvisol,lessivage phytophthora soil hydraulic properties luvisol,inside,https://w3id.org/eusoilvoc#LuvisolsWRB,Luvisols,8,True,1,inside verdict=narrower
 87e0c99e-9b1a-4c97-904b-f778dcff5ddb,lessivage phytophthora soil hydraulic properties luvisol,lessivage phytophthora soil hydraulic properties luvisol,inside,https://w3id.org/eusoilvoc#SoilHydraulicProperties,soil hydraulic properties,8,True,1,inside verdict=narrower
 87f26045-bc60-4c11-b0b1-1939d023bd4f,soil elasticity,soil elasticity,exact,https://w3id.org/eusoilvoc#SoilElasticity,soil elasticity,4,True,5,relation=exact
+880747ac-5c2d-48a9-a7ec-ba4b90977185,host-microbe interaction,host-microbe interaction,inside,https://w3id.org/eusoilvoc#Microbes,microbes,3,True,1,inside verdict=narrower
 880e6e75-606f-4aba-bd8f-5f189450f05b,soil nitrogen cycle,soil nitrogen cycle,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
 880f00ef-9109-4ba5-9098-477a5c3c12d1,bulk density of soil aggregates,bulk density of soil aggregates,inside,https://w3id.org/eusoilvoc#SoilAggregate,soil aggregate,3,True,1,inside verdict=narrower
 88361614-11b8-4cb7-baf3-159f064a84d3,crust vegetation,crust vegetation,inside,https://w3id.org/eusoilvoc#Vegetation,vegetation,3,True,1,inside verdict=narrower
@@ -2950,6 +2955,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 8bcd3b2c-5b68-447b-a95a-a6c46fd3e54e,low pesticide use,low pesticide use,inside,https://w3id.org/eusoilvoc#PesticideUse,pesticide use,2,True,1,inside verdict=narrower
 8bef26cc-ae54-4491-9ecb-fb6b42598c40,pedologia,pedologia,exact,https://w3id.org/eusoilvoc#Pedology,pedology,2,True,2,relation=exact
 8c12e77b-f0b5-4210-890b-7b07406d71bb,land‐use type,land‐use type,inside,https://w3id.org/eusoilvoc#LandUse,land use,4,True,1,inside verdict=narrower
+8c3090c5-779f-4ca9-ba84-ca0170a9228f,input reduction,input reduction,inside,https://w3id.org/eusoilvoc#Inputs,inputs,4,True,1,inside verdict=narrower
 8c3b276d-53ff-44c2-a89b-3970f78e0279,soil moisture levels,soil moisture levels,inside,https://w3id.org/eusoilvoc#SoilMoisture,soil moisture,3,True,1,inside verdict=narrower
 8c53ce05-7f0a-42b8-88f3-7d9e8cd3a44c,air quality monitoring (mq135),air quality monitoring (mq135),inside,https://w3id.org/eusoilvoc#AirQuality,air quality,3,True,1,inside verdict=narrower
 8c564f91-31c4-4193-a03b-a2cfd04dff3e,technosols  desert reclamation  arid soil restoration  volcanic basalt fertilizer  granitic slurry  agricultural biochar  marine chitin bio-stimulant  black desert egypt  waste-to-resource engineering  sustainable agriculture,technosols desert reclamation arid soil restoration volcanic basalt fertilizer granitic slurry agricultural biochar marine chitin bio-stimulant black desert egypt waste-to-resource engineering sustainable agriculture,inside,https://w3id.org/eusoilvoc#AridSoils,Technosols,6,True,1,inside verdict=narrower
@@ -3061,7 +3067,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 915a580f-ba21-4326-91a1-abe38cc6a72f,earth science > terrestrial hydrosphere > water quality/water chemistry > gases > dissolved oxygen,earth science > terrestrial hydrosphere > water quality,inside,https://w3id.org/eusoilvoc#WaterQuality,water quality,3,True,1,inside verdict=narrower
 9160ba53-8572-4330-bc24-8bc22587eee7,drainage,drainage,synonym,https://w3id.org/eusoilvoc#SoilDrainage,soil drainage,2,True,24,relation=synonym
 91790a02-935b-4454-ae13-23e41239ef3c,carbonates,carbonates,variant,https://w3id.org/eusoilvoc#Carbonate,carbonate,4,True,12,relation=variant
-917ab955-ecd2-431a-ae2a-f2f986d4fc0c,crop,crop,exact,https://w3id.org/eusoilvoc#Crop,crop,3,True,15,relation=exact
+917ab955-ecd2-431a-ae2a-f2f986d4fc0c,crop,crop,exact,https://w3id.org/eusoilvoc#Crop,crop,3,True,16,relation=exact
 918b5f2b-82f6-436d-bf9c-bdb531d23380,peat-bog soil,peat-bog soil,inside,https://w3id.org/eusoilvoc#BogSoils,bog soils,4,True,1,inside verdict=narrower
 918b5f2b-82f6-436d-bf9c-bdb531d23380,peat-bog soil,peat-bog soil,inside,https://w3id.org/eusoilvoc#Peat,peat,6,True,1,inside verdict=narrower
 91abe94e-5194-4807-bf9f-45c88b7cbddc,nitrogen-poor soil,nitrogen-poor soil,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
@@ -3111,7 +3117,7 @@ subject_id,original_label,part,link_type,soilvoc_uri,soilvoc_label,level,reviewe
 93c2d651-765d-4185-a170-833e49bd9c6b,podzols cambisols coniferous forest blueberry sandstone,podzols cambisols coniferous forest blueberry sandstone,inside,https://w3id.org/eusoilvoc#CambisolsWRB,Cambisols,8,True,1,inside verdict=narrower
 93c2d651-765d-4185-a170-833e49bd9c6b,podzols cambisols coniferous forest blueberry sandstone,podzols cambisols coniferous forest blueberry sandstone,inside,https://w3id.org/eusoilvoc#PodzolsWRB,Podzols,8,True,1,inside verdict=narrower
 93c5d627-b534-497e-ac21-4979b22d1c94,arsenic - contamination,arsenic - contamination,inside,https://w3id.org/eusoilvoc#Arsenic,arsenic,4,True,1,inside verdict=narrower
-93c84a7a-2f29-42d8-be41-977b335a4a7a,no-till farming,no-till farming,inside,https://w3id.org/eusoilvoc#NoTill,no till,2,True,6,inside verdict=narrower
+93c84a7a-2f29-42d8-be41-977b335a4a7a,no-till farming,no-till farming,inside,https://w3id.org/eusoilvoc#NoTill,no till,2,True,7,inside verdict=narrower
 93cd3d1a-81a9-474b-ab02-3f65d691cb70,earthworm-inspired robots,earthworm-inspired robots,inside,https://w3id.org/eusoilvoc#Earthworms,earthworms,3,True,1,inside verdict=narrower
 93d2a706-d9fe-4d8b-8be7-827e916fdae9,precipitation rate,precipitation rate,inside,https://w3id.org/eusoilvoc#Precipitation,precipitation,3,True,1,inside verdict=narrower
 93d5cd5e-9dd0-4c97-978e-9005ad06e172,soil health index,soil health index,inside,https://w3id.org/eusoilvoc#SoilHealth,soil health,1,True,1,inside verdict=narrower
@@ -3686,7 +3692,7 @@ ae32c5c0-ffa4-43d2-9b62-6fb22c0d62b3,soil preferential flow path,soil preferenti
 ae3f19a9-095b-45f5-b7c7-5daa10933c03,soil-based ecosystem services and soil threats' bundles,soil-based ecosystem services and soil threats' bundles,inside,https://w3id.org/eusoilvoc#EcosystemServices,ecosystem services,1,True,4,inside verdict=narrower
 ae3f19a9-095b-45f5-b7c7-5daa10933c03,soil-based ecosystem services and soil threats' bundles,soil-based ecosystem services and soil threats' bundles,inside,https://w3id.org/eusoilvoc#SoilThreats,soil threats,1,True,4,inside verdict=narrower
 ae442412-4f2a-47b2-8388-8efb65643cf7,calcareous soils,calcareous soils,exact,https://w3id.org/eusoilvoc#CalcareousSoils,calcareous soils,6,True,13,relation=exact
-ae4cffd8-2590-48f7-b8f8-632b117a91ea,ecosystem services,ecosystem services,exact,https://w3id.org/eusoilvoc#EcosystemServices,ecosystem services,1,True,170,relation=exact
+ae4cffd8-2590-48f7-b8f8-632b117a91ea,ecosystem services,ecosystem services,exact,https://w3id.org/eusoilvoc#EcosystemServices,ecosystem services,1,True,172,relation=exact
 ae66305e-139f-4e5e-b784-34fc93022b23,ultisol soil,ultisol soil,inside,https://w3id.org/eusoilvoc#UltisolsUSDA,Ultisols,8,True,2,inside verdict=narrower
 ae6966e8-c0a0-4633-89e6-379c0631469e,mites,mites,exact,https://w3id.org/eusoilvoc#Mites,mites,5,True,14,relation=exact
 ae6ece9f-8d99-4309-b9af-3ec39862f025,land use change model soil organic carbon tropical forest,land use change model soil organic carbon tropical forest,inside,https://w3id.org/eusoilvoc#LandUse,land use,4,True,1,inside verdict=narrower
@@ -3831,7 +3837,7 @@ b44a9d87-f395-49c3-83cc-75e7d37e2e99,grünland,grünland,broader,https://w3id.or
 b46ec58f-009b-4fe7-99d5-d120fb4944c9,erosion control strategies,erosion control strategies,inside,https://w3id.org/eusoilvoc#ErosionControl,erosion control,3,True,1,inside verdict=narrower
 b47fd4b6-52fb-4cc7-857a-097cd1b4066c,comprehensive soil erodibility index,comprehensive soil erodibility index,inside,https://w3id.org/eusoilvoc#SoilErodibilityIndex,soil erodibility index,4,True,1,inside verdict=narrower
 b4850bfb-28b6-4325-891e-5fc34ac40c2f,land subsidence,land subsidence,mapped,https://w3id.org/eusoilvoc#SoilSubsidence,soil subsidence,4,True,2,relation=mapped
-b486e847-31de-4f02-a6bd-c26948e596d1,host-microbe interactions,host-microbe interactions,inside,https://w3id.org/eusoilvoc#Microbes,microbes,3,True,2,inside verdict=narrower
+b486e847-31de-4f02-a6bd-c26948e596d1,host-microbe interactions,host-microbe interactions,inside,https://w3id.org/eusoilvoc#Microbes,microbes,3,True,4,inside verdict=narrower
 b48d09b6-b7a7-45ee-9ecd-e4c915e5828a,soil organic carbon hyperspectral vis-nir spectroscopy pso-svr loess plateau china,soil organic carbon hyperspectral vis-nir spectroscopy pso-svr loess plateau china,inside,https://w3id.org/eusoilvoc#Loess,loess,3,True,1,inside verdict=narrower
 b48d09b6-b7a7-45ee-9ecd-e4c915e5828a,soil organic carbon hyperspectral vis-nir spectroscopy pso-svr loess plateau china,soil organic carbon hyperspectral vis-nir spectroscopy pso-svr loess plateau china,inside,https://w3id.org/eusoilvoc#SoilOrganicCarbon,soil organic carbon,4,True,1,inside verdict=narrower
 b48e3f55-ff54-46dd-9b82-efe3b9e122e4,vegetation type conversion,vegetation type conversion,inside,https://w3id.org/eusoilvoc#Vegetation,vegetation,3,True,1,inside verdict=narrower
@@ -3888,7 +3894,7 @@ b7091025-5e2e-4428-8943-4930e49b0042,marginal environment mycorrhiza oil palm ro
 b70aa29c-5339-4fc3-8d97-77ae77480b9c,potassium extractable elements,potassium extractable elements,exact,https://w3id.org/eusoilvoc#PotassiumExtractableElements,potassium extractable elements,5,True,1,relation=exact
 b72099e3-e060-45b8-ba64-172583f83a9a,land-use change -- soil organic carbon -- agriculture -- grassland -- cropland,land-use change -- soil organic carbon -- agriculture -- grassland -- cropland,inside,https://w3id.org/eusoilvoc#LandUse,land use,4,True,1,inside verdict=narrower
 b72099e3-e060-45b8-ba64-172583f83a9a,land-use change -- soil organic carbon -- agriculture -- grassland -- cropland,land-use change -- soil organic carbon -- agriculture -- grassland -- cropland,inside,https://w3id.org/eusoilvoc#SoilOrganicCarbon,soil organic carbon,4,True,1,inside verdict=narrower
-b72377e4-86ce-4675-8f22-e9b4e7cbf695,climate change,climate change,broader,https://w3id.org/eusoilvoc#Climate,climate,2,True,746,relation=broader
+b72377e4-86ce-4675-8f22-e9b4e7cbf695,climate change,climate change,broader,https://w3id.org/eusoilvoc#Climate,climate,2,True,747,relation=broader
 b731129e-e871-49dd-ab58-cbf5369b6747,aerenchyma barrier to radial oxygen loss phenotypic plasticity radial oxygen loss radial water loss rice root porosity root respiration waterlogging,aerenchyma barrier to radial oxygen loss phenotypic plasticity radial oxygen loss radial water loss rice root porosity root respiration waterlogging,inside,https://w3id.org/eusoilvoc#RootRespiration,root respiration,3,True,1,inside verdict=narrower
 b7383345-2258-455f-aee3-8e047f14d187,beneficial microbes,beneficial microbes,inside,https://w3id.org/eusoilvoc#Microbes,microbes,3,True,1,inside verdict=narrower
 b7633103-8941-4b7a-87b9-502ea5a95334,soil density fractionation,soil density fractionation,inside,https://w3id.org/eusoilvoc#SoilDensity,soil density,3,True,1,inside verdict=narrower
@@ -3994,6 +4000,7 @@ bb99ba6a-500a-4f60-aefe-025e9031bfe2,phosphorus retention,phosphorus retention,e
 bb9cde68-b1de-4d6e-81fe-c2cb3fb5503b,iron corrosion in soil,iron corrosion in soil,inside,https://w3id.org/eusoilvoc#Iron,iron,4,True,1,inside verdict=narrower
 bb9cef42-bcf8-4946-b5cd-327cfcfe48f8,basal soil respiration,basal soil respiration,inside,https://w3id.org/eusoilvoc#SoilRespiration,soil respiration,3,True,1,inside verdict=narrower
 bba50734-d93b-444a-8435-e86adef00770,pentavalent arsenic,pentavalent arsenic,inside,https://w3id.org/eusoilvoc#Arsenic,arsenic,4,True,1,inside verdict=narrower
+bbaaa800-e0cf-46db-b10d-76911ffd3ff5,worm humus,worm humus,inside,https://w3id.org/eusoilvoc#Humus,humus,5,True,1,inside verdict=narrower
 bbbca517-a6d2-48b1-857e-b36ea9559cb6,crop yield prediction soil image analysis machine learning in agriculture random forest regression geo-weather integration precision farming,crop yield prediction soil image analysis machine learning in agriculture random forest regression geo-weather integration precision farming,inside,https://w3id.org/eusoilvoc#CropYield,crop yield,3,True,1,inside verdict=narrower
 bbbe4032-8b5f-4abc-b97b-edb69dbb59f9,soil conservation practices,soil conservation practices,inside,https://w3id.org/eusoilvoc#SoilConservation,soil conservation,2,True,1,inside verdict=narrower
 bbc21444-ccd2-49de-a6b3-93561d38116a,soil based ecosystem services,soil based ecosystem services,inside,https://w3id.org/eusoilvoc#EcosystemServices,ecosystem services,1,True,2,inside verdict=narrower
@@ -4092,7 +4099,7 @@ c0963703-aa36-41bc-9cdb-e6a3e82cfca4,soil organic carbon dynamics,soil organic c
 c0af7e0a-c32d-40b4-b84a-253bfa78306b,nitrogen-fixing bacteria,nitrogen-fixing bacteria,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,10,inside verdict=narrower
 c0cce736-8637-4e70-b3f3-491b39e39f40,utilización del terreno,utilización del terreno,exact,https://w3id.org/eusoilvoc#LandUse,land use,4,True,2,relation=exact
 c0cd594b-bba4-457b-8c03-20b1a6b580ef,biomassa microbiana do solo,biomassa microbiana do solo,translation,https://w3id.org/eusoilvoc#SoilMicrobialBiomass,soil microbial biomass,5,True,2,relation=translation
-c0d1b777-58c1-4d3e-94f6-9c02425bea53,habitats,habitats,exact,https://w3id.org/eusoilvoc#Habitats,habitats,2,True,31,relation=exact
+c0d1b777-58c1-4d3e-94f6-9c02425bea53,habitats,habitats,exact,https://w3id.org/eusoilvoc#Habitats,habitats,2,True,33,relation=exact
 c0d92a1f-1c26-44e0-8f73-a29ce86f99df,wetland soil,wetland soil,exact,https://w3id.org/eusoilvoc#WetlandSoils,wetland soils,6,True,4,relation=exact
 c0e0f76f-91ac-43b1-9505-259e69c1aa0c,soil moisture dataset,soil moisture dataset,inside,https://w3id.org/eusoilvoc#SoilMoisture,soil moisture,3,True,1,inside verdict=narrower
 c0f069d7-9d0c-4774-b741-8a0c55dab1fd,magnesium-impregnated rice husk,magnesium-impregnated rice husk,inside,https://w3id.org/eusoilvoc#Magnesium,magnesium,4,True,1,inside verdict=narrower
@@ -4188,7 +4195,7 @@ c4fd5f27-8582-4ac5-82b5-4822511f218d,soil sulfur,soil sulfur,inside,https://w3id
 c50d7e1e-c978-4026-8531-a3837f35d8ce,microbial biomass,microbial biomass,synonym,https://w3id.org/eusoilvoc#SoilMicrobialBiomass,soil microbial biomass,5,True,131,relation=synonym
 c51802d3-11dd-43de-9f1e-136b6a0cea09,soil water holding capacitypredictive mappingspecies distribution modelingecologywater balancesolar radiationecologiebilan en eaumodélisation de la distribution des espècescartographie prédictiverayonnement solaire,soil water holding capacitypredictive mappingspecies distribution modelingecologywater balancesolar radiationecologiebilan en eaumodélisation de la distribution des espècescartographie prédictiverayonnement solaire,inside,https://w3id.org/eusoilvoc#SoilWater,soil water,3,True,1,inside verdict=narrower
 c5195d6b-b461-4eea-98c2-c0bcb045ad08,grasslands,grasslands,broader,https://w3id.org/eusoilvoc#GrasslandSoils,grassland soils,6,True,94,relation=broader
-c52534f0-0ba2-4689-8fa4-737c75bfef42,cultivation,cultivation,mapped,https://w3id.org/eusoilvoc#Crop,crop,3,True,20,relation=mapped
+c52534f0-0ba2-4689-8fa4-737c75bfef42,cultivation,cultivation,mapped,https://w3id.org/eusoilvoc#Crop,crop,3,True,22,relation=mapped
 c53bf398-c57e-4a6a-8179-e06c6c987c1e,ultrasound penetration-based soil texture analyzer,ultrasound penetration-based soil texture analyzer,inside,https://w3id.org/eusoilvoc#SoilTexture,soil texture,3,True,1,inside verdict=narrower
 c541b191-886c-44b3-ade0-68d2c43e5202,calcium source,calcium source,inside,https://w3id.org/eusoilvoc#Calcium,calcium,4,True,1,inside verdict=narrower
 c54791a5-090e-4da7-a361-2fea7f0941e1,biological-activity-in-soil,biological-activity-in-soil,exact,https://w3id.org/eusoilvoc#SoilBiologicalActivity,biological activity in soil,3,True,1,relation=exact
@@ -4295,7 +4302,7 @@ c9ab3466-ce97-42f9-82b5-b7f712363f1e,emission factor,emission factor,inside,http
 c9b26a9b-7ea0-4938-a703-6100186cbb12,nitrogen stable isotopes,nitrogen stable isotopes,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,2,inside verdict=narrower
 c9c473a2-2567-4eb9-ba37-914e921eea83,soil pore system,soil pore system,mapped,https://w3id.org/eusoilvoc#SoilPores,soil pores,2,True,6,relation=mapped
 c9d1d05f-af1e-458b-ac09-71fa246fda40,nitrogen-efficient cropping,nitrogen-efficient cropping,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
-c9d3b235-0684-41bc-993a-c065808f9028,soil quality,soil quality,exact,https://w3id.org/eusoilvoc#SoilQuality,soil quality,2,True,181,relation=exact
+c9d3b235-0684-41bc-993a-c065808f9028,soil quality,soil quality,exact,https://w3id.org/eusoilvoc#SoilQuality,soil quality,2,True,182,relation=exact
 c9e85535-9e3e-41ca-a67b-b03cb7aaf33e,land use impact,land use impact,inside,https://w3id.org/eusoilvoc#LandUse,land use,4,True,1,inside verdict=narrower
 c9ed4b14-9199-4530-abc7-58b58c3652c0,clay flocculation,clay flocculation,inside,https://w3id.org/eusoilvoc#Clay,clay,4,True,1,inside verdict=narrower
 c9ef841b-6568-45d4-a729-6ecb7d41e17d,soil organic nitrogen,soil organic nitrogen,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,3,inside verdict=narrower
@@ -4630,7 +4637,7 @@ d8d12d03-088d-4d9f-8799-250df702cb8d,index of structural stability,index of stru
 d8dae672-f135-4977-b37d-34f07721c8a5,bodenstruktur,bodenstruktur,exact,https://w3id.org/eusoilvoc#SoilStructure,soil structure,3,True,4,relation=exact
 d8ddc226-00e2-4dcd-9dda-0db8a301964a,rhizosphere,rhizosphere,exact,https://w3id.org/eusoilvoc#Rhizosphere,rhizosphere,2,True,492,relation=exact
 d8e5af34-6163-4c3f-99de-f0e353465885,soil analysis agreement analysis bland–altman concordance correlation coefficient (ccc) deming regression,soil analysis agreement analysis bland–altman concordance correlation coefficient (ccc) deming regression,inside,https://w3id.org/eusoilvoc#SoilAnalysis,soil analysis,3,True,1,inside verdict=narrower
-d8f003c3-7da6-4980-b9ae-0d7551fe9d94,crop yield,crop yield,exact,https://w3id.org/eusoilvoc#CropYield,crop yield,3,True,140,relation=exact
+d8f003c3-7da6-4980-b9ae-0d7551fe9d94,crop yield,crop yield,exact,https://w3id.org/eusoilvoc#CropYield,crop yield,3,True,143,relation=exact
 d9051565-cbee-42e7-b016-47a9abc73b0a,gaseous emissions,gaseous emissions,inside,https://w3id.org/eusoilvoc#Emissions,emissions,4,True,1,inside verdict=narrower
 d91d3169-58cd-4cf7-ba5c-1132af0b8d5f,northern forests global change carbon sequestration soil respiration dissolved organic carbon soil pco2,northern forests global change carbon sequestration soil respiration dissolved organic carbon soil pco2,inside,https://w3id.org/eusoilvoc#SoilRespiration,soil respiration,3,True,1,inside verdict=narrower
 d91e7748-b5b5-421f-90b5-05b74814ba2a,index of erodibility,index of erodibility,exact,https://w3id.org/eusoilvoc#IndexOfErodibility,index of erodibility,5,True,7,relation=exact
@@ -4691,7 +4698,7 @@ db556f25-84af-4e8d-a9a2-40f6feb8676c,texture,texture,synonym,https://w3id.org/eu
 db6fd5b5-3353-4164-9d09-428bf84b8c75,proximal soil sensing near-infrared spectroscopy (nir) soil ph soil electrical conductivity gamma sensor,proximal soil sensing near-infrared spectroscopy (nir) soil ph soil electrical conductivity gamma sensor,inside,https://w3id.org/eusoilvoc#SoilElectricalConductivity,soil electrical conductivity,3,True,1,inside verdict=narrower
 db6fd5b5-3353-4164-9d09-428bf84b8c75,proximal soil sensing near-infrared spectroscopy (nir) soil ph soil electrical conductivity gamma sensor,proximal soil sensing near-infrared spectroscopy (nir) soil ph soil electrical conductivity gamma sensor,inside,https://w3id.org/eusoilvoc#SoilpH,soil pH,4,True,1,inside verdict=narrower
 db74470b-9d19-4b4a-922c-5bf581660037,nitrogen response,nitrogen response,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
-db89b5e8-2b13-49b0-8b12-de0acee47dbc,soil fauna,soil fauna,exact,https://w3id.org/eusoilvoc#SoilFauna,soil fauna,3,True,70,relation=exact
+db89b5e8-2b13-49b0-8b12-de0acee47dbc,soil fauna,soil fauna,exact,https://w3id.org/eusoilvoc#SoilFauna,soil fauna,3,True,71,relation=exact
 dbab7279-b520-447b-a4db-0767ef918377,prediction of nitrogen use efficiency,prediction of nitrogen use efficiency,inside,https://w3id.org/eusoilvoc#Nitrogen,nitrogen,4,True,1,inside verdict=narrower
 dbae3ca7-0bf8-428c-83ac-ccac67570293,sustainable agriculture circular economy zero-waste strategy arbuscular mycorrhizal fungi (amf) municipal solid waste-compost (msw-compost) vitis vinifera viticulture soil management leaf senescence,sustainable agriculture circular economy zero-waste strategy arbuscular mycorrhizal fungi (amf) municipal solid waste-compost (msw-compost) vitis vinifera viticulture soil management leaf senescence,inside,https://w3id.org/eusoilvoc#SoilManagement,soil management,1,True,1,inside verdict=narrower
 dbc41b9b-b99a-4011-b71b-ad7eeb79037d,soil structural units,soil structural units,mapped,https://w3id.org/eusoilvoc#SoilAggregate,soil aggregate,3,True,5,relation=mapped
@@ -5032,7 +5039,7 @@ ebbffef7-1c58-47b1-925f-2db4ede33fd0,iron deficiency anemia,iron deficiency anem
 ebc62069-a7d8-4353-a223-246efebcc673,santé des sols,santé des sols,exact,https://w3id.org/eusoilvoc#SoilHealth,soil health,1,True,7,relation=exact
 ebe2e45e-38fb-432b-840d-3d65f869c2a0,delta soils,delta soils,exact,https://w3id.org/eusoilvoc#DeltaSoils,delta soils,6,True,1,relation=exact
 ebe727e6-d30e-4a75-a210-8fc3b332f33d,enhanced vegetation index,enhanced vegetation index,inside,https://w3id.org/eusoilvoc#Vegetation,vegetation,3,True,1,inside verdict=narrower
-ebedab36-f993-4602-8427-f0a30be57f80,soil,soil,exact,https://w3id.org/eusoilvoc#Soil,soil,1,True,6964,relation=exact
+ebedab36-f993-4602-8427-f0a30be57f80,soil,soil,exact,https://w3id.org/eusoilvoc#Soil,soil,1,True,6965,relation=exact
 ebfe7b8d-5c32-44d4-8f92-eaea9cda9e58,soil ecological degradation,soil ecological degradation,exact,https://w3id.org/eusoilvoc#SoilEcologicalDegradation,soil ecological degradation,3,True,13,relation=exact
 ec1000c5-34f2-4ee8-90c4-9d2e19b59116,cadmium pollution,cadmium pollution,inside,https://w3id.org/eusoilvoc#Cadmium,cadmium,4,True,1,inside verdict=narrower
 ec24ac1c-37ba-4f63-8d26-e4e9dad3c320,bodentyp,bodentyp,synonym,https://w3id.org/eusoilvoc#SoilTypes,soil types,4,True,2,relation=synonym

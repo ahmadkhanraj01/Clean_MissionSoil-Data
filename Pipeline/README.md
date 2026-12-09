@@ -12,7 +12,7 @@ Tools to run and check the whole pipeline. Neither tool contains pipeline logic 
 |---|---|---|
 | List | `python Pipeline/run_pipeline.py` | prints the steps and each one's dry-run flag; runs nothing |
 | Dry run | `python Pipeline/run_pipeline.py --run` | runs every step with its dry-run flag. Steps **without** a dry run (1, 2, 4, 5, 6, 16, 26, 27, 30) are skipped and reported as skipped |
-| One stage / step | `--stage clean` · `--stage soilvoc` · `--only 12 13` · `--only 34b` | filter |
+| One stage / step | `--stage clean` · `--stage soilvoc` · `--only 12 13` · `--only 34b` | filter. `--only 34` also runs 34b; add `--no-34b` to skip it |
 | Live | `--run --live` | real run; you must type the database name to confirm |
 | Keep going | `--keep-going` | do not stop at the first failed step |
 
