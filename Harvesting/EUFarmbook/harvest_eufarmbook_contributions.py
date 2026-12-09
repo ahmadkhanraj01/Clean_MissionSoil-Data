@@ -141,10 +141,10 @@ def load_projects_from_db():
     conn = dbInit()
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT code, grantnr, website
+            SELECT code, grantnr, coalesce(nullif(eufarmbook_url, ''), website) AS project_url
             FROM harvest.projects
             WHERE source = 'EU-FarmBook'
-              AND coalesce(website, '') != ''
+              AND coalesce(nullif(eufarmbook_url, ''), website, '') != ''
             ORDER BY grantnr
         """)
         rows = cur.fetchall()

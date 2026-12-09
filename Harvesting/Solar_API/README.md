@@ -13,6 +13,8 @@ The SoilWise catalogue (Solr) aggregates records from OpenAIRE, BonaRes, CORDIS,
 | Input | `https://catalogue.soilwise-he.eu/search-api/solr/search` | paginated `*:*` query |
 | Output | `harvest.items` | `resulttype='schema.org'`, `source` = primary provider |
 
+`SOLR_SEARCH_URL` can point the script at a local reply server for tests; the default stays `https://catalogue.soilwise-he.eu/search-api/solr/search`.
+
 **Database operations**
 
 | Table | Operation | Columns | Conflict handling |
@@ -61,3 +63,6 @@ python Harvesting/Solar_API/harvest_solr_records.py --batch-size 200
 | `clean_keyword_text(text)` | Re-exported from `common/text_cleaning.py` |
 
 There are no database or file operations.
+
+
+`--only-new` logic lives in `norm_key()` and `filter_new(rows, in_harvest, known_keys)`. Tests: `tests/unit/test_only_new.py`.

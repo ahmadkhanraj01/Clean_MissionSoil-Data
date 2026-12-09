@@ -12,6 +12,8 @@ Fills gaps in harvested records using external registries, **before** they are h
 | Input | `api.crossref.org`, `api.datacite.org`, `api.openalex.org` | one lookup per DOI |
 | Output | `harvest.items` | `resultobject` with the abstract added |
 
+For tests, `CROSSREF_API`, `DATACITE_API` and `OPENALEX_API` are URL templates with a `{doi}` placeholder; leave them unset to use the public registries.
+
 **Database operations**
 
 | Table | Operation | Columns | Details |

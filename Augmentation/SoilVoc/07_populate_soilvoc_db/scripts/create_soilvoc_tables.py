@@ -2,7 +2,7 @@
 
 Usage: python Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/create_soilvoc_tables.py [--db 1]
 
---db 1 = stage (DB_*1 in .env). Stage only: dev is never written.
+--db 1 = the database from .env (DB_*1). require_stage() keeps this stage-only unless explicitly overridden.
 Runs Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/sql/create_soilvoc_tables.sql in one transaction as k2xadmin.
 """
 import argparse
@@ -20,7 +20,7 @@ SQL_FILE = Path(__file__).resolve().parent / "sql" / "create_soilvoc_tables.sql"
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--db", choices=("1",), default="1", help="1=stage (msp-kh-stage, schema validate). Dev is never written.")
+    ap.add_argument("--db", choices=("1",), default="1", help="1=the database from .env (schema validate); require_stage() guards it.")
     args = ap.parse_args()
 
     env = dotenv_values(ROOT / ".env")
@@ -30,6 +30,9 @@ def main():
             sys.exit(f"missing {key}{sfx} in .env")
         env[key] = env[key + sfx]
 
+    sys.path.insert(0, str(ROOT))
+    from common.db import require_stage  # noqa: E402
+    require_stage(env["DB_NAME"])
     conn = psycopg2.connect(host=env["DB_HOST"], port=env["DB_PORT"], dbname=env["DB_NAME"],
                             user=env["DB_USER"], password=env["DB_PASSWORD"], connect_timeout=10)
     conn.autocommit = False

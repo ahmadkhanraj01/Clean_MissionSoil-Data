@@ -492,11 +492,13 @@ async def crawl_all_projects_sequentially(
     project_slugs: List[str],
     db_projects: List[Dict[str, str]],
     output_path: Path,
-    request_delay: float = 1.0
+    request_delay: float = 1.0,
+    concurrency: int = 3,
 ) -> List[Dict[str, Any]]:
     """
-    Crawls project detail pages sequentially with polite delay and auto-resume.
-    Saves incrementally to avoid any lost progress.
+    Crawls project detail pages with a polite delay and auto-resume.
+    `concurrency` is the number of project pages fetched at once; the delay is
+    applied per worker, and the output is still saved after every page.
     """
     all_abstracts, seen_projects = load_existing_output(output_path)
 
@@ -512,18 +514,23 @@ async def crawl_all_projects_sequentially(
         logger.info("All projects have already been harvested!")
         return all_abstracts
 
+    semaphore = asyncio.Semaphore(max(1, concurrency))
+
     async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
-        for slug in tqdm(pending_slugs, desc="Crawling projects sequentially"):
-            full_url = BASE_URL + slug if not slug.startswith("http") else slug
-            
-            html = await fetch_with_retry(client, full_url)
-            if html:
-                pas = parse_project_and_practice_abstracts(html, full_url, db_projects)
-                if pas:
-                    all_abstracts.extend(pas)
-                save_output(output_path, all_abstracts)
-            
-            await asyncio.sleep(request_delay + random.uniform(0.1, 0.4))
+        async def harvest_one(slug: str):
+            async with semaphore:
+                full_url = BASE_URL + slug if not slug.startswith("http") else slug
+                html = await fetch_with_retry(client, full_url)
+                if html:
+                    pas = parse_project_and_practice_abstracts(html, full_url, db_projects)
+                    if pas:
+                        all_abstracts.extend(pas)
+                    save_output(output_path, all_abstracts)
+                await asyncio.sleep(request_delay + random.uniform(0.1, 0.4))
+
+        tasks = [harvest_one(slug) for slug in pending_slugs]
+        for task in tqdm(asyncio.as_completed(tasks), total=len(tasks), desc="Crawling projects"):
+            await task
 
     return all_abstracts
 
@@ -542,13 +549,15 @@ async def main_async(args):
             max_projects=args.max_projects
         )
 
-    # 3. Crawl projects sequentially with polite delay & auto-resume
-    logger.info(f"Crawling {len(slugs)} project pages with delay={args.delay}s (polite sequential mode)...")
+    # 3. Crawl projects with polite delay & auto-resume
+    logger.info(f"Crawling {len(slugs)} project pages with delay={args.delay}s "
+                f"and {args.concurrency} worker(s)...")
     abstracts = await crawl_all_projects_sequentially(
         slugs,
         db_projects,
         output_path,
-        request_delay=args.delay
+        request_delay=args.delay,
+        concurrency=args.concurrency,
     )
 
     logger.info(f"Harvest complete! Total practice abstracts in file: {len(abstracts)}")
@@ -592,7 +601,13 @@ def main():
         "--delay",
         type=float,
         default=1.0,
-        help="Delay in seconds between requests (default: 1.0s)."
+        help="Delay in seconds between requests per worker (default: 1.0s)."
+    )
+    parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=3,
+        help="Number of project pages fetched at once (default: 3)."
     )
     args = parser.parse_args()
     asyncio.run(main_async(args))

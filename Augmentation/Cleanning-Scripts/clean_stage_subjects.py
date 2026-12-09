@@ -62,7 +62,7 @@ from common.text_cleaning import VALID_2_CHAR_KEYWORDS as VALID_2_CHAR, clean_ke
 
 
 def create_safety_backups(conn, schema: str = "validate") -> Tuple[str, str]:
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     sub_backup = f"subjects_backup_{timestamp}"
     rec_sub_backup = f"record_subject_backup_{timestamp}"
 

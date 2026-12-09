@@ -16,6 +16,7 @@ pass without side effects.
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 
@@ -93,6 +94,84 @@ FTFY_CONFIG = ftfy.TextFixerConfig(
 def strip_html(s: str) -> str:
     """Replace markup with a space (never delete) so words don't merge."""
     return HTML_TAG_RE.sub(" ", s)
+
+
+# Escaped markup: &lt;p&gt;, &amp;lt;p&amp;gt;, &#60;p&#62; (data is often double-escaped).
+ESCAPED_TAG_RE = re.compile(r"&(?:amp;)?(?:lt|#0*60|#x0*3c);", re.IGNORECASE)
+
+# JATS abstracts start with a section label that is metadata, not content:
+#   <jats:title>Abstract</jats:title><jats:p>...
+#   <jats:sec><jats:title/>...
+# Strip the whole element, so the cleaned abstract does not begin with "Abstract".
+JATS_TITLE_RE = re.compile(
+    r"<jats:title\b[^>]*?/>|<jats:title\b[^>]*>.*?</jats:title>",
+    re.IGNORECASE | re.DOTALL,
+)
+
+# Sub/superscripts mark up characters inside a word (CO<sub>2</sub>, N<sup>+</sup>).
+# They are replaced by a sentinel instead of a space, so block tags next to them
+# (``<scp>CO</scp><sub>2</sub>``) cannot inject a word break: the sentinel is
+# joined to what follows, and dropped with any trailing space before punctuation
+# ("[CO2 ]" -> "[CO2]"). A space after the sentinel survives when a word follows
+# ("CO<sub>2</sub> fluxes" -> "CO2 fluxes"). The optional namespace prefix
+# covers the JATS spelling <jats:sub>.
+_INLINE = r"(?:[a-z][a-z0-9._-]*:)?(?:sub|sup)\b"
+INLINE_OPEN_RE = re.compile(rf"\s*<{_INLINE}[^>]*>\s*", re.IGNORECASE)
+INLINE_CLOSE_RE = re.compile(rf"\s*</{_INLINE}\s*>", re.IGNORECASE)
+INLINE_SENTINEL = "\x00"
+SENTINEL_BEFORE_PUNCT_RE = re.compile(
+    r"\s*\x00\s*(?=[.,;:)\]}!?])"
+)
+
+
+def has_html_markup(s) -> bool:
+    """True when a value contains raw or escaped markup worth stripping."""
+    if not isinstance(s, str) or not s:
+        return False
+    return bool(HTML_TAG_RE.search(s) or ESCAPED_TAG_RE.search(s))
+
+
+def _strip_inline_tags(s: str) -> str:
+    """Turn <sub>/<sup> into a no-break sentinel (see INLINE_OPEN_RE)."""
+    s = INLINE_OPEN_RE.sub(INLINE_SENTINEL, s)
+    return INLINE_CLOSE_RE.sub(INLINE_SENTINEL, s)
+
+
+def clean_html_only(s: str) -> str:
+    """Strip HTML/XML markup and decode entities; leave every other rule alone.
+
+    Used by ``clean_html_text.py`` for ``records.title`` / ``records.abstract``.
+    The loop handles markup that only appears after entity decoding:
+    ``<jats:p>&amp;lt;p&amp;gt;</jats:p>`` -> ``<p>`` -> removed.
+    Most tags become a space (not nothing) so ``Abstract<b>Undisturbed</b>`` keeps
+    a word boundary; ``<sub>``/``<sup>`` are removed without a space so
+    ``CO<sub>2</sub>`` stays ``CO2``. JATS ``<jats:title>Abstract</jats:title>``
+    labels are dropped entirely. ``collapse_space`` removes the extra spaces.
+    """
+    if not isinstance(s, str) or not s:
+        return s
+    for _ in range(4):
+        before = s
+        s = JATS_TITLE_RE.sub(" ", s)
+        s = _strip_inline_tags(s)
+        s = HTML_TAG_RE.sub(" ", s)
+        s = html.unescape(s)
+        if s == before:
+            break
+    s = JATS_TITLE_RE.sub(" ", s)
+    s = _strip_inline_tags(s)
+    s = HTML_TAG_RE.sub(" ", s)
+    # Resolve the sub/sup sentinels.
+    s = SENTINEL_BEFORE_PUNCT_RE.sub("", s)
+    s = re.sub(rf"\s*{INLINE_SENTINEL}", "", s)
+    s = s.replace(INLINE_SENTINEL, "")
+    s = s.replace("\u00a0", " ")          # &nbsp; and CP1252 leftovers
+
+    if MOJIBAKE_RE.search(s):
+        # Decoding entities can surface a UTF-8 en dash that was stored as
+        # mojibake entities, e.g. "15&acirc;&euro;&ldquo;30" -> "15â€“30".
+        s = fix_mojibake(s)
+    return collapse_space(s)
 
 
 def collapse_space(s: str) -> str:

@@ -49,6 +49,7 @@ from common.db import DATA_DIR, get_connection, db_config  # noqa: E402,F401  (l
 import argparse
 import json
 import logging
+import os
 import re
 import sys
 import time
@@ -65,9 +66,11 @@ from psycopg2.extras import execute_values
 # ---------------------------------------------------------------------------
 # DB settings come from the repo-root .env via common.db (the original hard-coded DB_NAME = "msp-kh-dev")
 
-CROSSREF_API = "https://api.crossref.org/works/{doi}"
-DATACITE_API = "https://api.datacite.org/dois/{doi}"
-OPENALEX_API = "https://api.openalex.org/works/https://doi.org/{doi}"
+# The URL templates can be pointed at a recorded local reply server for tests
+# (set CROSSREF_API / DATACITE_API / OPENALEX_API; keep the {doi} placeholder).
+CROSSREF_API = os.environ.get("CROSSREF_API", "https://api.crossref.org/works/{doi}")
+DATACITE_API = os.environ.get("DATACITE_API", "https://api.datacite.org/dois/{doi}")
+OPENALEX_API = os.environ.get("OPENALEX_API", "https://api.openalex.org/works/https://doi.org/{doi}")
 
 HEADERS_CROSSREF = {
     "User-Agent": "MissionSoilHarvester/1.0 (mailto:admin@soilwise.eu)"

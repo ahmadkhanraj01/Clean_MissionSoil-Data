@@ -194,7 +194,7 @@ def main():
                 return
 
             # ---- Apply ----
-            backup = f"{schema}.records_lang_backup_{datetime.now():%Y%m%d_%H%M%S}"
+            backup = f"{schema}.records_lang_backup_{datetime.now():%Y%m%d_%H%M%S_%f}"
             cur.execute(f"CREATE TABLE {backup} AS SELECT identifier, language FROM {table}")
             logger.info(f"Backup created: {backup}")
 

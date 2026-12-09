@@ -52,7 +52,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("harvest_solr")
 
-SOLR_SEARCH_URL = "https://catalogue.soilwise-he.eu/search-api/solr/search"
+SOLR_SEARCH_URL = os.environ.get("SOLR_SEARCH_URL", "https://catalogue.soilwise-he.eu/search-api/solr/search")
 
 
 def get_db_connection():
@@ -117,6 +117,23 @@ def norm_key(identifier: str) -> str:
     ident = (identifier or "").strip()
     m = _DOI_RE.match(ident)
     return _VERSION_RE.sub("", m.group(1).lower()) if m else ident.lower()
+
+
+def filter_new(rows, in_harvest, known_keys):
+    """Pure logic for --only-new. rows: tuples with identifier first and hash last.
+
+    Returns (fresh_rows, skipped_in_harvest, skipped_in_validate). A row is skipped when its hash is
+    already in harvest.items, or its normalised identifier is already in <schema>.records.
+    """
+    fresh, n_h, n_v = [], 0, 0
+    for r in rows:
+        if r[-1] in in_harvest:
+            n_h += 1
+        elif r[0] and norm_key(r[0]) in known_keys:
+            n_v += 1
+        else:
+            fresh.append(r)
+    return fresh, n_h, n_v
 
 
 def load_known_keys(conn) -> set:
@@ -236,15 +253,9 @@ def harvest_solr(batch_size=500, limit=None, dry_run=False, only_new=False):
                 cur.execute("SELECT hash FROM harvest.items WHERE hash = ANY(%s)", ([r[-1] for r in unique_batch],))
                 in_harvest = {x[0] for x in cur.fetchall()}
                 cur.close()
-                fresh = []
-                for r in unique_batch:
-                    if r[-1] in in_harvest:
-                        skipped_in_harvest += 1
-                    elif r[0] and norm_key(r[0]) in known_keys:
-                        skipped_in_validate += 1
-                    else:
-                        fresh.append(r)
-                unique_batch = fresh
+                unique_batch, n_h, n_v = filter_new(unique_batch, in_harvest, known_keys)
+                skipped_in_harvest += n_h
+                skipped_in_validate += n_v
 
             if not dry_run and conn and unique_batch:
                 cur = conn.cursor()

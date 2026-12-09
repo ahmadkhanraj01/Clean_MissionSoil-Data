@@ -6,10 +6,11 @@ Usage: python Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/load_record_so
 
 SoilVoc is linked to records: validate.record_soilvoc (record_id, soilvoc_id, link_type, status,
 run_id, classified_at), with foreign keys to validate.records and validate.soilvoc.
-Stage only (msp-kh-stage); dev is never written.
+Stage guard: common.db.require_stage() refuses any database other than
+msp-kh-stage unless explicitly overridden for a local rehearsal.
 
 One transaction (rolled back on any error):
-  1. refuses to run if the DB is not msp-kh-stage
+  1. refuses to run if require_stage() rejects the database
   2. checks every soilvoc_id is in validate.soilvoc and every record is in validate.records
   3. backs up subjects (id, label, vocabulary_name) -> validate.subjects_pre_soilvoc_backup_<ts>
   4. replaces all rows of record_soilvoc (run_id = this run)
@@ -33,7 +34,7 @@ from paths import *  # noqa: E402,F401  (ROOT, CURATION, T0x_OUT, ...)
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--db", choices=("1",), default="1",
-                    help="1=stage (msp-kh-stage, schema validate). Dev is never written.")
+                    help="1=the stage database from .env (schema validate); require_stage() guards it.")
     ap.add_argument("--records", default=str(T07_OUT / "dry_run_record_soilvoc.csv"))
     ap.add_argument("--noise", default=str(T07_OUT / "noise_subjects.csv"))
     args = ap.parse_args()
@@ -45,17 +46,17 @@ def main():
 
     e = dotenv_values(ROOT / ".env")
     g = lambda k: e[k + args.db]
+    sys.path.insert(0, str(ROOT))
+    from common.db import require_stage  # noqa: E402
+    require_stage(g("DB_NAME"))
     conn = psycopg2.connect(host=g("DB_HOST"), port=g("DB_PORT"), dbname=g("DB_NAME"),
                             user=g("DB_USER"), password=g("DB_PASSWORD"), connect_timeout=15)
     conn.autocommit = False
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     run_id = ts.replace("_", "-")
     rep = {}
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT current_database()")
-            if cur.fetchone()[0] != "msp-kh-stage":
-                raise RuntimeError("not the stage DB: refusing to write")
             cur.execute("SELECT id FROM validate.soilvoc")
             ids = {i for (i,) in cur.fetchall()}
             if not ids:
@@ -105,7 +106,7 @@ def main():
     finally:
         conn.close()
 
-    print(f"LOADED into msp-kh-stage.validate.record_soilvoc (run {run_id})")
+    print(f"LOADED into {g('DB_NAME')}.validate.record_soilvoc (run {run_id})")
     print(f"  {rep['rows']} rows ({rep['pending']} pending): {rep['records']} records with an accepted "
           f"concept, {rep['direct']} with a direct one, {rep['concepts']} concepts")
     print(f"  subjects.vocabulary_name: {rep['vocab']} (noise used {rep['noise_uses']} times)")

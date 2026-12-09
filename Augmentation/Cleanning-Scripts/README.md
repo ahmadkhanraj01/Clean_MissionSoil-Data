@@ -106,3 +106,6 @@ python Augmentation/Cleanning-Scripts/clean_and_deduplicate_kh_dev.py --dry-run
 python Augmentation/Cleanning-Scripts/clean_and_deduplicate_kh_dev.py
 ```
 > Without `--dry-run` it **writes and deletes immediately**. The duplicates JSON is not produced by any script in this repo.
+
+
+`detect_duplicates.py` keeps its logic in `find_groups(records)`, which takes plain dicts and needs no database. Tests: `tests/unit/test_detect_duplicates.py`.

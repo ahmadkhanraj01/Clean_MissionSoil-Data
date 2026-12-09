@@ -40,6 +40,11 @@ import requests
 
 DOI_RE = re.compile(r"(10\.\d{4,9}/[^\s\"<>?#]+)", re.I)
 
+# URL templates can be pointed at a recorded local reply server for tests
+# (set CROSSREF_API / DATACITE_API; keep the {doi} placeholder).
+CROSSREF_API = os.environ.get("CROSSREF_API", "https://api.crossref.org/works/{doi}")
+DATACITE_API = os.environ.get("DATACITE_API", "https://api.datacite.org/dois/{doi}")
+
 CROSSREF = {
     "journal-article": "article", "proceedings-article": "conference",
     "book-chapter": "chapter", "book": "book", "monograph": "book",
@@ -86,7 +91,7 @@ def lookup(doi, session, email):
     params = {"mailto": email} if email else {}
     for attempt in range(3):
         try:
-            r = session.get(f"https://api.crossref.org/works/{doi}", params=params, headers=hdr, timeout=15)
+            r = session.get(CROSSREF_API.format(doi=doi), params=params, headers=hdr, timeout=15)
             if r.status_code == 200:
                 t = r.json().get("message", {}).get("type", "")
                 return t, CROSSREF.get(t, "other"), "crossref"
@@ -99,7 +104,7 @@ def lookup(doi, session, email):
             time.sleep(1)
     for attempt in range(3):
         try:
-            r = session.get(f"https://api.datacite.org/dois/{doi}", headers=hdr, timeout=15)
+            r = session.get(DATACITE_API.format(doi=doi), headers=hdr, timeout=15)
             if r.status_code == 200:
                 ty = r.json().get("data", {}).get("attributes", {}).get("types", {})
                 t = ty.get("resourceTypeGeneral") or ty.get("citeproc") or ""
@@ -180,6 +185,7 @@ def main():
     dec = df.apply(decide, axis=1)
     df["correct_type"], df["correct_side"] = dec["correct_type"], dec["correct_side"]
 
+    _pl.Path(a.outfile).parent.mkdir(parents=True, exist_ok=True)
     df.drop(columns=["doi", "registry_class"]).to_csv(a.outfile, index=False)
     print("Saved", a.outfile)
     print(df["correct_side"].value_counts().to_string())

@@ -1,0 +1,26 @@
+{
+ "features": [
+  {
+   "id": "10.7777/seed.url",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "type": "Dataset",
+    "title": "Record with a DOI and no url yet",
+    "description": "seed"
+   },
+   "links": []
+  },
+  {
+   "id": "seed-lang-en",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "type": "Journal Article",
+    "title": "English language code record",
+    "description": "seed"
+   },
+   "links": []
+  }
+ ]
+}

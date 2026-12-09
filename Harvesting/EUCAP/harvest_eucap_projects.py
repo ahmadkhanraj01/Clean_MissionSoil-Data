@@ -5,10 +5,12 @@ harvest_eucap_projects.py
 Single, unified end-to-end pipeline for EU CAP Network projects:
 1. Harvests project metadata from EU CAP Network (in-memory, no intermediate JSON files).
 2. Resolves official acronyms, grant agreement numbers, and CORDIS URLs.
-3. Ingests directly into PostgreSQL `harvest.projects` table (`msp-kh-dev`).
-4. Queries CORDIS SPARQL endpoint in-memory to enrich with partner institutions,
-   abstracts, dates, and geographic locations.
-5. Builds standard MCF YAML metadata and inserts directly into `harvest.items`.
+3. Ingests directly into PostgreSQL `harvest.projects` table.
+4. Builds standard MCF YAML metadata and inserts directly into `harvest.items`.
+
+CORDIS enrichment moved to Harvesting/CORDIS step 4: the EURIO SPARQL endpoint now
+requires an EU Login session, so this script no longer queries it. The `--skip-cordis`
+flag is kept for compatibility and is effectively a no-op.
 
 Usage:
   # Fast execution using in-memory projects and CORDIS enrichment:
@@ -530,59 +532,15 @@ def ingest_to_harvest_projects(conn, projects: List[Dict[str, Any]], dry_run: bo
 
 
 def run_cordis_sparql(grant_ids: List[str]) -> List[Dict[str, Any]]:
-    """Query CORDIS SPARQL endpoint for a list of grant IDs."""
-    quoted = ", ".join(f'"{gid}"' for gid in grant_ids)
-    query = f"""
-PREFIX eurio: <http://data.europa.eu/s66#>
+    """No CORDIS participant enrichment here any more.
 
-SELECT DISTINCT
-  ?projectId ?title ?abstract ?acronym ?startDate ?endDate ?totalCost ?doi ?prjWebsite 
-  ?organisationName ?roleLabel ?orgCountry ?orgCity ?orgAddress ?postalCode ?orgWebsite ?longitude ?latitude
-WHERE {{
-  ?project a eurio:Project ;
-           eurio:identifier ?projectId ;
-           eurio:title ?title .
-  
-  FILTER(?projectId IN ({quoted}))
-
-  OPTIONAL {{ ?project eurio:startDate ?startDate }}
-  OPTIONAL {{ ?project eurio:endDate ?endDate }}
-  OPTIONAL {{ ?project eurio:doi ?doi }}
-  OPTIONAL {{ ?project eurio:abstract ?abstract }}
-  OPTIONAL {{ ?project eurio:url ?prjWebsite }}
-  
-  OPTIONAL {{
-    ?project eurio:hasInvolvedParty ?role .
-    ?role eurio:roleLabel ?roleLabel ;
-          eurio:isRoleOf ?org .
-    ?org eurio:legalName ?organisationName .
-    
-    OPTIONAL {{ ?org eurio:url ?orgWebsite }}
-    OPTIONAL {{
-      ?org eurio:hasSite ?site .
-      ?site a eurio:Site .
-      OPTIONAL {{ ?site eurio:hasAddress ?addr . ?addr eurio:streetAddress ?orgAddress }}
-      OPTIONAL {{ ?site eurio:hasAddress ?addr . ?addr eurio:postalCode ?postalCode }}
-      OPTIONAL {{ ?site eurio:hasAddress ?addr . ?addr eurio:addressLocality ?orgCity }}
-      OPTIONAL {{ ?site eurio:hasAddress ?addr . ?addr eurio:addressCountry ?orgCountry }}
-      OPTIONAL {{ ?site eurio:hasCoordinates ?coords . ?coords eurio:longitude ?longitude }}   
-      OPTIONAL {{ ?site eurio:hasCoordinates ?coords . ?coords eurio:latitude ?latitude }}   
-    }}
-  }}
-}}
-ORDER BY ?projectId ?organisationName
+    The EURIO SPARQL endpoint now requires an EU Login session, and fetching the
+    public CORDIS factsheet for every EU CAP project would double this step's
+    network traffic (and trigger CORDIS rate limits). Step 4
+    (Harvesting/CORDIS/harvest_cordis_project_metadata.py) harvests CORDIS
+    metadata for all grants in harvest.projects, so this step falls back to the
+    EU CAP page data it has already scraped.
     """
-    headers = {
-        "Accept": "application/sparql-results+json",
-        "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "SoilWiseHarvester/1.0 (contact: info@soilwise-he.eu)"
-    }
-    try:
-        resp = requests.post(SPARQL_ENDPOINT, data={"query": query}, headers=headers, timeout=45)
-        if resp.status_code == 200:
-            return resp.json()["results"]["bindings"]
-    except Exception as e:
-        logger.warning(f"SPARQL error for chunk {grant_ids[:3]}...: {e}")
     return []
 
 
@@ -737,7 +695,7 @@ def main():
     parser = argparse.ArgumentParser(description="Unified EU CAP Network Harvester & In-Memory Enrichment.")
     parser.add_argument("--scrape", action="store_true", help="Live scrape from EU CAP Network website (default unless --seed-json is given)")
     parser.add_argument("--seed-json", default=None, help="Load projects from this JSON file instead of scraping")
-    parser.add_argument("--skip-cordis", action="store_true", help="Skip CORDIS SPARQL enrichment into harvest.items")
+    parser.add_argument("--skip-cordis", action="store_true", help="Kept for compatibility; step 4 now does CORDIS enrichment")
     parser.add_argument("--dry-run", action="store_true", help="Run without committing database changes")
     parser.add_argument("--limit", type=int, default=None, help="Limit number of projects to process")
     parser.add_argument("--host", default=DEFAULT_HOST, help="Database host")
@@ -748,9 +706,9 @@ def main():
     args = parser.parse_args()
 
     print("=" * 65)
-    print("UNIFIED EU CAP PROJECT HARVEST & IN-MEMORY CORDIS ENRICHMENT")
+    print("UNIFIED EU CAP PROJECT HARVEST")
     print(f"Target DB:     {args.dbname} on {args.host}:{args.port}")
-    print(f"Workflow:      EU CAP -> harvest.projects -> CORDIS SPARQL -> harvest.items")
+    print(f"Workflow:      EU CAP -> harvest.projects (CORDIS items are added by pipeline step 4)")
     print(f"Mode:          {'DRY-RUN (No changes saved)' if args.dry_run else 'EXECUTE (Committing to DB)'}")
     print("=" * 65)
 

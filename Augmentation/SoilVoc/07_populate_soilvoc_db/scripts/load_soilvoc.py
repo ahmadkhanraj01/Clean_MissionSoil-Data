@@ -78,7 +78,7 @@ def compute_tree(concepts, parents, g):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--db", choices=("1",), default="1", help="1=stage (msp-kh-stage, schema validate). Dev is never written.")
+    ap.add_argument("--db", choices=("1",), default="1", help="1=the database from .env (schema validate); require_stage() guards it.")
     ap.add_argument("--ttl", default=str(SOILVOC_TTL))
     args = ap.parse_args()
 
@@ -147,6 +147,9 @@ def main():
            ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD")}
     if not all(env.values()):
         sys.exit(f"incomplete DB_*{sfx} credentials in .env")
+    sys.path.insert(0, str(ROOT))
+    from common.db import require_stage  # noqa: E402
+    require_stage(env["DB_NAME"])
     conn = psycopg2.connect(host=env["DB_HOST"], port=env["DB_PORT"], dbname=env["DB_NAME"],
                             user=env["DB_USER"], password=env["DB_PASSWORD"], connect_timeout=10)
     try:

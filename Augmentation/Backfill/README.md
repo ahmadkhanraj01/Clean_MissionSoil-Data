@@ -39,6 +39,7 @@ The rules, SQL and checks are otherwise unchanged. `docs/` keeps the original re
 | Script | Purpose | Input | Output | DB operation |
 |---|---|---|---|---|
 | `cleanup_rules.py` | Shared detection + cleaning rules (HTML tags twice, `\"`, mojibake via `ftfy`, placeholder `"\|"` entries, multi-space, emoji, edge pipes) | – | – | none (library) |
+| `clean_html_text.py [--limit N] [--columns-only] [--apply]` | Focused HTML-only pass for `title`/`abstract` (column + `raw_metadata` copies): strips tags, decodes entities, repairs entity-encoded mojibake, collapses spaces. Writes the same before/after CSV; `--apply` delegates to `apply_cleanup.py` | `records` (`id, identifier, title, abstract, raw_metadata`) | `output/dryrun/html_cleanup_before_after.csv` | SELECT; with `--apply` **UPDATE `records`** through `apply_cleanup.py` |
 | `find_messy.py` (step 33) | Flags records with emoji, pipes, backslashes, control characters, mojibake, HTML tags, URL-encoding, irregular spacing | `records` (`id, identifier, title, abstract, raw_metadata`) | `output/scan/messy_records.csv` | SELECT |
 | `dry_run.py` (step 34) | Applies the rules in memory and writes a before/after diff. `target` = `both` / `column` / `raw_metadata`. Never creates new jsonb keys | same | `output/dryrun/messy_cleanup_dryrun.csv`, `…_before_after.csv` | SELECT |
 | `analyse_diff.py` (step 35) | Labels every change (html_tag, multi_space, mojibake, …) | `…_before_after.csv` | `…_changes.csv`, `…_summary.csv` | none |

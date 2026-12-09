@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import random
 import re
 import unicodedata
@@ -42,7 +43,7 @@ from url_rules import URL_FORMAT_RE, classify, doi_to_url
 PROJECT_ROOT = Path(__file__).resolve().parents[1]  # Augmentation/Backfill
 OUT = PROJECT_ROOT / "output" / "url" / "url_candidates_DE.csv"
 UA = "Mozilla/5.0 (compatible; soilwise-url-finder/1.0; +metadata QA)"
-GRAPH = "https://api.openaire.eu/graph/v1/researchProducts"
+GRAPH = os.environ.get("OPENAIRE_GRAPH_URL", "https://api.openaire.eu/graph/v1/researchProducts")
 
 # link formats / extensions that are never a human landing page
 BAD_FORMAT = re.compile(r"(?i)download|ogc|wms|wfs|wcs|wmts|esri|ftp|atom|folderpath|image/|"
@@ -174,6 +175,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0, help="random subset per tier (trial)")
     ap.add_argument("--only", choices=["D", "E"])
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--out", default=str(OUT), help="output CSV (default output/url/url_candidates_DE.csv)")
     args = ap.parse_args()
 
     conn = connect()
@@ -203,10 +205,11 @@ def main() -> int:
         work += [(tier_e, r) for r in sel]
     print(f"D candidates: {len(d_recs)}  E candidates: {len(e_recs)}  to run: {len(work)}", flush=True)
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     fields = ["record_id", "identifier", "tier", "candidate_url", "verified", "evidence", "http_status"]
     done = 0
-    with open(OUT, "w", newline="", encoding="utf-8") as fh, \
+    with open(out_path, "w", newline="", encoding="utf-8") as fh, \
             ThreadPoolExecutor(args.workers) as ex:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
@@ -218,7 +221,7 @@ def main() -> int:
             done += 1
             if done % 10 == 0 or done == len(work):
                 print(f"  Progress: {done}/{len(work)}", flush=True)
-    print(f"written: {OUT}")
+    print(f"written: {out_path}")
     return 0
 
 

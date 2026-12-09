@@ -1,0 +1,6 @@
+id,identifier,target,field,before,after
+00000000-0000-0000-0000-000000000082,seed-dirty-1,column,abstract,Text with <b>html</b> and &amp; entity,Text with html and & entity
+00000000-0000-0000-0000-000000000082,seed-dirty-1,column,title,Title with  double  spaces,Title with double spaces
+00000000-0000-0000-0000-000000000083,seed-dirty-2,column,abstract,Plant proteins and more words here,Plant proteins and more words here
+00000000-0000-0000-0000-000000000084,seed-dirty-3,column,abstract,CafÃ© data,Café data
+00000000-0000-0000-0000-000000000084,seed-dirty-3,column,title,Mojibake title â€™ test case,Mojibake title ’ test case

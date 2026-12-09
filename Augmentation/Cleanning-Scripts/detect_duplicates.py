@@ -60,31 +60,13 @@ def doi_key(identifier):
     return VERSION_RE.sub("", m.group(1).lower()) if m else None
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default=str(DATA_DIR / "detected_duplicates_for_review.json"))
-    args = ap.parse_args()
-    schema = default_schema()
+def find_groups(recs):
+    """Pure logic (no database): list of record dicts -> (review groups, csv rows).
 
-    conn = get_connection()
-    cur = conn.cursor()
-    cur.execute(f"""
-        SELECT r.id::text, r.identifier, r.title, r.abstract, r.resource_type, r.url, r.license,
-               r.language, r.thumbnail, r.publication_date,
-               (SELECT count(*) FROM {schema}.record_source   x WHERE x.record_id = r.id)
-             + (SELECT count(*) FROM {schema}.record_person   x WHERE x.record_id = r.id)
-             + (SELECT count(*) FROM {schema}.record_subject  x WHERE x.record_id = r.id)
-             + (SELECT count(*) FROM {schema}.distributions   x WHERE x.record_id = r.id) AS links,
-               COALESCE((SELECT array_agg(s.name ORDER BY s.name) FROM {schema}.record_source rs
-                         JOIN {schema}.sources s ON s.id = rs.source_id WHERE rs.record_id = r.id), '{{}}')
-        FROM {schema}.records r
-    """)
-    cols = ["id", "identifier", "title", "abstract", "resource_type", "url", "license", "language",
-            "thumbnail", "publication_date", "links", "sources"]
-    recs = [dict(zip(cols, row)) for row in cur.fetchall()]
-    conn.close()
+    Each record dict needs: id, identifier, title, abstract, resource_type, url, license, language,
+    thumbnail, publication_date (a date or None), links (int), sources (list of str).
+    """
     by_id = {r["id"]: r for r in recs}
-    print(f"{len(recs):,} records read")
 
     # union-find over record ids
     parent = {r["id"]: r["id"] for r in recs}
@@ -164,6 +146,34 @@ def main():
                          "id": m["id"], "identifier": m["identifier"], "resource_type": m["resource_type"],
                          "publication_year": m["publication_date"].year if m["publication_date"] else "",
                          "sources": "|".join(m["sources"]), "links": m["links"], "title": m["title"]})
+    return out, rows
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", default=str(DATA_DIR / "detected_duplicates_for_review.json"))
+    args = ap.parse_args()
+    schema = default_schema()
+
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(f"""
+        SELECT r.id::text, r.identifier, r.title, r.abstract, r.resource_type, r.url, r.license,
+               r.language, r.thumbnail, r.publication_date,
+               (SELECT count(*) FROM {schema}.record_source   x WHERE x.record_id = r.id)
+             + (SELECT count(*) FROM {schema}.record_person   x WHERE x.record_id = r.id)
+             + (SELECT count(*) FROM {schema}.record_subject  x WHERE x.record_id = r.id)
+             + (SELECT count(*) FROM {schema}.distributions   x WHERE x.record_id = r.id) AS links,
+               COALESCE((SELECT array_agg(s.name ORDER BY s.name) FROM {schema}.record_source rs
+                         JOIN {schema}.sources s ON s.id = rs.source_id WHERE rs.record_id = r.id), '{{}}')
+        FROM {schema}.records r
+    """)
+    cols = ["id", "identifier", "title", "abstract", "resource_type", "url", "license", "language",
+            "thumbnail", "publication_date", "links", "sources"]
+    recs = [dict(zip(cols, row)) for row in cur.fetchall()]
+    conn.close()
+    print(f"{len(recs):,} records read")
+    out, rows = find_groups(recs)
 
     path = _pl.Path(args.out)
     path.parent.mkdir(parents=True, exist_ok=True)

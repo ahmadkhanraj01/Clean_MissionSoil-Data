@@ -79,7 +79,8 @@ def main():
 
     out = Path(args.out)
     with out.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else
+                           ["record_id", "soilvoc_id", "link_type", "status", "soilvoc_name", "level"])
         w.writeheader()
         w.writerows(rows)
 

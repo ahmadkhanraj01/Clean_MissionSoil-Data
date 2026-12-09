@@ -4,12 +4,17 @@ Enriches every project that has a grant number with its official metadata from t
 
 ## `harvest_cordis_project_metadata.py` (pipeline step 4)
 
-**Purpose:** reads all grant numbers from `harvest.projects` and queries the CORDIS SPARQL endpoint in batches of 10. Each project becomes an MCF YAML document (title, abstract, start/end dates, DOI `10.3030/<grant>`, partner organisations as `contacts`), which is stored in `harvest.items`.
+**Purpose:** reads all grant numbers from `harvest.projects` and fetches their public CORDIS metadata in batches of 10. Each project becomes an MCF YAML document (title, abstract, start/end dates, DOI `10.3030/<grant>`, partner organisations as `contacts`), which is stored in `harvest.items`.
+
+CORDIS's EURIO SPARQL endpoint (`https://cordis.europa.eu/datalab/sparql`) now redirects to an EU Login page, so the client (`common/cordis.py`) uses two unauthenticated sources instead:
+
+* `https://cordis.europa.eu/project/id/<grant>?format=json` — core fields (title, objective/teaser, acronym, dates, grant DOI).
+* `https://cordis.europa.eu/project/id/<grant>` — the factsheet HTML, which is where the participating organisations (name, role, address, city, country, website) live.
 
 | Direction | Source / target | Details |
 |---|---|---|
 | Input | `harvest.projects` | `grantnr` of every row where it is not empty |
-| Input | `https://cordis.europa.eu/datalab/sparql` | EURIO ontology query per batch of 10 grant IDs |
+| Input | `https://cordis.europa.eu/project/id/<grant>[?format=json]` | public JSON export + factsheet HTML per project |
 | Output | `harvest.items` | one YAML item per project (`source='CORDIS'`, `resulttype='yaml'`, `itemtype='project'`) |
 | Output | `harvest.sources` | registers `CORDIS` if it is missing |
 

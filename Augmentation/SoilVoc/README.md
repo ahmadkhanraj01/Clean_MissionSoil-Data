@@ -95,3 +95,8 @@ All DB reads above use `set_session(readonly=True)`.
 - **Two subject cleaners:** `Augmentation/Cleanning-Scripts/clean_stage_subjects.py` (step 12) **changes** `validate.subjects`. `06/clean_subjects.py` only writes CSVs and leaves labels alone. Step 24 reads what step 12 left.
 - **Reports:** scripts that write a `report.md` (01, 03, 06) put it in `outputs/`. The copy in `docs/` is the committed one, so copy it over after a rerun.
 - **Open (from task 07):** the review of `review_sheet.csv`, doubtful direct matches (biomass, immissionen, …), API and harvest integration.
+
+
+## Stage-only guard
+
+`create_soilvoc_tables.py` (step 26) and `load_soilvoc.py` (step 27) refuse to run when `DB_NAME` is not `msp-kh-stage` (`common.db.require_stage`), as `load_record_soilvoc.py` (step 30) already did. To rehearse on another database on purpose, set `MSP_ALLOW_NON_STAGE=1`. Tested in `tests/unit/test_stage_guard.py`.

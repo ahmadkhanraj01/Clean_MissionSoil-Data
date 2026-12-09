@@ -1,0 +1,4 @@
+id,identifier,title,issues
+00000000-0000-0000-0000-000000000082,seed-dirty-1,Title with  double  spaces,"{""title"": [""multi_space""], ""abstract"": [""html_tag""]}"
+00000000-0000-0000-0000-000000000083,seed-dirty-2,Plain title for control char test,"{""abstract"": [""control_char""]}"
+00000000-0000-0000-0000-000000000084,seed-dirty-3,Mojibake title â€™ test case,"{""title"": [""mojibake""], ""abstract"": [""mojibake""]}"

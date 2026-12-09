@@ -16,6 +16,8 @@ Outputs go to `../output/url/`, reports to `../docs/url/` (paths below are short
 | `test_url_rules.py` | 31 plain-assert checks of the rules (`python3 Augmentation/Backfill/url/test_url_rules.py`) | no |
 | `build_url_column.py` | recon + classify + verify gate + preview CSV; `--candidates` merges verified tier D/E; `--apply` adds the column + format CHECK and fills it (fill-only, md5 of every other column asserted). Also exports `connect()`, `OUT_DIR`, `URL_FORMAT_RE` used by the later scripts | only with `--apply` |
 | `find_urls_external.py` | tiers D (OpenAIRE title+year) and E (page link that contains the record title) → `output/url/url_candidates_DE.csv` | no |
+
+For tests, `OPENAIRE_GRAPH_URL` can point `find_urls_external.py` at a local reply server; the default stays the public OpenAIRE Graph endpoint.
 | `check_urls.py` | HTTP HEAD (GET fallback) of every URL in a preview CSV, cached and resumable → `output/url/url_status.csv`, `docs/url/url_check_report.md` | no |
 
 ### B. Source-catalogue pass (applied 2026-10-07) — the records that were still NULL
@@ -76,3 +78,6 @@ count assertion · rollback on mismatch. `url` is the only column the `records` 
 * `docs/url/distributions_url_backfill_plan.md` (decode + dedupe `access_url`) is still a **draft** and partly
   superseded; see its status note.
 * The search scripts behind `output/url/source_url_check*.csv` were run from scratchpad scripts and are not in this repo.
+
+
+`find_urls_external.py --out FILE` sets the output CSV (default `output/url/url_candidates_DE.csv`). The runner uses it for `--limit` runs so a trial never overwrites the full candidate list.

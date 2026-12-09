@@ -41,6 +41,7 @@ _TREE = f"{_SV}/04_soilvoc_hierarchy/outputs/soilvoc_hierarchy.json"
 _BF = "Augmentation/Backfill"
 _MC = f"{_BF}/output/dryrun/messy_cleanup"
 _MC_CSV = _MC + "_before_after.csv"
+_HC = f"{_BF}/output/dryrun/html_cleanup"      # focused HTML-only title/abstract pass (34b)
 _PH = "xx,x,xxx,-,NA,2022"                      # abstract values treated as empty
 _DE = f"{_BF}/output/url/url_candidates_DE.csv"  # written by step 38
 
@@ -53,7 +54,7 @@ STEPS = [
     (5,  "harvest",   "Harvesting/EUFarmbook/harvest_eufarmbook_contributions.py",       None,                 []),
     (6,  "harvest",   "Harvesting/EUCAP/harvest_eucap_practice_abstracts.py",            None,                 []),
     (7,  "harvest",   "Harvesting/Solar_API/harvest_solr_records.py",                    ["--dry-run"],        []),
-    (8,  "augment",   "Augmentation/Enrichment/enrich_missing_abstracts.py",             ["--dry-run", "--workers", "1"], ["--workers", "1"]),
+    (8,  "augment",   "Augmentation/Enrichment/enrich_missing_abstracts.py",             ["--dry-run", "--workers", "1"], ["--workers", "8"]),
     (9,  "harmonize", "Harmonize/harmonize_projects_to_validate.py",                     ["--dry-run"],        []),
     (10, "harmonize", "Harmonize/harmonize_all_to_validate.py",                          ["--dry-run"],        []),
     (11, "harmonize", "Harmonize/insert_eucap_practices.py",                             ["--dry-run"],        []),
@@ -84,6 +85,9 @@ STEPS = [
     (32, "backfill",  f"{_BF}/url/test_url_rules.py",                                    [],                   []),
     (33, "backfill",  f"{_BF}/cleanup/find_messy.py",                                    ["--force"],          ["--force"]),
     (34, "backfill",  f"{_BF}/cleanup/dry_run.py",                                       ["--out-prefix", _MC, "--force"], ["--out-prefix", _MC, "--force"]),
+    # 34b: focused HTML-only alternative to 34, for title/abstract markup (HTML/JATS).
+    # It only writes a review CSV in both modes; applying stays manual via apply_cleanup.py.
+    ("34b", "backfill", f"{_BF}/cleanup/clean_html_text.py",                             ["--out-prefix", _HC, "--force"], ["--out-prefix", _HC, "--force"]),
     (35, "backfill",  f"{_BF}/cleanup/analyse_diff.py",                                  [_MC_CSV],            [_MC_CSV]),
     (36, "backfill",  f"{_BF}/cleanup/verify_diff.py",                                   [_MC_CSV],            [_MC_CSV]),
     (37, "backfill",  f"{_BF}/abstracts/fill_abstract_from_title.py",                    ["--placeholders", _PH], ["--placeholders", _PH, "--apply"]),
@@ -97,6 +101,7 @@ STEPS = [
     (43, "migrate",   "Migration/migrate_validate_to_metadata.py",                       [],                   ["--commit"]),
 ]
 # Backfill: 32-36, 38 and 41 only read the DB (and write files under Augmentation/Backfill/output, docs).
+# 34b is the focused HTML-only title/abstract pass; it writes output/dryrun/html_cleanup_before_after.csv.
 # 36 exits 1 when the cleanup diff needs a person to review it, which stops the run (use --keep-going).
 # 37, 39, 40 are dry runs unless --live (then --apply). Not in the runner on purpose:
 #   cleanup/apply_cleanup.py      needs a signed-off diff and its counts (--expect-records/--expect-rows)
@@ -113,10 +118,44 @@ STEPS = [
 
 
 # Steps that accept --limit N (a subset of records); the others are fast DB reads.
-LIMIT_STEPS = {8, 19, 34, 38}
+LIMIT_STEPS = {8, 19, 34, "34b", 38}
+# Slow network-bound steps get a longer default timeout than --timeout (the runner's
+# 30 min default is too short for a full EU CAP crawl or a 30k-record DOI enrichment).
+STEP_TIMEOUTS = {6: 2 * 3600, 8: 4 * 3600}
+# Step 43's "dry run" renames/copies inside one transaction and always rolls back;
+# it needs a writable session even in a dry pipeline run.
+WRITE_DRYRUN_STEPS = {43}
 # Rough seconds per step for a 1,000-record run; used only for the ETA in the progress page.
-EXPECTED = {8: 500, 17: 120, 18: 60, 34: 90, 38: 300, 19: 300, 24: 30, 28: 30, 29: 30}
+EXPECTED = {8: 500, 17: 120, 18: 60, 34: 90, "34b": 30, 38: 300, 19: 300, 24: 30, 28: 30, 29: 30}
 DEFAULT_EXPECTED = 15
+
+
+LIMIT_OUT = "_limit_run"   # a --limit run writes here, never over the full output files
+
+
+def limited_cmd(n, cmd, limit):
+    """Add --limit N and point the step's output files at a _limit_run folder (step 8 writes none)."""
+    cmd = cmd + ["--limit", str(limit)]
+    if n == 19:
+        cmd += ["--outfile", str(_ROOT / "data" / LIMIT_OUT / "msp_type_mismatches_with_correct_type.csv")]
+    elif n == 34:
+        i = cmd.index("--out-prefix") + 1
+        cmd[i] = str(_ROOT / _BF / "output" / "dryrun" / LIMIT_OUT / "messy_cleanup")
+    elif n == "34b":
+        i = cmd.index("--out-prefix") + 1
+        cmd[i] = str(_ROOT / _BF / "output" / "dryrun" / LIMIT_OUT / "html_cleanup")
+    elif n == 38:
+        cmd += ["--out", str(_ROOT / _BF / "output" / "url" / LIMIT_OUT / "url_candidates_DE.csv")]
+    return cmd
+
+
+def parse_progress(line):
+    """(done, total) from "Progress: 300/1000", "[3/10]" or a tqdm "n/m [" line, else None."""
+    m = re.search(r"(?i)progress\D{0,3}(\d[\d,]*)\s*/\s*(\d[\d,]*)", line) or \
+        re.search(r"\[(\d+)/(\d+)\]", line) or re.search(r"\b(\d+)/(\d+)\s*\[", line)
+    if m and int(m[2].replace(",", "")):
+        return int(m[1].replace(",", "")), int(m[2].replace(",", ""))
+    return None
 
 
 def main():
@@ -124,22 +163,25 @@ def main():
     ap.add_argument("--run", action="store_true", help="Execute the selected steps (default: just list them)")
     ap.add_argument("--live", action="store_true", help="Real run instead of dry run (writes to the DB)")
     ap.add_argument("--stage", choices=sorted({s[1] for s in STEPS}), help="Only this stage")
-    ap.add_argument("--only", type=int, nargs="+", help="Only these step numbers")
+    ap.add_argument("--only", type=str, nargs="+", help="Only these step numbers (e.g. 34 or 34b)")
+    ap.add_argument("--no-read-only", action="store_true",
+                    help="Dry runs are read-only by default (MSP_READ_ONLY=1: PostgreSQL refuses every write). "
+                         "Use this to let dry runs write inside their own rolled-back transaction, as before")
     ap.add_argument("--keep-going", action="store_true", help="Continue after a failed step")
     ap.add_argument("--limit", type=int, default=0,
-                    help="Use only N records in steps 8, 19, 34, 38 (the slow, API-bound ones)")
+                    help="Use only N records in steps 8, 19, 34, 34b, 38 (the slow, API-bound ones)")
     ap.add_argument("--timeout", type=int, default=1800, help="Seconds allowed per step (default 1800)")
     args = ap.parse_args()
 
     steps = [s for s in STEPS
-             if (not args.stage or s[1] == args.stage) and (not args.only or s[0] in args.only)]
+             if (not args.stage or s[1] == args.stage) and (not args.only or str(s[0]) in args.only)]
     cfg = db_config()
 
     if not args.run:
         print(f"Database from .env: {cfg['dbname']} @ {cfg['host']}:{cfg['port']}\n")
         for n, stage, script, dry, live in steps:
             mode = "dry-run: " + (" ".join(dry) or "(default)") if dry is not None else "no dry-run (skipped in dry runs)"
-            print(f"  {n:>2}  {stage:<9}  {script:<66} {mode}")
+            print(f"  {str(n):>3}  {stage:<9}  {script:<66} {mode}")
         print("\nAdd --run to execute (dry run), --run --live for a real run.")
         return 0
 
@@ -148,6 +190,8 @@ def main():
         if typed.strip() != cfg["dbname"]:
             print("Cancelled.")
             return 1
+
+    read_only = (not args.live and not args.no_read_only) or is_read_only()   # dry runs cannot write by default
 
     log_dir = _ROOT / "Pipeline" / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -202,14 +246,16 @@ def main():
             if not args.live and dry is None:
                 summary.append((n, script, "SKIPPED", 0.0, "no dry-run mode (it would write)"))
                 write_status()
-                say(f"[{i}/{len(steps)}] step {n:>2} {name:<45} SKIPPED (no dry-run)")
+                say(f"[{i}/{len(steps)}] step {str(n):>3} {name:<45} SKIPPED (no dry-run)")
                 if bar: bar.update(1)
                 continue
             if bar: bar.set_description(f"now: step {n} ({stage}) {name}")
-            say(f"[{i}/{len(steps)}] step {n:>2} {name:<45} running ...")
+            say(f"[{i}/{len(steps)}] step {str(n):>3} {name:<45} running ...")
             cmd = [sys.executable, str(_ROOT / script)] + (live if args.live else dry)
             if args.limit and n in LIMIT_STEPS:
-                cmd += ["--limit", str(args.limit)]
+                cmd = limited_cmd(n, cmd, args.limit)
+            # Use the longer per-step default unless the caller explicitly chose another timeout.
+            step_timeout = STEP_TIMEOUTS.get(n, args.timeout) if args.timeout == 1800 else args.timeout
             t0 = time.time()
             cur_step = (n, name, t0, "", None)
             write_status()
@@ -217,6 +263,8 @@ def main():
             # Stream the step's output live: a reader thread collects the lines, this loop keeps the
             # status file (last line, "N/M" progress) fresh and enforces the timeout.
             env = dict(os.environ, PYTHONUNBUFFERED="1")
+            if read_only and n not in WRITE_DRYRUN_STEPS:
+                env["MSP_READ_ONLY"] = "1"
             proc = subprocess.Popen(cmd, cwd=_ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, bufsize=1, env=env)
             buf, prog, seen, lastline = [], None, 0, ""
@@ -230,10 +278,7 @@ def main():
                     new = clean("".join(buf[seen:])).replace("\r", "\n").splitlines()
                     seen = len(buf)
                     for ln in new:   # only "Progress: 300/1000", "[3/10]" or tqdm "n/m [" lines, never DOIs
-                        m = re.search(r"(?i)progress\D{0,3}(\d[\d,]*)\s*/\s*(\d[\d,]*)", ln) or \
-                            re.search(r"\[(\d+)/(\d+)\]", ln) or re.search(r"\b(\d+)/(\d+)\s*\[", ln)
-                        if m and int(m[2].replace(",", "")):
-                            prog = (int(m[1].replace(",", "")), int(m[2].replace(",", "")))
+                        prog = parse_progress(ln) or prog
                     if tqdm and prog:
                         if sbar is None:
                             sbar = tqdm(total=prog[1], unit="rec", desc=f"  step {n} records",
@@ -246,7 +291,7 @@ def main():
                         lastline = shown[-1].strip()[:160]
                     cur_step = (n, name, t0, lastline, prog)
                 write_status()
-                if time.time() - t0 > args.timeout:
+                if time.time() - t0 > step_timeout:
                     proc.kill(); timed_out = True; break
             proc.wait()
             if sbar: sbar.close()
@@ -255,7 +300,7 @@ def main():
             log.write(out); log.flush()
             lines = [l.strip() for l in out.splitlines() if l.strip()]
             if rc is None:
-                status, detail = "TIMEOUT", f"stopped after {args.timeout}s"
+                status, detail = "TIMEOUT", f"stopped after {step_timeout}s"
             elif rc == 0:
                 status, detail = "OK", (lines[-1] if lines else "")
             elif "read-only transaction" in out or "ReadOnlySqlTransaction" in out:
@@ -266,7 +311,7 @@ def main():
                 detail = (err[-1] if err else (lines[-1] if lines else ""))
             detail = detail[:200].replace("|", "/")
             summary.append((n, script, status, secs, detail))
-            say(f"[{i}/{len(steps)}] step {n:>2} {name:<45} {status}  ({secs:.1f}s)")
+            say(f"[{i}/{len(steps)}] step {str(n):>3} {name:<45} {status}  ({secs:.1f}s)")
             cur_step = None
             write_status()
             if bar: bar.update(1)
@@ -279,7 +324,7 @@ def main():
     n_ok = sum(good(x[2]) for x in summary); n_skip = sum(x[2] == "SKIPPED" for x in summary)
     n_bad = len(summary) - n_ok - n_skip
     lines = [f"# Pipeline report ({'LIVE' if args.live else 'dry run'})", "",
-             f"- Database: `{cfg['dbname']}`, schema `validate`" + (" (session read-only)" if is_read_only() else ""),
+             f"- Database: `{cfg['dbname']}`, schema `validate`" + (" (session read-only)" if read_only else ""),
              f"- Started {t_start:%Y-%m-%d %H:%M:%S}, finished {datetime.now():%H:%M:%S}, "
              f"total {sum(x[3] for x in summary):.0f}s",
              f"- Steps: {len(summary)} run or listed: **{n_ok} OK**, {n_skip} skipped, **{n_bad} failed**", "",
@@ -290,7 +335,7 @@ def main():
 
     print("\n" + "=" * 90)
     for n, script, status, secs, _ in summary:
-        print(f"  {n:>2}  {status:<22} {secs:>7.1f}s  {script}")
+        print(f"  {str(n):>3}  {status:<22} {secs:>7.1f}s  {script}")
     print(f"\nLog:    {log_path}\nReport: {report_path}")
     return 0 if n_bad == 0 else 1
 

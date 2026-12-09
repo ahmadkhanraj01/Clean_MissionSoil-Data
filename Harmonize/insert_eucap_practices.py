@@ -223,11 +223,18 @@ def main():
     print("=" * 65)
     print("INSERT EU CAP PRACTICE ABSTRACTS -> validate schema")
     print(f"Source:  {JSON_PATH}")
-    print(f"Target:  msp-kh-dev on {DB_DEFAULTS['host']}:{DB_DEFAULTS['port']}")
+    print(f"Target:  {DB_DEFAULTS['dbname']} on {DB_DEFAULTS['host']}:{DB_DEFAULTS['port']}")
     print(f"Mode:    {mode}")
     print("=" * 65)
 
     # Load JSON
+    if not JSON_PATH.exists():
+        logger.error(
+            "Practice abstract file not found: %s. "
+            "Run step 6 (Harvesting/EUCAP/harvest_eucap_practice_abstracts.py) first.",
+            JSON_PATH,
+        )
+        return 1
     logger.info(f"Loading practice abstracts from {JSON_PATH}...")
     with open(JSON_PATH, encoding="utf-8") as f:
         data = json.load(f)
@@ -272,4 +279,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -7,8 +7,10 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 DATA_PATH = os.path.join(DATA_DIR, "Oct22_solrData.json")
 
-SEARCH_URL = "https://catalogue.soilwise-he.eu/search-api/solr/search"
-CATALOGUE_ITEMS_URL = "https://repository.soilwise-he.eu/cat/collections/metadata:main/items"
+# Override in tests to replay recorded replies from a local server.
+SEARCH_URL = os.environ.get("SOLR_SEARCH_URL", "https://catalogue.soilwise-he.eu/search-api/solr/search")
+CATALOGUE_ITEMS_URL = os.environ.get("CATALOGUE_ITEMS_URL",
+                                     "https://repository.soilwise-he.eu/cat/collections/metadata:main/items")
 
 
 # ==============================================================================

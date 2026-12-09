@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import html
 import re
 import sys
 import unicodedata
@@ -44,6 +43,7 @@ from cleanup_rules import (  # noqa: E402
     PLAIN_LIST_FIELDS,
     HTML_TAG_RE,
     HTML_STRIP_LIST_FIELDS,
+    clean_html_only,
 )
 
 VALID_TARGETS = {"both", "column", "raw_metadata"}
@@ -55,18 +55,18 @@ MOJIBAKE_CHARS = ("Ã", "Â", "â")  # tokens containing these are mojibake arte
 
 
 def visible_text(s: str) -> str:
-    """Resolve entities (repeatedly: data is often double-escaped), then drop markup.
+    """Text the reader sees, using the cleaner itself on both sides of the diff.
 
-    Uses the *same* tag regex as the cleaner, on both sides of the comparison:
-    an HTML parser would treat a bare ``p < 0.05`` as an unclosed tag and silently
-    swallow the rest of the paragraph, which looks exactly like deleted text.
+    This must mirror ``clean_html_only`` so sub/superscripts join the same way on
+    both sides (``CO<sub>2</sub>`` -> ``CO2``, not ``CO 2``) and JATS section
+    labels such as ``<jats:title>Abstract</jats:title>`` are ignored on both
+    sides. Using a second, different tag implementation here caused 1,282 false
+    "possible text loss" rows when the cleaner started joining sub/superscripts.
+
+    Control characters are stripped by the caller before this runs: a PDF
+    hyphen (``pro\\x02teins``) is deleted on purpose, not lost text.
     """
-    for _ in range(3):
-        unescaped = html.unescape(s)
-        if unescaped == s:
-            break
-        s = unescaped
-    return " ".join(HTML_TAG_RE.sub(" ", s).split())
+    return clean_html_only(s)
 
 
 def tokens(s: str) -> Counter:

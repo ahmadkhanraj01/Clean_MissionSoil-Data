@@ -36,6 +36,8 @@ Steps 20 and 21 are **dry run by default** (`--execute` to apply) and create a b
 | Cache | `data/registry_cache.json` | reruns only look up new or failed DOIs |
 | Output | `data/msp_type_mismatches_with_correct_type.csv` | read by steps 20 and 21 |
 
+For tests, `CROSSREF_API` and `DATACITE_API` are URL templates with a `{doi}` placeholder; leave them unset to use the public registries.
+
 No database access. Writes only local files, so the dry run is the real run. Flags: `--email` (or `CROSSREF_EMAIL`, for the Crossref polite pool), `--workers`, `--limit`. The number 42 only reflects when it was added; the runner puts it between 17 and 18.
 
 ---

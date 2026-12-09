@@ -64,6 +64,7 @@ Reconciliation with v1 (unchanged): 7,132 v2 rows touch `raw_metadata`, plus the
 | File | What it does | Writes |
 | :--- | :--- | :--- |
 | `cleanup_rules.py` | Shared regexes + cleaning functions. Imported by the scan, the dry run and the verifier so **detected == fixable** (v1 had two diverging copies of the tag regex). No DB or file I/O. | — |
+| `clean_html_text.py` | Focused HTML-only pass: strips HTML/XML tags and decodes entities in `title` / `abstract` (column + `raw_metadata` copies), with no emoji/pipe/mojibake rules. Emits the same before/after CSV; `--apply` calls `apply_cleanup.py`. | `<prefix>_before_after.csv`; with `--apply`, DB |
 | `find_messy.py` | Scan: flags records containing emoji, pipes, backslashes, control chars, mojibake, HTML tags, URL-encoding or irregular spacing. | `output/scan/messy_records.csv` (path via `--out`) |
 | `dry_run.py` | Dry run: applies the rules and emits diffs, **never** an UPDATE. | `<prefix>_dryrun.csv`, `<prefix>_before_after.csv` |
 | `analyse_diff.py` | Classify every change (html_tag / multi_space / entity_decoded / nfc / placeholder_drop / mojibake / stray_quote / bom_removed / linebreak / pipe_strip / emoji_removed / whitespace_only) and emit a review-friendly CSV. | `<prefix>_changes.csv`, `<prefix>_summary.csv` |
@@ -98,6 +99,27 @@ python3 Augmentation/Backfill/cleanup/apply_cleanup.py output/dryrun/messy_clean
 
 DB credentials come from `<repo>/.env` via `common/db.py` (`DB_*`, `DB_*1` or `POSTGRES_*` names).
 Dependencies: `psycopg2`, `python-dotenv`, `ftfy` (6.x).
+
+### Just the HTML tags in title / abstract
+
+If the only problem is markup such as `<b>`, `<sub>`, `<jats:p>`, `<scp>`, `<jats:styled-content>`, use the focused pass instead of the full v4 cleanup. In the pipeline it runs as **sub-step 34b** (backfill), right after step 34; like 34 it only writes the review CSV:
+
+```bash
+# pipeline: read-only pass, writes the review CSV
+python Pipeline/run_pipeline.py --run --only 34b     # or --stage backfill
+python Pipeline/run_pipeline.py --run --only 34b --limit 500
+
+# or run the script directly
+# read-only scan -> reviewable before/after CSV
+python3 Augmentation/Backfill/cleanup/clean_html_text.py
+python3 Augmentation/Backfill/cleanup/verify_diff.py \
+    Augmentation/Backfill/output/dryrun/html_cleanup_before_after.csv
+
+# apply (runs verify_diff, then the usual backup/transaction/audit path)
+python3 Augmentation/Backfill/cleanup/clean_html_text.py --apply --force
+```
+
+`--limit N` smoke-tests N records; `--columns-only` leaves the `raw_metadata` copies alone; `--out-prefix` changes the output name. Unlike `dry_run.py`, it does **not** remove emoji, pipes, control characters or fix general mojibake; it only decodes entities (including entity-encoded mojibake such as `&acirc;&euro;&ldquo;` → `–`) and normalises spacing. JATS labels (`<jats:title>Abstract</jats:title>`) are dropped, and `<sub>`/`<sup>` are joined to their word (`CO<sub>2</sub>` → `CO2`, not `CO 2`).
 
 ### Outputs
 

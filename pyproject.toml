@@ -1,0 +1,28 @@
+[tool.pytest.ini_options]
+minversion = "7"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "static: no database, no network; reads the repo files only",
+    "unit: pure logic, no database",
+    "db: needs a throwaway PostgreSQL (never stage or dev)",
+    "nightly: calls live APIs",
+]
+
+[tool.coverage.run]
+# The pure-logic modules the coverage floor applies to. Paths, not dotted module
+# names, because two folders contain a hyphen (Cleanning-Scripts).
+include = [
+    "common/db.py",
+    "common/text_cleaning.py",
+    "Pipeline/run_pipeline.py",
+    "Harvesting/Solar_API/harvest_solr_records.py",
+    "Augmentation/Cleanning-Scripts/detect_duplicates.py",
+    "Augmentation/Backfill/cleanup/cleanup_rules.py",
+]
+branch = false
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = false

@@ -10,15 +10,14 @@ EU CAP Network (eu-cap-network.ec.europa.eu): Horizon 2020 / Horizon Europe proj
 1. Scrapes the project pages: title, description, keywords (`a.chip--keyword`), website.
 2. Resolves acronym, grant number and CORDIS URL. It uses the practice-abstracts JSON, if present, as a lookup, plus a built-in override table.
 3. Upserts the projects into `harvest.projects`.
-4. Queries CORDIS SPARQL for partner organisations, abstract, dates and locations.
-5. Builds MCF YAML and upserts it into `harvest.items`.
+4. Builds MCF YAML and upserts it into `harvest.items` from the scraped page data. (CORDIS partner/metadata enrichment moved to `Harvesting/CORDIS` step 4: the old EURIO SPARQL endpoint now needs an EU Login session, and fetching every factsheet here would duplicate traffic and trigger CORDIS rate limits.)
 
 | Direction | Source / target | Details |
 |---|---|---|
 | Input | EU CAP Network project search + detail pages | live scrape (default) |
 | Input | `data/eu_cap_practice_abstracts.json` | optional lookup (project URL → grant / acronym / CORDIS) |
 | Input | file passed with `--seed-json` | optional: use this project list instead of scraping |
-| Input | `https://cordis.europa.eu/datalab/sparql` | partner and metadata enrichment (skip with `--skip-cordis`) |
+| Input | `https://cordis.europa.eu/datalab/sparql` | no longer public; step 4 fetches the public CORDIS JSON + factsheet instead |
 | Output | `harvest.projects` | `source='EU CAP Network'`, plus `keywords`, `description`, `cordis_url` |
 | Output | `harvest.items` | `source='EU CAP Network'`, `resulttype='yaml'`, `itemtype='project'` |
 

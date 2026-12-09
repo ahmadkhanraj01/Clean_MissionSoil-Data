@@ -26,3 +26,7 @@ Augmentation/Crossborder/data/CNTR_*
 
 # Private working notes
 TEST_PLAN.md
+
+# Test coverage output
+.coverage
+htmlcov/

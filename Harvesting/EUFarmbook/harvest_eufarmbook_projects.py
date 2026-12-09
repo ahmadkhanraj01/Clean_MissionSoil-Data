@@ -50,6 +50,7 @@ def ensure_table():
         grantnr character varying(99) NOT NULL,
         source character varying(99)
     );
+    ALTER TABLE harvest.projects ADD COLUMN IF NOT EXISTS eufarmbook_url text;
     CREATE UNIQUE INDEX IF NOT EXISTS idx_hrv_prj_grant_code ON harvest.projects (code, grantnr);
     """, hasoutput=False)
 
@@ -105,24 +106,26 @@ def batch_insert_projects(projects):
         title = (p.get("subtitle") or p.get("title") or "").strip()
         funding = (p.get("project_type") or "")[:99]
         website = (p.get("project_website") or "")[:99]
+        eufarmbook_url = (p.get("eufarmbook_url") or "").strip()
         grantnr = get_best_grant(p)
 
         if code and grantnr:
-            rows.append((code, title, funding, website, grantnr, 'EU-FarmBook'))
+            rows.append((code, title, funding, website, grantnr, 'EU-FarmBook', eufarmbook_url))
 
     if not rows:
         return 0
 
     sql = """
         INSERT INTO harvest.projects
-        (code, title, funding, website, grantnr, source)
+        (code, title, funding, website, grantnr, source, eufarmbook_url)
         VALUES %s
         ON CONFLICT (grantnr, code)
         DO UPDATE SET
             title = EXCLUDED.title,
             funding = EXCLUDED.funding,
             website = EXCLUDED.website,
-            source = EXCLUDED.source
+            source = EXCLUDED.source,
+            eufarmbook_url = EXCLUDED.eufarmbook_url
     """
 
     conn = dbInit()
@@ -166,7 +169,14 @@ def scrape_eufarmbook(project_types=("Horizon 2020", "Horizon Europe"), max_proj
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless)
-        page = browser.new_page()
+        # EU-FarmBook is behind Anubis: the default HeadlessChrome UA is refused
+        # ("Oh noes!" page) and wait_past_anubis() then times out at 0 links.
+        # Same UA as harvest_eufarmbook_contributions.py.
+        page = browser.new_page(
+            user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                        "AppleWebKit/537.36 (KHTML, like Gecko) "
+                        "Chrome/124.0.0.0 Safari/537.36")
+        )
         page.goto(listing_url, wait_until="domcontentloaded", timeout=60000)
         wait_past_anubis(page)
 

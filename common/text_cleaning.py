@@ -41,10 +41,10 @@ def clean_keyword_text(raw_text: str) -> List[str]:
 
     for p in parts:
         # Strip bracketed repository prefixes like [info.info-it] or [shs.eco]
-        p = re.sub(r"^\[[^\]]+\]\s*", "", p).strip()
+        p = re.sub(r"^\[[^\]]+\]\s*(?=\S)", "", p).strip()
 
         # Strip leading classification numbers (e.g. "0101 mathematics", "01 natural sciences", "3103.12 foo")
-        p = re.sub(r"^[\d]+([.][\d]+)*\s+", "", p).strip()
+        p = re.sub(r"^(?:0\d*|\d{2,}|\d+(?:[.]\d+)+)\s+", "", p).strip()
 
         # Strip leading/trailing punctuation and quotes
         p = p.strip(" .,;:-_\"'`~")

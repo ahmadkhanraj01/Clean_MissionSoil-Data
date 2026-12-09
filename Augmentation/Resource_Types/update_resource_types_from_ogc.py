@@ -74,7 +74,7 @@ def load_db_config(dbname):
 
 
 def create_backup_table(cur, schema):
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     backup_table = f"records_backup_ogc_types_{timestamp}"
     full_backup_name = f"{schema}.{backup_table}"
     print(f"\n[Safety Backup] Creating snapshot table: {full_backup_name}...")

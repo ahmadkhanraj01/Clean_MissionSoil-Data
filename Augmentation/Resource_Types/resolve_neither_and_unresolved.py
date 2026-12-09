@@ -207,7 +207,7 @@ def resolve_record_type(row):
 
 
 def create_backup_table(cur, schema):
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     backup_table = f"records_backup_neither_unres_{timestamp}"
     full_backup_name = f"{schema}.{backup_table}"
     print(f"\n[Safety Backup] Creating snapshot table: {full_backup_name}...")

@@ -38,7 +38,7 @@ def create_backup_tables(conn):
     print("="*70)
     cur = conn.cursor()
     
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     backup_records = f"records_backup_{timestamp}"
     backup_source = f"record_source_backup_{timestamp}"
 
@@ -73,6 +73,7 @@ def deduplicate_catalog(conn, duplicates_data, dry_run=False):
         sources_to_merge = resolution.get("sources_merged")
 
         if not dry_run:
+            cur.execute("SAVEPOINT dedup_group")      # a failing group undoes only itself, not the open batch
             try:
                 # 1. Enrich Winner with missing fields if available
                 if isinstance(fields_to_enrich, dict) and fields_to_enrich:
@@ -152,7 +153,7 @@ def deduplicate_catalog(conn, duplicates_data, dry_run=False):
                     total_sources_merged += len(sources_to_merge)
 
             except Exception as e:
-                conn.rollback()
+                cur.execute("ROLLBACK TO SAVEPOINT dedup_group")
                 print(f"Error processing group {group['group_id']}: {e}")
                 continue
 

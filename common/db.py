@@ -107,3 +107,16 @@ def get_connection(dbname: str = None, search_path: str = None, **overrides):
     if search_path:
         cfg["options"] = f"-c search_path={search_path},public"
     return psycopg2.connect(**cfg)
+
+
+STAGE_DB = "msp-kh-stage"
+
+
+def require_stage(dbname: str) -> None:
+    """Stop before any connection if a stage-only script points at another database.
+
+    Override on purpose with MSP_ALLOW_NON_STAGE=1 (e.g. a rehearsal on a dev copy).
+    """
+    if dbname != STAGE_DB and os.environ.get("MSP_ALLOW_NON_STAGE") != "1":
+        raise SystemExit(f"refusing to write to '{dbname}': this script is stage only ({STAGE_DB}). "
+                         "Set MSP_ALLOW_NON_STAGE=1 to override on purpose.")

@@ -1,0 +1,245 @@
+[
+  {
+    "duplicate_records_to_merge_and_remove": [
+      {
+        "id": "00000000-0000-0000-0000-000000000065",
+        "identifier": "https://doi.org/10.5555/R1.0.v2",
+        "resource_type": "Publication",
+        "title": "Seed R1 pair number 0 on soil carbon stocks (v2)"
+      }
+    ],
+    "group_id": 1,
+    "proposed_resolution_summary": {
+      "fields_enriched_from_duplicates": {},
+      "sources_merged": [
+        "openaire",
+        "zenodo"
+      ]
+    },
+    "recommended_winner_record": {
+      "id": "00000000-0000-0000-0000-000000000064",
+      "identifier": "10.5555/r1.0",
+      "resource_type": "Publication",
+      "title": "Seed R1 pair number 0 on soil carbon stocks"
+    },
+    "rules": [
+      "R1 same DOI"
+    ]
+  },
+  {
+    "duplicate_records_to_merge_and_remove": [
+      {
+        "id": "00000000-0000-0000-0000-000000000077",
+        "identifier": "oai:openaire:seed0004",
+        "resource_type": "Dataset",
+        "title": "Seed R2 pair number 4 on nitrogen leaching in cropland"
+      }
+    ],
+    "group_id": 10,
+    "proposed_resolution_summary": {
+      "fields_enriched_from_duplicates": {},
+      "sources_merged": []
+    },
+    "recommended_winner_record": {
+      "id": "00000000-0000-0000-0000-000000000076",
+      "identifier": "10.5556/r2.4",
+      "resource_type": "Dataset",
+      "title": "Seed R2 pair number 4 on nitrogen leaching in cropland"
+    },
+    "rules": [
+      "R2 same title, type and year"
+    ]
+  },
+  {
+    "duplicate_records_to_merge_and_remove": [
+      {
+        "id": "00000000-0000-0000-0000-000000000066",
+        "identifier": "10.5555/r1.1",
+        "resource_type": "Publication",
+        "title": "Seed R1 pair number 1 on soil carbon stocks"
+      }
+    ],
+    "group_id": 2,
+    "proposed_resolution_summary": {
+      "fields_enriched_from_duplicates": {},
+      "sources_merged": []
+    },
+    "recommended_winner_record": {
+      "id": "00000000-0000-0000-0000-000000000067",
+      "identifier": "https://doi.org/10.5555/R1.1.v2",
+      "resource_type": "Publication",
+      "title": "Seed R1 pair number 1 on soil carbon stocks (v2)"
+    },
+    "rules": [
+      "R1 same DOI"
+    ]
+  },
+  {
+    "duplicate_records_to_merge_and_remove": [
+      {
+        "id": "00000000-0000-0000-0000-000000000069",
+        "identifier": "https://doi.org/10.5555/R1.2.v2",
+        "resource_type": "Publication",
+        "title": "Seed R1 pair number 2 on soil carbon stocks (v2)"
+      }
+    ],
+    "group_id": 3,
+    "proposed_resolution_summary": {
+      "fields_enriched_from_duplicates": {},
+      "sources_merged": []
+    },
+    "recommended_winner_record": {
+      "id": "00000000-0000-0000-0000-000000000068",
+      "identifier": "10.5555/r1.2",
+      "resource_type": "Publication",
+      "title": "Seed R1 pair number 2 on soil carbon stocks"
+    },
+    "rules": [
+      "R1 same DOI"
+    ]
+  },
+  {
+    "duplicate_records_to_merge_and_remove": [
+      {
+        "id": "00000000-0000-0000-0000-00000000006a",
+        "identifier": "10.5555/r1.3",
+        "resource_type": "Publication",
+        "title": "Seed R1 pair number 3 on soil carbon stocks"
+      }
+    ],
+    "group_id": 4,
+    "proposed_resolution_summary": {
+      "fields_enriched_from_duplicates": {},
+      "sources_merged": []
+    },
+    "recommended_winner_record": {
+      "id": "00000000-0000-0000-0000-00000000006b",
+      "identifier": "https://doi.org/10.5555/R1.3.v2",
+      "resource_type": "Publication",
+      "title": "Seed R1 pair number 3 on soil carbon stocks (v2)"
+    },
+    "rules": [
+      "R1 same DOI"
+    ]
+  },
+  {
+    "duplicate_records_to_merge_and_remove": [
+      {
+        "id": "00000000-0000-0000-0000-00000000006c",
+        "identifier": "10.5555/r1.4",
+        "resource_type": "Publication",
+        "title": "Seed R1 pair number 4 on soil carbon stocks"
+      }
+    ],
+    "group_id": 5,
+    "proposed_resolution_summary": {
+      "fields_enriched_from_duplicates": {},
+      "sources_merged": []
+    },
+    "recommended_winner_record": {
+      "id": "00000000-0000-0000-0000-00000000006d",
+      "identifier": "https://doi.org/10.5555/R1.4.v2",
+      "resource_type": "Publication",
+      "title": "Seed R1 pair number 4 on soil carbon stocks (v2)"
+    },
+    "rules": [
+      "R1 same DOI"
+    ]
+  },
+  {
+    "duplicate_records_to_merge_and_remove": [
+      {
+        "id": "00000000-0000-0000-0000-00000000006f",
+        "identifier": "oai:openaire:seed0000",
+        "resource_type": "Dataset",
+        "title": "Seed R2 pair number 0 on nitrogen leaching in cropland"
+      }
+    ],
+    "group_id": 6,
+    "proposed_resolution_summary": {
+      "fields_enriched_from_duplicates": {},
+      "sources_merged": []
+    },
+    "recommended_winner_record": {
+      "id": "00000000-0000-0000-0000-00000000006e",
+      "identifier": "10.5556/r2.0",
+      "resource_type": "Dataset",
+      "title": "Seed R2 pair number 0 on nitrogen leaching in cropland"
+    },
+    "rules": [
+      "R2 same title, type and year"
+    ]
+  },
+  {
+    "duplicate_records_to_merge_and_remove": [
+      {
+        "id": "00000000-0000-0000-0000-000000000071",
+        "identifier": "oai:openaire:seed0001",
+        "resource_type": "Dataset",
+        "title": "Seed R2 pair number 1 on nitrogen leaching in cropland"
+      }
+    ],
+    "group_id": 7,
+    "proposed_resolution_summary": {
+      "fields_enriched_from_duplicates": {},
+      "sources_merged": []
+    },
+    "recommended_winner_record": {
+      "id": "00000000-0000-0000-0000-000000000070",
+      "identifier": "10.5556/r2.1",
+      "resource_type": "Dataset",
+      "title": "Seed R2 pair number 1 on nitrogen leaching in cropland"
+    },
+    "rules": [
+      "R2 same title, type and year"
+    ]
+  },
+  {
+    "duplicate_records_to_merge_and_remove": [
+      {
+        "id": "00000000-0000-0000-0000-000000000073",
+        "identifier": "oai:openaire:seed0002",
+        "resource_type": "Dataset",
+        "title": "Seed R2 pair number 2 on nitrogen leaching in cropland"
+      }
+    ],
+    "group_id": 8,
+    "proposed_resolution_summary": {
+      "fields_enriched_from_duplicates": {},
+      "sources_merged": []
+    },
+    "recommended_winner_record": {
+      "id": "00000000-0000-0000-0000-000000000072",
+      "identifier": "10.5556/r2.2",
+      "resource_type": "Dataset",
+      "title": "Seed R2 pair number 2 on nitrogen leaching in cropland"
+    },
+    "rules": [
+      "R2 same title, type and year"
+    ]
+  },
+  {
+    "duplicate_records_to_merge_and_remove": [
+      {
+        "id": "00000000-0000-0000-0000-000000000075",
+        "identifier": "oai:openaire:seed0003",
+        "resource_type": "Dataset",
+        "title": "Seed R2 pair number 3 on nitrogen leaching in cropland"
+      }
+    ],
+    "group_id": 9,
+    "proposed_resolution_summary": {
+      "fields_enriched_from_duplicates": {},
+      "sources_merged": []
+    },
+    "recommended_winner_record": {
+      "id": "00000000-0000-0000-0000-000000000074",
+      "identifier": "10.5556/r2.3",
+      "resource_type": "Dataset",
+      "title": "Seed R2 pair number 3 on nitrogen leaching in cropland"
+    },
+    "rules": [
+      "R2 same title, type and year"
+    ]
+  }
+]

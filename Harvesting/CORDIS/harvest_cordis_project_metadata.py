@@ -10,8 +10,9 @@ from itertools import islice
 import json, sys, hashlib, os
 from common.database import insQry, dbInit, hasSource
 from common.utils import doi_from_url, url_from_pid, pid_type
+from common.cordis import fetch_cordis_rows
 
-SPARQL_ENDPOINT = "https://cordis.europa.eu/datalab/sparql"
+SPARQL_ENDPOINT = "https://cordis.europa.eu/datalab/sparql"  # no longer public; kept for reference
 BATCH_SIZE = 10
 SOURCE = "CORDIS"
 
@@ -118,24 +119,15 @@ ORDER BY ?projectId ?organisationName
 """
 
 # -------------------------------------------------
-# Execute SPARQL
+# Fetch project metadata
 # -------------------------------------------------
-def run_sparql(query):
-    headers = {
-        "Accept": "application/sparql-results+json",
-        "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "SoilWiseHarvester/1.0 (contact: info@soilwise-he.eu)"
-    }
+def run_sparql(project_ids):
+    """Project rows for a batch of grant numbers (the CORDIS SPARQL endpoint now needs login).
 
-    response = requests.post(
-        SPARQL_ENDPOINT,
-        data={"query": query},
-        headers=headers,
-        timeout=60
-    )
-
-    response.raise_for_status()
-    return response.json()["results"]["bindings"]
+    common.cordis uses CORDIS's public JSON export and factsheet HTML instead; it
+    returns rows in the same shape the old SPARQL response used.
+    """
+    return fetch_cordis_rows(project_ids)
 
 # -------------------------------------------------
 # Build DC project objects
@@ -155,7 +147,7 @@ def build_projects(rows):
                     "identifier": pid,
                     "hierarchylevel": "project",
                     "language": "eng",
-                    "dataseturi": r.get("doi", {}).get("value",f"http://doi.org/10.3030/{pid}")
+                    "dataseturi": r.get("doi", {}).get("value", f"http://doi.org/{pid}")
                 },
                 "identification":{
                     "title": r["title"]["value"],
@@ -183,9 +175,14 @@ def build_projects(rows):
                 projects[pid]['identification']['url'] = r.get("prjWebsite", {}).get("value",'')
                 
 
+        if "organisationName" not in r:
+            # Projects whose factsheet has no participant list (or the fetch failed):
+            # the JSON export still gives us the core metadata.
+            continue
+
         org = {
             "organization": r["organisationName"].get('value','').capitalize(),
-            "role": r["roleLabel"]["value"].lower(),
+            "role": r.get("roleLabel", {}).get("value", "").lower(),
         }
         if 'orgAddress' in r:
             org['address'] = r.get("orgAddress", {}).get("value",'').capitalize()
@@ -245,10 +242,9 @@ if __name__ == "__main__":
     project_ids = fetch_project_ids()
 
     for batch in batched(project_ids, BATCH_SIZE):
-        query = build_sparql_query(batch)
-        rows = run_sparql(query)
+        rows = run_sparql(batch)
         projects = build_projects(rows)
         store_documents(projects)
-        print(f"Processed batch: {batch}")
+        print(f"Processed batch: {batch} ({len(rows)} rows, {len(projects)} projects)")
 
     print("ETL completed successfully.")

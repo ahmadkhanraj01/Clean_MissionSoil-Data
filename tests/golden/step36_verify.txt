@@ -1,0 +1,12 @@
+
+rows checked: 5
+  residual HTML tags in 'after'   : 0
+  residual multi-space in 'after' : 0
+  mojibake markers introduced     : 0
+  pre-existing markers left alone : 0 (info: e.g. name 'Ângela')
+  invalid target/field combos     : 0
+  rows with possible text loss    : 0
+  words joined by deleting a control char (info, check a few): 1
+    [seed-dirty-2] pro + teins -> proteins
+
+RESULT: PASS
