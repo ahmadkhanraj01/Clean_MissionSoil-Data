@@ -34,6 +34,7 @@ import os
 import sys
 import re
 import uuid
+from common.distributions import INSERT_NEW_DISTRIBUTIONS_SQL
 import json
 import logging
 import argparse
@@ -365,10 +366,8 @@ class Harmonizer:
         # Distributions
         if distributions_batch:
             logger.info(f"Writing {len(distributions_batch)} distributions into validate.distributions...")
-            execute_values(self.cur, """
-                INSERT INTO validate.distributions (id, record_id, name, format, access_url)
-                VALUES %s;
-            """, distributions_batch, page_size=200)
+            # only links the record does not have yet (common/distributions.py)
+            execute_values(self.cur, INSERT_NEW_DISTRIBUTIONS_SQL, distributions_batch, page_size=200)
 
         # Record-Project Links
         if record_project_batch:

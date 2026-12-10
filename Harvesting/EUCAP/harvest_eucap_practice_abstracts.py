@@ -208,57 +208,135 @@ def match_project_with_db(
     return None
 
 
+def http_timeout() -> httpx.Timeout:
+    """Project pages are ~1.5 MB and the portal is slow under load: allow 60 s to read them."""
+    return httpx.Timeout(connect=10.0, read=60.0, write=10.0, pool=60.0)
+
+
+class RateGate:
+    """One pause shared by every worker: after a 429 (or a timeout) nobody sends a request
+    until the cooldown is over, instead of each worker backing off alone while the others
+    keep hitting the portal."""
+
+    def __init__(self):
+        self.pause_until = 0.0
+
+    def pause(self, seconds: float):
+        loop = asyncio.get_running_loop()
+        self.pause_until = max(self.pause_until, loop.time() + seconds)
+
+    async def wait(self):
+        loop = asyncio.get_running_loop()
+        while (delay := self.pause_until - loop.time()) > 0:
+            await asyncio.sleep(delay)
+
+
+_GATE = RateGate()
+TIMEOUT_PAUSE = 5.0     # shared pause after a timeout (the portal is struggling)
+RETRY_PASS_PAUSE = 60.0     # wait before the end-of-run pass over projects that failed
+RETRY_PASS_CONCURRENCY = 2
+
+
 async def fetch_with_retry(
     client: httpx.AsyncClient,
     url: str,
-    retries: int = 5
+    retries: int = 5,
+    gate: Optional[RateGate] = None,
 ) -> Optional[str]:
     """
     Fetches URL with rotating User-Agent and smart rate-limit aware backoff.
+    A 429 or a timeout pauses every worker (shared RateGate), not just this one.
     """
+    gate = gate or _GATE
     for attempt in range(1, retries + 1):
+        await gate.wait()
         headers = get_headers()
         try:
             resp = await client.get(url, headers=headers)
             if resp.status_code == 200:
                 return resp.text
             elif resp.status_code == 429:
-                cooldown = 15.0 + random.uniform(1.0, 5.0)
+                cooldown = 15.0 * attempt + random.uniform(1.0, 5.0)   # 15 s, 30 s, 45 s, ...
                 logger.warning(
                     f"FPFIS 429 Rate Limit for {url}. "
-                    f"Switching User-Agent and waiting {cooldown:.1f}s (attempt {attempt}/{retries})..."
+                    f"Pausing all workers for {cooldown:.1f}s (attempt {attempt}/{retries})..."
                 )
-                await asyncio.sleep(cooldown)
+                gate.pause(cooldown)
                 continue
             elif resp.status_code == 404:
                 logger.warning(f"404 Not Found: {url}")
                 return None
             else:
                 logger.warning(f"HTTP {resp.status_code} for {url} (attempt {attempt}/{retries})")
+        except httpx.TimeoutException as e:
+            logger.warning(f"{type(e).__name__} fetching {url} (attempt {attempt}/{retries}); "
+                           f"pausing all workers for {TIMEOUT_PAUSE:.0f}s")
+            gate.pause(TIMEOUT_PAUSE)
         except Exception as e:
-            logger.warning(f"Error fetching {url}: {e} (attempt {attempt}/{retries})")
-        
+            logger.warning(f"{type(e).__name__} fetching {url}: {e} (attempt {attempt}/{retries})")
+
         await asyncio.sleep(2.0 * attempt)
     return None
+
+
+def parse_listing(html: str) -> List[str]:
+    """Project links (``/projects/<slug>_en``) on one search listing page, in page order."""
+    page_soup = BeautifulSoup(html, "html.parser")
+    main = page_soup.find("main") or page_soup
+    out = []
+    for a in main.find_all("a", href=True):
+        href = a["href"]
+        if (
+            href.startswith("/projects/")
+            and not href.startswith("/projects/search")
+            and not href.startswith("/projects/practice")
+            and href.endswith("_en")
+        ):
+            out.append(href)
+    return out
+
+
+EMPTY_PAGES_TO_STOP = 2     # consecutive listing pages without a new project = end of the results
+BROKEN_LISTING_RETRIES = 3  # discovery attempts while the portal ignores filter + page
+BROKEN_LISTING_PAUSE = 120.0
+
+
+class ListingBroken(RuntimeError):
+    """The portal ignores the search filter and the page number: every page is page 0."""
+
+
+def listing_is_broken(page0_html: str, page1_html: Optional[str]) -> bool:
+    """Seen 2026-12-03 and 2026-12-10: the search answers the unfiltered list (6,208 projects,
+    pager up to 620) and the same 10 projects for every page number. Page 1 equal to page 0
+    is the sign; a real listing never repeats a page."""
+    if not page1_html:
+        return False
+    p0, p1 = parse_listing(page0_html), parse_listing(page1_html)
+    return bool(p0) and p0 == p1
 
 
 async def discover_project_urls(
     client: httpx.AsyncClient,
     max_pages: Optional[int] = None,
     max_projects: Optional[int] = None,
-    page_delay: float = 0.8
+    page_delay: float = 0.8,
+    concurrency: int = 3,
 ) -> List[str]:
     """
     Crawls search result pagination to discover project URLs.
+
+    Pages are fetched ``concurrency`` at a time and read in page order. The crawl stops
+    once EMPTY_PAGES_TO_STOP pages in a row bring no new project, because the page count
+    read from the pager links is not reliable (on 2026-12-03 it said 621 pages, on 12-04 45).
     """
     logger.info("Discovering Horizon 2020 and Horizon Europe projects from EU CAP Network...")
-    
+
     first_page_html = await fetch_with_retry(client, f"{SEARCH_URL}&page=0")
     if not first_page_html:
         raise RuntimeError("Failed to fetch initial search page.")
 
     soup = BeautifulSoup(first_page_html, "html.parser")
-    
+
     last_page = 0
     for a in soup.find_all("a", href=True):
         match = re.search(r"page=(\d+)", a["href"])
@@ -277,39 +355,60 @@ async def discover_project_urls(
         needed_pages = (max_projects + 9) // 10
         total_pages = min(total_pages, needed_pages)
 
-    logger.info(f"Will query {total_pages} search listing page(s)...")
+    if total_pages > 1 and (max_projects is None or max_projects > 10):
+        page1 = await fetch_with_retry(client, f"{SEARCH_URL}&page=1")
+        if listing_is_broken(first_page_html, page1):
+            raise ListingBroken(
+                f"The EU CAP search returns the same projects for page 0 and page 1 (pager: {total_pages} "
+                f"pages): it is ignoring the Horizon filter and the page number.")
+
+    logger.info(f"Will query up to {total_pages} search listing page(s), {max(1, concurrency)} at a time...")
 
     project_slugs: List[str] = []
     seen = set()
+    empty_run = 0
+    pages_read = 0
+    pages_with_projects = 0
+    done = False
 
-    for p in range(total_pages):
-        page_url = f"{SEARCH_URL}&page={p}"
-        html = first_page_html if p == 0 else await fetch_with_retry(client, page_url)
-        if not html:
-            continue
+    def take(html: Optional[str]) -> None:
+        nonlocal empty_run, pages_read, pages_with_projects, done
+        if html is None:            # fetch failed: neither new nor empty, do not stop on it
+            return
+        pages_read += 1
+        new = 0
+        for href in parse_listing(html):
+            if href not in seen:
+                seen.add(href)
+                project_slugs.append(href)
+                new += 1
+                if max_projects is not None and len(project_slugs) >= max_projects:
+                    done = True
+                    break
+        pages_with_projects += bool(new)
+        empty_run = 0 if new else empty_run + 1
+        if empty_run >= EMPTY_PAGES_TO_STOP:
+            done = True
 
-        page_soup = BeautifulSoup(html, "html.parser")
-        main = page_soup.find("main") or page_soup
-        for a in main.find_all("a", href=True):
-            href = a["href"]
-            if (
-                href.startswith("/projects/")
-                and not href.startswith("/projects/search")
-                and not href.startswith("/projects/practice")
-                and href.endswith("_en")
-            ):
-                if href not in seen:
-                    seen.add(href)
-                    project_slugs.append(href)
-                    if max_projects is not None and len(project_slugs) >= max_projects:
-                        break
-
-        if max_projects is not None and len(project_slugs) >= max_projects:
-            break
-
-        if p < total_pages - 1:
+    take(first_page_html)
+    step = max(1, concurrency)
+    p = 1
+    while p < total_pages and not done:
+        group = list(range(p, min(p + step, total_pages)))
+        htmls = await asyncio.gather(*(fetch_with_retry(client, f"{SEARCH_URL}&page={n}") for n in group))
+        for html in htmls:          # page order, so "two empty pages in a row" means what it says
+            take(html)
+            if done:
+                break
+        p = group[-1] + 1
+        if p < total_pages and not done:
             await asyncio.sleep(page_delay + random.uniform(0.1, 0.3))
 
+    if empty_run >= EMPTY_PAGES_TO_STOP:
+        logger.info(f"Stopped after {pages_read} listing page(s): {EMPTY_PAGES_TO_STOP} pages in a row "
+                    f"had no new project.")
+    if pages_with_projects and total_pages > 3 * pages_with_projects:
+        logger.warning(f"The pager said {total_pages} pages, but only {pages_with_projects} had projects.")
     logger.info(f"Discovered {len(project_slugs)} project URLs.")
     return project_slugs
 
@@ -494,11 +593,16 @@ async def crawl_all_projects_sequentially(
     output_path: Path,
     request_delay: float = 1.0,
     concurrency: int = 8,
+    save_every: int = 10,
+    retry_pause: float = RETRY_PASS_PAUSE,
 ) -> List[Dict[str, Any]]:
     """
     Crawls project detail pages with a polite delay and auto-resume.
     `concurrency` is the number of project pages fetched at once; the delay is
-    applied per worker, and the output is still saved after every page.
+    applied per worker. The output is saved every `save_every` finished pages and
+    at the end (also after an error), in a thread so the crawl does not stall.
+    Projects whose page could not be fetched get one more pass at the end of the
+    run, after a pause and with fewer workers (the portal throttles in bursts).
     """
     all_abstracts, seen_projects = load_existing_output(output_path)
 
@@ -515,22 +619,54 @@ async def crawl_all_projects_sequentially(
         return all_abstracts
 
     semaphore = asyncio.Semaphore(max(1, concurrency))
+    save_lock = asyncio.Lock()
+    unsaved = 0
 
-    async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
-        async def harvest_one(slug: str):
-            async with semaphore:
+    async def save():
+        nonlocal unsaved
+        async with save_lock:
+            unsaved = 0
+            snapshot = list(all_abstracts)          # the list keeps growing while the thread writes
+            await asyncio.to_thread(save_output, output_path, snapshot)
+
+    failed: List[str] = []
+
+    async with httpx.AsyncClient(timeout=http_timeout(), follow_redirects=True) as client:
+        async def harvest_one(slug: str, sem: asyncio.Semaphore):
+            nonlocal unsaved
+            async with sem:
                 full_url = BASE_URL + slug if not slug.startswith("http") else slug
                 html = await fetch_with_retry(client, full_url)
+                if not html:
+                    failed.append(slug)
                 if html:
                     pas = parse_project_and_practice_abstracts(html, full_url, db_projects)
                     if pas:
                         all_abstracts.extend(pas)
-                    save_output(output_path, all_abstracts)
+                    unsaved += 1
+                    if unsaved >= max(1, save_every):
+                        await save()
                 await asyncio.sleep(request_delay + random.uniform(0.1, 0.4))
 
-        tasks = [harvest_one(slug) for slug in pending_slugs]
-        for task in tqdm(asyncio.as_completed(tasks), total=len(tasks), desc="Crawling projects"):
-            await task
+        try:
+            tasks = [harvest_one(slug, semaphore) for slug in pending_slugs]
+            for task in tqdm(asyncio.as_completed(tasks), total=len(tasks), desc="Crawling projects"):
+                await task
+            if failed:
+                retry, failed[:] = list(failed), []
+                logger.info(f"{len(retry)} project page(s) failed; retrying them in {retry_pause:.0f}s "
+                            f"with {RETRY_PASS_CONCURRENCY} workers...")
+                await save()
+                await asyncio.sleep(retry_pause)
+                slow = asyncio.Semaphore(RETRY_PASS_CONCURRENCY)
+                tasks = [harvest_one(slug, slow) for slug in retry]
+                for task in tqdm(asyncio.as_completed(tasks), total=len(tasks), desc="Retrying failed"):
+                    await task
+            if failed:
+                logger.warning(f"{len(failed)} project page(s) still failed; the next run picks them up: "
+                               + ", ".join(sorted(failed)))
+        finally:
+            await save()
 
     return all_abstracts
 
@@ -542,12 +678,24 @@ async def main_async(args):
     db_projects = load_db_projects()
 
     # 2. Discover EU CAP Network project URLs
-    async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
-        slugs = await discover_project_urls(
-            client,
-            max_pages=args.max_pages,
-            max_projects=args.max_projects
-        )
+    async with httpx.AsyncClient(timeout=http_timeout(), follow_redirects=True) as client:
+        for attempt in range(1, BROKEN_LISTING_RETRIES + 1):
+            try:
+                slugs = await discover_project_urls(
+                    client,
+                    max_pages=args.max_pages,
+                    max_projects=args.max_projects,
+                    concurrency=args.discover_concurrency,
+                )
+                break
+            except ListingBroken as e:
+                if attempt == BROKEN_LISTING_RETRIES:
+                    logger.error(f"{e} Gave up after {attempt} attempts; {output_path} was not changed. "
+                                 f"Run step 6 again later.")
+                    raise SystemExit(1)
+                logger.warning(f"{e} Retrying discovery in {BROKEN_LISTING_PAUSE:.0f}s "
+                               f"(attempt {attempt}/{BROKEN_LISTING_RETRIES})...")
+                await asyncio.sleep(BROKEN_LISTING_PAUSE)
 
     # 3. Crawl projects with polite delay & auto-resume
     logger.info(f"Crawling {len(slugs)} project pages with delay={args.delay}s "
@@ -558,6 +706,7 @@ async def main_async(args):
         output_path,
         request_delay=args.delay,
         concurrency=args.concurrency,
+        save_every=args.save_every,
     )
 
     logger.info(f"Harvest complete! Total practice abstracts in file: {len(abstracts)}")
@@ -608,6 +757,18 @@ def main():
         type=int,
         default=8,
         help="Number of project pages fetched at once (default: 8)."
+    )
+    parser.add_argument(
+        "--discover-concurrency",
+        type=int,
+        default=3,
+        help="Number of search listing pages fetched at once (default: 3)."
+    )
+    parser.add_argument(
+        "--save-every",
+        type=int,
+        default=10,
+        help="Save the output JSON after this many project pages (default: 10; always saved at the end)."
     )
     args = parser.parse_args()
     asyncio.run(main_async(args))

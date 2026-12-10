@@ -6,7 +6,9 @@ Cleans the harmonized `validate` layer before it is migrated to `metadata`. Run 
 |---|---|---|---|
 | 12 | `clean_stage_subjects.py` | `validate.subjects`, `validate.record_subject` | dry run (`--commit` to apply) |
 | 13 | `clean_record_languages.py` | `validate.records.language` | dry run (`--commit` to apply) |
-| 14 | `clean_and_deduplicate_kh_dev.py` | `validate.records` + all junctions + distributions | **writes** (`--dry-run` to test) |
+| 14 | `detect_duplicates.py` | nothing in the DB; writes `data/detected_duplicates_for_review.json` / `.csv` | read-only |
+| 15 | `clean_and_deduplicate_kh_dev.py` | `validate.records` + all junctions + distributions | **writes** (`--dry-run` to test) |
+| – | `dedupe_distributions.py` | `validate.distributions` (duplicate rows) | dry run (`--apply` to delete); one-off, not in the runner |
 
 `Language Column Data Cleanup .md` is the original SQL write-up that `clean_record_languages.py` is built from.
 
@@ -107,5 +109,25 @@ python Augmentation/Cleanning-Scripts/clean_and_deduplicate_kh_dev.py
 ```
 > Without `--dry-run` it **writes and deletes immediately**. The duplicates JSON is not produced by any script in this repo.
 
+
+## `dedupe_distributions.py` (one-off, not a pipeline step)
+
+**Purpose:** deletes duplicate rows from `validate.distributions`. A row is a duplicate when the same record already has a row with the same `access_url`, `name` and `format`; the oldest row of each group is kept. Rows for the same URL with a different `name` or `format` (e.g. `TIFF` and `WWW:URL`, or step 40's `landing page` next to the harvester's own row) are kept.
+
+The copies came from the harmonizers (steps 9–11), which inserted every link again on each rerun and once per harvest item. They now skip links a record already has (`common/distributions.py`), so this script only needs to run once per database.
+
+| Direction | Source / table | Operation | Details |
+|---|---|---|---|
+| Input | `validate.distributions` | SELECT | duplicate groups (`row_number()` over record, url, name, format) |
+| Backup | `data/distributions_dedup_backup_<ts>.csv` | write file | every row it deletes. A file, not a table, so the migration (step 43) does not copy it into `metadata` |
+| Output | `validate.distributions` | **DELETE** | one transaction; checked afterwards (no group lost its last row, no duplicates left), else rolled back |
+| Undo | `validate.distributions` | INSERT … ON CONFLICT (id) DO NOTHING | `--restore <csv> --apply` |
+
+```bash
+python Augmentation/Cleanning-Scripts/dedupe_distributions.py            # dry run: counts
+python Augmentation/Cleanning-Scripts/dedupe_distributions.py --apply
+python Augmentation/Cleanning-Scripts/dedupe_distributions.py --restore data/distributions_dedup_backup_<ts>.csv --apply
+```
+Applied on `mydb` 2026-12-10: 150,130 → 75,556 rows (74,574 deleted). Rerun step 43 afterwards, so `metadata.distributions` gets the clean table.
 
 `detect_duplicates.py` keeps its logic in `find_groups(records)`, which takes plain dicts and needs no database. Tests: `tests/unit/test_detect_duplicates.py`.

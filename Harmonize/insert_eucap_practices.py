@@ -25,6 +25,7 @@ import json
 import logging
 import os
 import uuid
+from common.distributions import INSERT_NEW_DISTRIBUTIONS_SQL
 from pathlib import Path
 
 import psycopg2
@@ -191,11 +192,8 @@ class PracticeInserter:
         # ---- INSERT validate.distributions ----
         if distributions_batch:
             logger.info(f"Writing {len(distributions_batch)} distributions...")
-            execute_values(self.cur, """
-                INSERT INTO validate.distributions (id, record_id, name, format, access_url)
-                VALUES %s
-                ON CONFLICT DO NOTHING;
-            """, distributions_batch, page_size=500)
+            # only links the record does not have yet (common/distributions.py)
+            execute_values(self.cur, INSERT_NEW_DISTRIBUTIONS_SQL, distributions_batch, page_size=500)
 
         # ---- INSERT validate.record_project ----
         if record_project_batch:

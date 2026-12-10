@@ -1,6 +1,6 @@
 # Harvesting/EUCAP
 
-EU CAP Network (eu-cap-network.ec.europa.eu): Horizon 2020 / Horizon Europe projects and their **Practice Abstracts**, which are short farmer-oriented summaries. The portal sits behind CloudFront and rate-limits aggressively (HTTP 429), so the scripts crawl politely: one request at a time, jittered pauses, rotating User-Agents, and backoff with retry.
+EU CAP Network (eu-cap-network.ec.europa.eu): Horizon 2020 / Horizon Europe projects and their **Practice Abstracts**, which are short farmer-oriented summaries. The portal sits behind CloudFront and rate-limits aggressively (HTTP 429), so the scripts crawl politely: jittered pauses, rotating User-Agents, and backoff with retry. In step 6 a 429 or a timeout pauses **every** worker for the cooldown, not just the one that got it.
 
 ---
 
@@ -46,7 +46,11 @@ python Harvesting/EUCAP/harvest_eucap_projects.py --skip-cordis
 
 ## `harvest_eucap_practice_abstracts.py` (pipeline step 6)
 
-**Purpose:** crawls the EU CAP project search (Horizon 2020 + Horizon Europe filter), opens every project page, and collects its Practice Abstracts: title, abstract, topics, contacts and URL. Each abstract is matched to a project in `harvest.projects` by acronym, grant number or normalised title. Progress is saved after every project, so a rerun resumes where it stopped.
+**Purpose:** crawls the EU CAP project search (Horizon 2020 + Horizon Europe filter), opens every project page, and collects its Practice Abstracts: title, abstract, topics, contacts and URL. Each abstract is matched to a project in `harvest.projects` by acronym, grant number or normalised title. Progress is saved every 10 project pages and at the end (also after an error), so a rerun resumes where it stopped and only fetches projects that are not in the file yet.
+
+Discovery reads the search listing 3 pages at a time and stops after 2 pages in a row bring no new project. The page count in the pager is not reliable: on 2026-12-03 it said 621 pages (the run spent its 30 minutes on them), on 2026-12-04 it said 45.
+
+**When the portal's search is broken.** Sometimes the portal ignores the Horizon filter and the page number. It then answers the unfiltered list (6,208 projects, pager up to 620) and the same 10 projects for every page; this was seen on 2026-12-03 and 2026-12-10, also on uncached requests. The script checks for this by comparing page 1 with page 0. If they are the same, it waits 2 minutes and tries again, 3 times in all. If the listing is still broken, it stops with exit code 1 and leaves the output file untouched, so the runner shows FAILED instead of a quiet OK with only 10 projects. Run step 6 again later.
 
 | Direction | Source / target | Details |
 |---|---|---|
@@ -70,7 +74,11 @@ python Harvesting/EUCAP/harvest_eucap_practice_abstracts.py --max-pages 2 --max-
 python Harvesting/EUCAP/harvest_eucap_practice_abstracts.py --output data/test_pa.json
 ```
 
-`--delay` (default 1.0 s per worker) and `--concurrency` (default 8 parallel project pages) control the polite crawl; a 429 triggers a longer cooldown.
+`--delay` (default 1.0 s per worker) and `--concurrency` (default 8 parallel project pages) control the polite crawl; a 429 pauses all workers for 15 s, then 30 s, 45 s … on further attempts (5 attempts per page), a timeout for 5 s. Pages that still fail get one more pass at the end of the run, after 60 s and with 2 workers; any left are logged and picked up by the next run. `--discover-concurrency` (default 3) sets how many listing pages are fetched at once, `--save-every` (default 10) how often the JSON is written. Requests time out after 10 s to connect and 60 s to read (project pages are about 1.5 MB).
+
+Tests: `tests/unit/test_eucap_discovery.py` (stop rule, shared cooldown, batched saves, resume, end-of-run retry pass).
+
+Checked 2026-12-10 against the live portal, writing to a scratch file: a crawl from scratch read the 45 listing pages in 77 s and fetched 440 projects in 1,128 s in total. A DNS outage on this machine and 174 rate-limit answers made 27 pages fail, which two resumes then fetched (39 s for the last one). The result matched `data/eu_cap_practice_abstracts.json`: 9,930 of its 9,931 abstracts, with no field differences. The one missing project is no longer in the portal's listing.
 
 ---
 

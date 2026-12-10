@@ -14,6 +14,7 @@ Pipeline/logs/
 .idea/
 .vscode/
 
+logs/*
 # Augmentation/SoilVoc: large or working files that the scripts regenerate
 Augmentation/SoilVoc/03_stage_vs_dev/outputs/field_changes.csv
 

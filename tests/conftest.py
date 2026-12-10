@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 import pathlib
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -34,6 +35,9 @@ class LocalApi:
         self.crossref_template = ""
         self.datacite_template = ""
         self.openalex_template = ""
+        self.crossref_works_url = ""
+        self.openalex_works_url = ""
+        self.datacite_works_url = ""
         self.openaire_url = ""
 
 
@@ -48,6 +52,36 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
+    def _list_reply(self, api, path, query):
+        """Crossref / OpenAlex list endpoints (filter=doi:a,doi:b / doi:a|b), built from the
+        same per-DOI tables. A non-200 entry makes the whole list request answer that status."""
+        flt = (query.get("filter") or [""])[0]
+        if path == "/crossref-works":
+            dois = [p[len("doi:"):] for p in flt.split(",") if p.startswith("doi:")]
+            table = api.crossref
+        elif path == "/datacite-works":
+            dois = re.findall(r'doi:"([^"]+)"', (query.get("query") or [""])[0])
+            table = api.datacite
+        else:
+            dois = flt[len("doi:"):].split("|") if flt.startswith("doi:") else []
+            table = api.openalex
+        hits = [(d, table[d]) for d in dois if d in table]
+        bad = [int(e.get("status", 200)) for _, e in hits if int(e.get("status", 200)) != 200]
+        if bad:
+            self._reply(bad[0], {"error": "recorded status"})
+            return
+        if path == "/crossref-works":
+            items = [dict(DOI=d, **{k: v for k, v in (e.get("body", {}).get("message") or {}).items()
+                                    if k == "abstract"}) for d, e in hits]
+            self._reply(200, {"message": {"items": items}})
+        elif path == "/datacite-works":
+            data = [dict(e.get("body", {}).get("data") or {}, id=d) for d, e in hits]
+            self._reply(200, {"data": data})
+        else:
+            results = [{"doi": "https://doi.org/" + d,
+                        "abstract_inverted_index": e.get("body", {}).get("abstract_inverted_index")} for d, e in hits]
+            self._reply(200, {"results": results})
 
     def do_POST(self):
         api = self.server.api
@@ -67,6 +101,9 @@ class _Handler(BaseHTTPRequestHandler):
         parsed = urlsplit(self.path)
         path = parsed.path
         api.requests.append(("GET", self.path, dict(parse_qs(parsed.query))))
+        if path.rstrip("/") in ("/crossref-works", "/openalex-works", "/datacite-works"):
+            self._list_reply(api, path.rstrip("/"), parse_qs(parsed.query))
+            return
         for prefix, table in (("/crossref/", api.crossref), ("/datacite/", api.datacite),
                               ("/openalex/", api.openalex)):
             if path.startswith(prefix):
@@ -98,6 +135,9 @@ def local_api():
     api.crossref_template = api.base + "/crossref/{doi}"
     api.datacite_template = api.base + "/datacite/{doi}"
     api.openalex_template = api.base + "/openalex/{doi}"
+    api.crossref_works_url = api.base + "/crossref-works"
+    api.openalex_works_url = api.base + "/openalex-works"
+    api.datacite_works_url = api.base + "/datacite-works"
     api.openaire_url = api.base + "/openaire"
     try:
         yield api

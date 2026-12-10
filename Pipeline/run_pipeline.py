@@ -126,7 +126,7 @@ STEP_TIMEOUTS = {6: 2 * 3600, 8: 4 * 3600}
 # it needs a writable session even in a dry pipeline run.
 WRITE_DRYRUN_STEPS = {43}
 # Rough seconds per step for a 1,000-record run; used only for the ETA in the progress page.
-EXPECTED = {8: 500, 17: 120, 18: 60, 34: 90, "34b": 30, 38: 300, 19: 300, 24: 30, 28: 30, 29: 30}
+EXPECTED = {8: 60, 17: 120, 18: 60, 34: 90, "34b": 30, 38: 300, 19: 300, 24: 30, 28: 30, 29: 30}
 DEFAULT_EXPECTED = 15
 
 

@@ -564,9 +564,9 @@ const STEPS = [
     writes: [H("harvest.items")], flags: ["schema.org", "itemtype='contribution'", "--max-projects"] },
 
   { n: 6, stage: "harvest", script: "harvest_eucap_practice_abstracts.py", folder: "Harvesting/EUCAP/",
-    does: "Polite crawl of all EU CAP Practice Abstracts, each matched to a project in the database.",
+    does: "Polite crawl of all EU CAP Practice Abstracts, each matched to a project in the database. Discovery stops when listing pages bring no new project.",
     reads: [H("harvest.projects"), E("EU CAP Network portal")],
-    writes: [F("data/eu_cap_practice_abstracts.json")], flags: ["resume checkpoints", "--delay", "--concurrency", "429 cooldown"],
+    writes: [F("data/eu_cap_practice_abstracts.json")], flags: ["resume checkpoints", "--delay", "--concurrency", "--discover-concurrency", "--save-every", "shared 429 cooldown"],
     warn: "Writes a JSON file instead of harvest.items. The plan moves this into harvest.items." },
 
   { n: 7, stage: "harvest", script: "harvest_solr_records.py", folder: "Harvesting/Solar_API/",
@@ -575,9 +575,9 @@ const STEPS = [
     writes: [H("harvest.items")], flags: ["schema.org", "MD5 hash upsert", "--batch-size", "--limit", "--dry-run"] },
 
   { n: 8, stage: "augment", script: "enrich_missing_abstracts.py", folder: "Augmentation/Enrichment/",
-    does: "For records with a DOI and no abstract, tries Crossref, then DataCite, then OpenAlex, and patches the abstract.",
-    reads: [H("harvest.items"), E("Crossref / DataCite / OpenAlex")],
-    writes: [H("harvest.items")], flags: ["--dry-run", "--limit", "--source", "--workers"] },
+    does: "For records with a DOI and no abstract, tries Crossref, then DataCite, then OpenAlex (Crossref, DataCite and OpenAlex in lists of 100 / 100 / 50 DOIs), and patches the abstract. DOIs no registry has an abstract for are cached and skipped for 30 days.",
+    reads: [H("harvest.items"), E("Crossref / DataCite / OpenAlex"), F("data/enrich_abstracts_cache.json")],
+    writes: [H("harvest.items"), F("data/enrich_abstracts_cache.json")], flags: ["--dry-run", "--limit", "--source", "--workers", "--no-batch", "--recheck-days", "--ignore-cache"] },
 
   { n: 9, stage: "harmonize", script: "harmonize_projects_to_validate.py", folder: "Harmonize/",
     does: "Builds the project entities: projects from harvest.projects, plus project records, partners, keywords and links from the CORDIS items.",

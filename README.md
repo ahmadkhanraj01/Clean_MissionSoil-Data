@@ -113,7 +113,7 @@ Each run writes a log to `Pipeline/logs/`. `--keep-going` continues after a fail
 | 3 | The CORDIS harvester needs `harvest.sources`, which does not exist on stage | `Harvesting/CORDIS/` |
 | 4 | ~~The subject cleaner turns `'4 per 1000" initiative'` into `'per 1000" initiative'`~~ **Fixed 2026-12-03** (`common/text_cleaning.py`; test `test_sb1`) | `Augmentation/Cleanning-Scripts/clean_stage_subjects.py` |
 | 5 | ~~No script produced `data/detected_duplicates_for_review.json`~~ **Fixed 2026-12-02:** step 14 (`detect_duplicates.py`) writes it. Still no script produces `data/language_recovered.csv` (optional input of step 13) | steps 13, 14 |
-| 6 | Rerunning `harmonize_all_to_validate.py` duplicates distributions, and `--sync-distributions` empties `validate.distributions` | `Harmonize/` |
+| 6 | ~~Rerunning `harmonize_all_to_validate.py` duplicates distributions~~ **Fixed 2026-12-10:** steps 9–11 skip links a record already has (`common/distributions.py`); `Augmentation/Cleanning-Scripts/dedupe_distributions.py` removed the existing copies on `mydb` (74,574 rows; run it once on stage/dev too). Still open: `--sync-distributions` empties `validate.distributions` | `Harmonize/` |
 | 7 | ~~`verify_diff` reported 2 rows that may lose words~~ **Fixed 2026-12-02:** a deleted PDF-hyphen control character (`\x02`) was counted as lost words. Step 36 now passes and lists the words that were joined (info) | Backfill step 36 |
 | 8 | `build_url_column.py --apply` runs `ALTER TABLE`, which needs the owner of `validate.records` | Backfill step 39 |
 | 9 | `record_soilvoc` rows are deleted together with their record, so rerun SoilVoc 24–31 after a dedup (step 15) | SoilVoc |

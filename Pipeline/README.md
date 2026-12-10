@@ -44,13 +44,13 @@ Backfill: steps 37, 39 and 40 get `--apply` in a live run, and their dry run onl
 
 `parse_progress(line)` in `run_pipeline.py` reads `Progress: N/M`, `[n/m]` and tqdm lines (tested in `tests/unit/test_runner_safety.py`). Steps 26 and 27 need `MSP_ALLOW_NON_STAGE=1` on any database other than `msp-kh-stage` (the local `.env` sets it for `mydb`).
 
-`--timeout` is the default for every step (1800 s). Steps 6 (full EU CAP crawl) and 8 (DOI enrichment) use longer built-in defaults (2 h and 4 h) unless you pass an explicit different `--timeout`. A live step 6 crawls 8 project pages at once; a live step 8 runs with 12 workers.
+`--timeout` is the default for every step (1800 s). Steps 6 (full EU CAP crawl) and 8 (DOI enrichment) use longer built-in defaults (2 h and 4 h) unless you pass an explicit different `--timeout`. A live step 6 crawls 8 project pages at once and stops discovery when listing pages bring no new project; step 8 looks DOIs up in lists (Crossref 100, OpenAlex 50 per request) and skips DOIs cached as "no abstract anywhere" (`data/enrich_abstracts_cache.json`, rechecked after 30 days).
 
 ---
 
 **Dry runs are read-only by default.** For a dry run the runner sets `MSP_READ_ONLY=1`, so PostgreSQL refuses every write, whatever a script does. Steps that try a write then show `OK (read-only)`. `--no-read-only` gives the old behaviour (a dry run may write inside its own transaction and roll back). A live run is never read-only.
 
-**`--limit` never overwrites the full output.** Steps 19, 34 and 38 write to a `_limit_run` folder instead (`data/_limit_run/`, `Augmentation/Backfill/output/dryrun/_limit_run/`, `Augmentation/Backfill/output/url/_limit_run/`). Step 8 writes no file. Steps that read those files (20, 21, 35, 36, 39) keep reading the last full run.
+**`--limit` never overwrites the full output.** Steps 19, 34 and 38 write to a `_limit_run` folder instead (`data/_limit_run/`, `Augmentation/Backfill/output/dryrun/_limit_run/`, `Augmentation/Backfill/output/url/_limit_run/`). Step 8 writes only its miss cache (`data/enrich_abstracts_cache.json`), which a `--limit` run adds to but never empties. Steps that read those files (20, 21, 35, 36, 39) keep reading the last full run.
 
 ---
 

@@ -70,18 +70,85 @@ def test_api2_solr_only_new_dry_run_counts_but_writes_nothing(seeded, sandbox, o
     assert "NEW records that would be written  : 3" in out
 
 
-def test_api3_step_8_uses_recorded_crossref_reply(seeded, sandbox, offline_env, local_api):
+def enrich_env(offline_env, local_api):
+    """Step 8 pointed at the local replay server (single-DOI and list endpoints), no retry waits."""
+    return dict(offline_env, CROSSREF_API=local_api.crossref_template, DATACITE_API=local_api.datacite_template,
+                OPENALEX_API=local_api.openalex_template, CROSSREF_WORKS_API=local_api.crossref_works_url,
+                OPENALEX_WORKS_API=local_api.openalex_works_url,
+                DATACITE_WORKS_API=local_api.datacite_works_url, ENRICH_RETRY_BACKOFF="0",
+                ENRICH_PACE="0")
+
+
+def registry_calls(local_api):
+    return [p for _, p, _ in local_api.requests
+            if p.startswith(("/crossref", "/datacite", "/openalex"))]
+
+
+@pytest.mark.parametrize("mode", [[], ["--no-batch"]], ids=["batch", "per-doi"])
+def test_api3_step_8_uses_recorded_crossref_reply(seeded, sandbox, offline_env, local_api, tmp_path, mode):
     doi = "10.9999/seed.noabs"
     local_api.crossref[doi] = {"status": 200, "body": {"message": {"abstract": "<jats:p>Recorded abstract</jats:p>"}}}
-    env = dict(offline_env, CROSSREF_API=local_api.crossref_template,
-               DATACITE_API=local_api.datacite_template, OPENALEX_API=local_api.openalex_template)
+    env = enrich_env(offline_env, local_api)
 
-    r = run(sandbox, env, ENRICH, "--workers", "1")
+    r = run(sandbox, env, ENRICH, "--workers", "1", "--cache", str(tmp_path / "cache.json"), *mode)
     out = r.stdout + r.stderr
     assert r.returncode == 0, out[-2000:]
     result = q(seeded, "SELECT resultobject FROM harvest.items WHERE identifier = %s", doi)[0][0]
     assert "Recorded abstract" in result
     assert "from Crossref               : 1" in out
+    # Crossref holds the DOI, so DataCite is never asked
+    assert not any(p.startswith("/datacite") for p in registry_calls(local_api))
+
+
+def test_api5_step_8_caches_a_definite_miss(seeded, sandbox, offline_env, local_api, tmp_path):
+    """No registry has the DOI: the first run caches it, the second asks no registry at all."""
+    env = enrich_env(offline_env, local_api)
+    cache = tmp_path / "cache.json"
+
+    r = run(sandbox, env, ENRICH, "--dry-run", "--cache", str(cache))
+    out = r.stdout + r.stderr
+    assert r.returncode == 0, out[-2000:]
+    assert "Not found in any registry   : 1" in out
+    assert "10.9999/seed.noabs" in cache.read_text()
+    assert registry_calls(local_api)                     # first run asked
+
+    local_api.requests.clear()
+    r = run(sandbox, env, ENRICH, "--dry-run", "--cache", str(cache))
+    out = r.stdout + r.stderr
+    assert r.returncode == 0, out[-2000:]
+    assert "Skipped (cached miss)       : 1" in out
+    assert registry_calls(local_api) == []              # second run asked nobody
+
+    r = run(sandbox, env, ENRICH, "--dry-run", "--cache", str(cache), "--ignore-cache")
+    assert r.returncode == 0 and registry_calls(local_api)
+
+
+def test_api6_step_8_retries_429_and_never_caches_it(seeded, sandbox, offline_env, local_api, tmp_path):
+    doi = "10.9999/seed.noabs"
+    local_api.crossref[doi] = {"status": 429, "body": {}}
+    env = enrich_env(offline_env, local_api)
+    cache = tmp_path / "cache.json"
+
+    r = run(sandbox, env, ENRICH, "--dry-run", "--cache", str(cache))
+    out = r.stdout + r.stderr
+    assert r.returncode == 0, out[-2000:]
+    assert "Lookup errors (not cached)  : 1" in out
+    assert doi not in (cache.read_text() if cache.exists() else "")
+    crossref_calls = [p for p in registry_calls(local_api) if p.startswith("/crossref")]
+    assert len(crossref_calls) > 2                       # list request + retries, then one-by-one + retries
+
+
+def test_api7_step_8_openalex_list_reply(seeded, sandbox, offline_env, local_api, tmp_path):
+    doi = "10.9999/seed.noabs"
+    local_api.openalex[doi] = {"status": 200, "body": {"abstract_inverted_index": {"Soil": [0], "matters": [1]}}}
+    env = enrich_env(offline_env, local_api)
+
+    r = run(sandbox, env, ENRICH, "--cache", str(tmp_path / "cache.json"))
+    out = r.stdout + r.stderr
+    assert r.returncode == 0, out[-2000:]
+    assert "Soil matters" in q(seeded, "SELECT resultobject FROM harvest.items WHERE identifier = %s", doi)[0][0]
+    assert "from OpenAlex               : 1" in out
+    assert any(p.startswith("/openalex-works") for p in registry_calls(local_api))
 
 
 def test_api4_step_19_uses_recorded_registry_replies(sandbox, offline_env, local_api, tmp_path):

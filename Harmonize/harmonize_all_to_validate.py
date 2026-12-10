@@ -58,6 +58,7 @@ import os
 import re
 import sys
 import uuid
+from common.distributions import INSERT_NEW_DISTRIBUTIONS_SQL
 import json
 import logging
 import argparse
@@ -899,10 +900,9 @@ class Harmonizer:
 
         if distributions_batch:
             uq = deduplicate_batch(distributions_batch, (1, 4))
-            execute_values(self.cur, """
-                INSERT INTO validate.distributions (id, record_id, name, format, access_url)
-                VALUES %s;
-            """, uq, page_size=500)
+            # only links the record does not have yet: a rerun or a second harvest item for the
+            # same record used to insert every link again (common/distributions.py)
+            execute_values(self.cur, INSERT_NEW_DISTRIBUTIONS_SQL, uq, page_size=500)
             counts["distributions"] = len(uq)
 
         if record_subject_batch:
@@ -1144,20 +1144,14 @@ class Harmonizer:
                                 batch.append((str(uuid.uuid4()), rec_id, d_name, d_fmt, d_url))
 
                     if len(batch) >= 2000:
-                        execute_values(insert_cur, """
-                            INSERT INTO validate.distributions (id, record_id, name, format, access_url)
-                            VALUES %s;
-                        """, batch, page_size=1000)
+                        execute_values(insert_cur, INSERT_NEW_DISTRIBUTIONS_SQL, batch, page_size=1000)
                         self.conn.commit()
                         total_dists += len(batch)
                         logger.info(f"  [{src}] Inserted {len(batch):,} distributions (total: {total_dists:,})...")
                         batch = []
 
                 if batch:
-                    execute_values(insert_cur, """
-                        INSERT INTO validate.distributions (id, record_id, name, format, access_url)
-                        VALUES %s;
-                    """, batch, page_size=1000)
+                    execute_values(insert_cur, INSERT_NEW_DISTRIBUTIONS_SQL, batch, page_size=1000)
                     self.conn.commit()
                     total_dists += len(batch)
                     logger.info(f"  [{src}] Inserted remaining {len(batch):,} distributions (total: {total_dists:,})...")

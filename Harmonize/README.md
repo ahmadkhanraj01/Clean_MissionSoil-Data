@@ -78,7 +78,7 @@ python Harmonize/harmonize_all_to_validate.py --sync-distributions  # rebuild va
 **Source names:** `harvest.items.source` is mapped to one canonical name before it is looked up or inserted, so `Data.Europa.EU`, `https://data.europa.eu/` and the aliases in `common/source_aliases.json` (typos such as `data.erupa.eu`) all go to the one `data.europa.eu` row. If an unlisted name looks like an existing one (e.g. `data.europe.eu`), the run logs a WARNING and creates it as a new source. Add the variant to `source_aliases.json` if it is the same source. Each record is linked to a source once (`UNIQUE (record_id, source_id)`). Existing variant rows already in `validate.sources` are **not** merged: new links go to the canonically named row.
 
 > **Warnings**
-> - Rerunning without `--missing-only` updates existing records **and inserts their distributions again**, which creates duplicate links.
+> - Rerunning without `--missing-only` updates existing records. Their distributions are **not** inserted again (fixed 2026-12-10): steps 9, 10 and 11 add a link only if the record does not already have one with the same `access_url`, `name` and `format` (`common/distributions.py`; test `tests/db/test_distributions.py`). Before that, every rerun, and every second harvest item for the same record, inserted the links again: on `mydb`, 74,574 of 150,130 rows were copies. `Augmentation/Cleanning-Scripts/dedupe_distributions.py` removed them.
 > - `--sync-distributions` empties `validate.distributions` and rebuilds it from `harvest.items` only. That also removes links written by `harmonize_projects_to_validate.py` and `insert_eucap_practices.py`.
 
 ---
