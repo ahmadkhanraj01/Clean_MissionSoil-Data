@@ -6,7 +6,7 @@ Tools to run and check the whole pipeline. Neither tool contains pipeline logic 
 
 ## `run_pipeline.py`
 
-**Purpose:** runs the pipeline steps in order (see `../pipeline_dfd.html`), each as its own subprocess. Steps are numbered 1–43 plus sub-step 34b.
+**Purpose:** runs the pipeline steps in order (see `../pipeline_dfd.html`), each as its own subprocess. Steps are numbered 1–44 plus sub-step 34b.
 
 | Mode | Command | What happens |
 |---|---|---|
@@ -36,7 +36,7 @@ Backfill: steps 37, 39 and 40 get `--apply` in a live run, and their dry run onl
 | soilvoc | 22–31 |
 | backfill | 32–41 |
 | spatial | 42 |
-| migrate | 43 |
+| migrate | 43–44 |
 
 > Most `--dry-run` modes write inside a transaction and roll back. To check without any write at all, use `MSP_READ_ONLY=1` (below): such steps then stop at their first INSERT.
 

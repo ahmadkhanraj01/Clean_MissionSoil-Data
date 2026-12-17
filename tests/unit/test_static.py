@@ -31,9 +31,9 @@ def test_s1_all_python_files_compile(tmp_path):
     assert not bad, "\n".join(bad)
 
 
-def test_s2_step_numbers_are_1_to_43_with_substep_34b(runner):
+def test_s2_step_numbers_are_1_to_44_with_substep_34b(runner):
     nums = [s[0] for s in runner.STEPS]
-    assert [n for n in nums if isinstance(n, int)] == list(range(1, 44))
+    assert [n for n in nums if isinstance(n, int)] == list(range(1, 45))
     assert len(nums) == len(set(nums))
     assert nums.index("34b") == nums.index(34) + 1
 
@@ -99,7 +99,7 @@ def test_s7_readme_stage_ranges_match_steps(runner, doc):
 def test_s8_dfd_has_every_step_and_script_parses():
     html = (ROOT / "pipeline_dfd.html").read_text(encoding="utf-8")
     nums = sorted(int(n) for n in re.findall(r"\{\s*n:\s*(\d+)\s*,", html))
-    assert nums == list(range(0, 44)), nums
+    assert nums == list(range(0, 45)), nums
     assert re.search(r'\{\s*n:\s*"34b"\s*,', html), "DFD is missing sub-step 34b"
     node = shutil.which("node")
     if not node:

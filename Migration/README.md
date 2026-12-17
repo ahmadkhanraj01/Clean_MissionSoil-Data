@@ -52,4 +52,33 @@ Needs `pg_dump` on the PATH and the right to rename/create schemas. `--source` /
 
 **Tested on a throwaway PostgreSQL 14** with a small `validate` (including `soilvoc`, `record_soilvoc`, `record_crossborder`) and a legacy `metadata` with landcover and event rows. The dry run left no trace; `--commit` produced the new `metadata`, kept the old data in the backup schema, left `validate` unchanged, and kept all events (one with its record link set to NULL). **Not yet run on dev or stage.** Before the first real run, do a dry run there (it needs a user that may rename and create schemas) and read the comparison table.
 
+**Record ids change on a rebuild.** Step 43 carries the metadata-only rows by record id, so after a rebuild (new ids) it drops every landcover/landuse row and sets `recommendation_events.record_id` to NULL. Step 44 (below) relinks them.
+
 Things to know on dev (2026-11-20): `metadata` there is an older dataset (33,566 records, against 38,211 in `validate`), and it holds `record_landcover` (14,842), `record_landuse` (14,419), the type tables and `recommendation_events` (1,004), all empty in `validate`. These are carried over, minus rows whose record is not in `validate`; the old schema stays in the backup.
+
+---
+
+## `relink_metadata_links.py` (pipeline step 44)
+
+**Purpose:** after step 43, links `record_landcover`, `record_landuse` and `recommendation_events` to the **new** record ids. A rebuild gives every record a new id; step 43 copies these metadata-only rows by id, so it drops them (land tables) or sets their `record_id` to NULL (events). First needed on dev on 2026-12-17: 0 of 14,842 landcover rows survived step 43.
+
+One transaction, reading the newest `metadata_backup_*` schema (or `--backup`):
+1. Old record id → identifier from the backup's `records`, then its `records_backup_*` snapshots (the first one found wins).
+2. Old id → new id in `metadata.records`: the same id if it still exists; else the same identifier; else the same identifier after normalising (DOI URL prefix `https://doi.org/`, case, trailing `.,;`) **only if that hits exactly one** new record. About 60% of the dev matches needed the normalising: the harmonizer now stores DOIs without the URL prefix.
+3. Land tables: inserts the backup rows whose new record has no row yet (one per record: the exact match first, then the newest `classified_at`). Existing rows are never changed.
+4. `recommendation_events`: fills a NULL `record_id` from the backup row with the same event id, and adds backup events missing from `metadata`.
+5. Prints per table what was linked and what could not be (`no match`: the record is gone from the rebuild; `ambiguous`: the key hits several new records).
+
+| Direction | Schema / table | Operation | Details |
+|---|---|---|---|
+| Input | `metadata_backup_<ts>.records`, `records_backup_*` | SELECT | old id → identifier |
+| Input | `metadata.records` | SELECT | new id ← identifier |
+| Output | `metadata.record_landcover`, `metadata.record_landuse` | INSERT … ON CONFLICT DO NOTHING | rows not linked yet |
+| Output | `metadata.recommendation_events` | UPDATE (NULL `record_id` only), INSERT missing events | |
+
+**Dry run by default** (rolled back); `--commit` keeps it. A second run changes nothing. Without a backup schema it prints `nothing to relink` and exits 0. Tests: `tests/unit/test_relink.py` (RL1 to RL8), `tests/db/test_relink_step.py` (RL20 to RL25).
+
+```bash
+python Migration/relink_metadata_links.py            # dry run
+python Migration/relink_metadata_links.py --commit   # apply
+```

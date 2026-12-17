@@ -17,18 +17,19 @@ a throwaway PostgreSQL only. Plan and test IDs: `TEST_PLAN.md` (private, git-ign
 
 | File | Test IDs | Covers |
 |---|---|---|
-| `unit/test_static.py` | S1 to S10 | all `.py` compile; `STEPS` is 1..43 plus sub-step 34b; scripts exist; stages known; `--limit` flags; imports; README stage ranges; `pipeline_dfd.html`; no secret in files; libraries import |
+| `unit/test_static.py` | S1 to S10 | all `.py` compile; `STEPS` is 1..44 plus sub-step 34b; scripts exist; stages known; `--limit` flags; imports; README stage ranges; `pipeline_dfd.html`; no secret in files; libraries import |
 | `unit/test_detect_duplicates.py` | DD1 to DD13 | `doi_key`, rules R1 and R2, skipped types, winner choice, fill of empty columns, JSON keys read by step 15, the CLI entry point that writes both files |
 | `unit/test_only_new.py` | NK1 to NK8 | `norm_key`, `filter_new` (hash known, DOI known in another case, empty identifier), `--only-new --dry-run` writes nothing |
 | `unit/test_solr_mapping.py` | SM1 to SM5 | `map_doc_to_row` (identifier, source, project, schema JSON, both hash branches) and `load_known_keys` (normalise, empty rows, missing table rollback) |
 | `unit/test_verify_diff.py` | VD1, VD2, VD3, VD8 | control characters are not lost text, joined words are listed, a real loss fails, empty CSV passes |
 | `unit/test_runner_safety.py` | RP1, X3, X4, X11 to X14 | progress parser; `--live` with the wrong database name is cancelled; the right name is asked once; step 34b is added automatically with step 34 (and can be switched off with `--no-34b`) |
+| `unit/test_relink.py` | RL1 to RL8 | step 44 matching: DOI URL / case / trailing punctuation normalising, exact before normalized, ambiguous and missing keys are not linked, an id that still exists keeps itself, the first identifier of a repeated old id wins |
 | `unit/test_stage_guard.py` | X5, X6 | steps 26, 27 and 30 refuse any database except `msp-kh-stage` before connecting |
 
 | `db/conftest.py` | | starts a private PostgreSQL cluster in a temp folder (or uses `TEST_DATABASE_URL`), loads `Migration/validate_schema.sql` plus minimal `harvest.*` tables, removes it at the end |
 | `db/test_dry_run.py` | X1, D44 to D48 | a read-only session refuses INSERT; a dry run of steps 12 to 15 changes no row, table, column or index; log, report and `status.json` are written; counts add up; step 14 feeds step 15; dry runs are read-only by default and `--no-read-only` is visible in the report |
 | `seed/seed.sql` | | synthetic rows only: 5 DOI-vs-versioned-DOI pairs (R1), 5 DOI-vs-OpenAIRE pairs (R2), 5 look-alikes that must not merge (Zenodo series, Practice Abstracts), dirty text, languages, subjects, one harvest item, spatial boxes |
-| `db/test_full_dry_run.py` | D1 to D47 | one full dry run of all 43 numbered steps + sub-step 34b in a **sandbox copy of the repo** with web access blocked: every step has its expected status (table inside the file), no row/table/column/index changes, log, report and `status.json` exist, counts add up, step 14 finds exactly the 10 seeded duplicate groups, the real `data/` files are untouched |
+| `db/test_full_dry_run.py` | D1 to D47 | one full dry run of all 44 numbered steps + sub-step 34b in a **sandbox copy of the repo** with web access blocked: every step has its expected status (table inside the file), no row/table/column/index changes, log, report and `status.json` exist, counts add up, step 14 finds exactly the 10 seeded duplicate groups, the real `data/` files are untouched |
 | `unit/test_runner_safety.py` (X8) | X8 | `--limit` output goes to `_limit_run` |
 
 | `unit/test_cleanup_rules.py` | CR1 to CR15, LG1 to LG5 | HTML and entities, spaces, mojibake, legitimate accents, control characters, edge pipes, idempotence; empty/non-string scan input; list and JSON-list cleaners; language codes to names and stability on a second run |
@@ -46,6 +47,7 @@ a throwaway PostgreSQL only. Plan and test IDs: `TEST_PLAN.md` (private, git-ign
 | `db/test_soilvoc_chain.py` | SoilVoc 24 to 31 | creates and loads the real SoilVoc tables in the throwaway database (with `MSP_ALLOW_NON_STAGE=1`); the three seeded subjects that match real `SoilVoc.ttl` concepts make steps 24, 25, 28 and 29 build real rows (5 links, 5 record links) and step 31 pass; without the override step 26 is refused; step 29 with no matching records writes an empty file |
 | `db/test_api_replay.py` | API1 to API4 | a local HTTP server replays synthetic Solr, Crossref and DataCite replies: `--only-new` writes 3 new rows and skips 1 hash-known and 1 `validate.records`-known row with the documented log counts; `--dry-run` writes nothing; steps 8 and 19 read the recorded replies |
 | `db/test_backfill_steps.py` | BF32 to BF41 | every Backfill step does real work on the seed's dirty rows: rule self-check, messy scan labels, cleanup diff, typed analysis, verify PASS, abstract placeholder target, OpenAIRE tier D candidate through the local server, URL preview, one distribution insert, per-record URL-vs-distribution categories |
+| `db/test_relink_step.py` | RL20 to RL25 | step 44 on its own `metadata` + `metadata_backup_*` schemas: dry run changes nothing; `--commit` relinks landcover/landuse by identifier (also through a `records_backup_*` snapshot), fills NULL event links and adds missing events, leaves gone records unlinked; a second run changes nothing; no backup schema means nothing to do |
 | `db/test_golden.py` | G1 to G5 | golden files for steps 14, 33, 34, 36 and 39 on the seed; `--update-golden` rewrites them, a mismatch prints a unified diff |
 | `nightly/test_live_apis.py` | N1 to N3 | live Solr, Crossref/DataCite/OpenAIRE shapes; N3 runs a full dry run only when `NIGHTLY_RESTORED_DATABASE_URL` points at a restored copy (never stage) |
 | `fixtures/data/` | | `OGC_records.json` (output of skipped step 16) and `eu_cap_practice_abstracts.json` (skipped step 6), tiny synthetic files copied into the sandbox `data/` so steps 11 and 18 run |

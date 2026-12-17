@@ -6,7 +6,7 @@ The cleaned MissionSoil data pipeline. It harvests soil-knowledge records into P
 external sources ──► harvest.* (raw payloads) ──► validate.* (relational, cleaned, linked) ──► metadata.* (published)
 ```
 
-**📊 Pipeline data-flow diagram (DFD): [open the interactive page](https://claude.ai/artifact/Mjc7awFNtsZ8fHSTqD4MUH)**: all 43 numbered steps plus sub-step 34b, with the tables and files each script reads and writes, and a zoomable overview. The same page is in this repo as [`pipeline_dfd.html`](pipeline_dfd.html); download it and open it in a browser.
+**📊 Pipeline data-flow diagram (DFD): [open the interactive page](https://claude.ai/artifact/Mjc7awFNtsZ8fHSTqD4MUH)**: all 44 numbered steps plus sub-step 34b, with the tables and files each script reads and writes, and a zoomable overview. The same page is in this repo as [`pipeline_dfd.html`](pipeline_dfd.html); download it and open it in a browser.
 
 It combines three sources:
 
@@ -66,7 +66,7 @@ Each run writes a log to `Pipeline/logs/`. `--keep-going` continues after a fail
 | soilvoc | 22–31 | `Augmentation/SoilVoc` | SoilVoc.ttl + subjects → `validate.soilvoc`, `validate.record_soilvoc`, noise marks |
 | backfill | 32–41 | `Augmentation/Backfill` | text cleanup, abstracts ← title, `records.url`, `distributions`; sub-step 34b is the HTML-only title/abstract pass |
 | spatial | 42 | `Augmentation/Crossborder` | `records.spatial` bounding box → countries covered → `validate.record_crossborder` |
-| migrate | 43 | `Migration/` | `validate.*` → `metadata.*` |
+| migrate | 43–44 | `Migration/` | `validate.*` → `metadata.*`; step 44 relinks landcover, landuse and `recommendation_events` to the new record ids |
 
 ### What a dry run does
 

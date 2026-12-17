@@ -286,6 +286,7 @@ flowchart LR
 
   s15(["migrate_validate_to_metadata"])
   meta[("metadata.*")]
+  s16(["relink_metadata_links"])
 
   esdac --> s1 --> hp
   efb --> s2 --> hp
@@ -337,6 +338,7 @@ flowchart LR
   geo --> xb1
   val --> xb1 --> val
   val --> s15 --> meta
+  meta --> s16 --> meta
 </pre>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
@@ -760,6 +762,12 @@ const STEPS = [
     does: "Renames the existing metadata to metadata_backup_<ts>, recreates metadata from the validate DDL, copies every validate table in foreign-key order, and carries over metadata-only tables (landcover, landuse, recommendation_events) from the backup. Dry run unless --commit; validate is only read.",
     reads: [V("validate.* (all tables)")], writes: [M("metadata.* (all tables)"), M("metadata_backup_<ts>.* (old metadata)")], flags: ["--commit", "one transaction", "skips records_backup_*"],
     warn: "Tested on a throwaway PostgreSQL only. Do a dry run on dev/stage and read the comparison table before --commit." },
+
+  { n: 44, stage: "migrate", script: "relink_metadata_links.py", folder: "Migration/",
+    does: "A rebuild gives the records new ids, so step 43 drops the metadata-only landcover/landuse rows and NULLs recommendation_events.record_id. Maps each old record id to the new one by identifier (same id, exact identifier, or a DOI-normalised identifier that hits exactly one record) and relinks those rows. Dry run unless --commit; a second run changes nothing.",
+    reads: [M("metadata_backup_<ts>.records"), M("metadata_backup_<ts>.records_backup_*"), M("metadata.records")],
+    writes: [M("metadata.record_landcover"), M("metadata.record_landuse"), M("metadata.recommendation_events")],
+    flags: ["--commit", "one transaction", "INSERT … ON CONFLICT DO NOTHING"] },
 ];
 
 const TAG = { ext: "src", harvest: "", validate: "", metadata: "", file: "file" };

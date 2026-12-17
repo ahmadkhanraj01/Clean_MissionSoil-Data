@@ -1,4 +1,4 @@
-"""D1 to D47 on the seed database: one full dry run of all 43 numbered steps + 34b, in a sandbox copy of the repo.
+"""D1 to D47 on the seed database: one full dry run of all 44 numbered steps + 34b, in a sandbox copy of the repo.
 
 * The runner runs against the throwaway PostgreSQL only; external APIs are blocked (dead proxy).
 * The sandbox copy means no real file in data/ or output/ is overwritten.
@@ -16,14 +16,14 @@ from tests.db.conftest import snapshot
 pytestmark = pytest.mark.db
 
 SKIPPED = {1, 2, 4, 5, 6, 16, 26, 27, 30}       # no dry-run mode (they would write or call the web)
-READ_ONLY = {3, 9, 21}                           # try a write; the read-only session blocks it (43 is in WRITE_DRYRUN_STEPS and rolls back)
+READ_ONLY = {3, 9, 21}                           # try a write; the read-only session blocks it (43 and 44 are in WRITE_DRYRUN_STEPS and roll back)
 FAILED_WHY = {                                   # documented failures on the seed database
     7: "needs the live Solr API (blocked offline); recorded responses come in a later phase",
     29: "needs validate.soilvoc, created by skipped steps 26 and 27",
     31: "needs validate.soilvoc, created by skipped steps 26 and 27",
 }
 EXPECTED = {str(n): ("SKIPPED" if n in SKIPPED else "OK (read-only)" if n in READ_ONLY
-                     else "FAILED (exit 1)" if n in FAILED_WHY else "OK") for n in range(1, 44)}
+                     else "FAILED (exit 1)" if n in FAILED_WHY else "OK") for n in range(1, 45)}
 EXPECTED["34b"] = "OK"
 
 
@@ -64,10 +64,10 @@ def test_d44_d45_nothing_in_the_database_changed(full_run):
 def test_d46_d47_report_status_and_counts(full_run):
     sb = full_run["sandbox"]
     status = json.loads((sb / "Pipeline/logs/status.json").read_text())
-    assert status["finished"] is True and status["done"] == 44
+    assert status["finished"] is True and status["done"] == 45      # 44 numbered steps + 34b
     m = re.search(r"Steps: (\d+) run or listed: \*\*(\d+) OK\*\*, (\d+) skipped, \*\*(\d+) failed", full_run["report"])
     total, ok, skipped, failed = map(int, m.groups())
-    assert total == ok + skipped + failed == 44
+    assert total == ok + skipped + failed == 45
     assert (skipped, failed) == (len(SKIPPED), len(FAILED_WHY)) and full_run["rc"] == 1   # exit 1 because of the documented failures
     assert "(session read-only)" in full_run["report"]
 

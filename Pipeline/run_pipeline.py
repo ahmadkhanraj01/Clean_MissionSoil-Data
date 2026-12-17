@@ -99,6 +99,9 @@ STEPS = [
     # covered -> validate.record_crossborder. After cleaning, since rows go with their record (CASCADE).
     (42, "spatial",   "Augmentation/Crossborder/compute_crossborder.py",                 ["--dry-run"],        []),
     (43, "migrate",   "Migration/migrate_validate_to_metadata.py",                       [],                   ["--commit"]),
+    # A rebuild gives the records new ids, so step 43 drops the metadata-only links
+    # (landcover, landuse) and NULLs recommendation_events.record_id: relink them by identifier.
+    (44, "migrate",   "Migration/relink_metadata_links.py",                              [],                   ["--commit"]),
 ]
 # Backfill: 32-36, 38 and 41 only read the DB (and write files under Augmentation/Backfill/output, docs).
 # 34b is the focused HTML-only title/abstract pass; it writes output/dryrun/html_cleanup_before_after.csv.
@@ -122,9 +125,9 @@ LIMIT_STEPS = {8, 19, 34, "34b", 38}
 # Slow network-bound steps get a longer default timeout than --timeout (the runner's
 # 30 min default is too short for a full EU CAP crawl or a 30k-record DOI enrichment).
 STEP_TIMEOUTS = {6: 2 * 3600, 8: 4 * 3600}
-# Step 43's "dry run" renames/copies inside one transaction and always rolls back;
-# it needs a writable session even in a dry pipeline run.
-WRITE_DRYRUN_STEPS = {43}
+# Steps 43 and 44 do their "dry run" inside one transaction that always rolls back
+# (43 renames/copies, 44 builds a temp id map); they need a writable session even in a dry pipeline run.
+WRITE_DRYRUN_STEPS = {43, 44}
 # Rough seconds per step for a 1,000-record run; used only for the ETA in the progress page.
 EXPECTED = {8: 60, 17: 120, 18: 60, 34: 90, "34b": 30, 38: 300, 19: 300, 24: 30, 28: 30, 29: 30}
 DEFAULT_EXPECTED = 15

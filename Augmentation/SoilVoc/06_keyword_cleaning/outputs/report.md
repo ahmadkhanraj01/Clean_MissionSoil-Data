@@ -1,99 +1,99 @@
 # Cleaned subjects vs SoilVoc
 
-Database `mydb`, schema `validate` (read-only). Cleaning is done in CSV only; nothing is written to the DB.
+Database `msp-kh-dev`, schema `validate` (read-only). Cleaning is done in CSV only; nothing is written to the DB.
 
 ## Result
 
-- SoilVoc concepts used by records: **826 of 1464** (789 without 'broader' links)
-- Records with a SoilVoc subject: **18794 of 40583 (46.3%)**, 59.0% of the 31841 records with subjects (18503 without 'broader' links)
-- Before cleaning (exact labels only): 18305 records
-- Including SoilVoc terms found inside longer keywords (weaker): 842 concepts, 19738 records (48.6%)
+- SoilVoc concepts used by records: **824 of 1464** (787 without 'broader' links)
+- Records with a SoilVoc subject: **18249 of 39008 (46.8%)**, 58.9% of the 30991 records with subjects (17965 without 'broader' links)
+- Before cleaning (exact labels only): 17775 records
+- Including SoilVoc terms found inside longer keywords (weaker): 839 concepts, 19161 records (49.1%)
 
 ## Keywords
 
-- Unique keywords before cleaning: 48637
-- Unique keywords after cleaning: 46806
-- SoilVoc: 1414 (exact 956, synonym 48, translation 159, variant 59, mapped 147, accents 9, broader 36)
+- Unique keywords before cleaning: 48635
+- Unique keywords after cleaning: 46789
+- SoilVoc: 1408 (exact 952, synonym 48, translation 157, variant 59, mapped 147, accents 9, broader 36)
 - SoilVoc but ambiguous (more than one concept): 57
-- SoilVoc term inside a longer keyword (weaker link): 3231
+- SoilVoc term inside a longer keyword (weaker link): 3215
 - Proposed new SoilVoc terms: 78
-- Category labels (SDG goals, OECD fields of science, HAL domains, INSPIRE themes, portal tags): 161
-- Noise: 1073
-- Not yet classified: 40792
+- Category labels (SDG goals, OECD fields of science, HAL domains, INSPIRE themes, portal tags): 158
+- Noise: 1072
+- Not yet classified: 40801
 
 ## Cleaning steps applied (keyword parts)
 
-- separators: 6153
-- SoilVoc term inside keyword: 3382
-- brackets: 1576
-- split: 1533
-- language (keyword_translations.csv): 797
-- classification-code: 199
-- language (SoilVoc translated labels): 184
-- numbering: 154
-- language/synonym (manual decision): 151
+- separators: 6147
+- SoilVoc term inside keyword: 3365
+- brackets: 1574
+- split: 1536
+- language (keyword_translations.csv): 798
+- classification-code: 200
+- language (SoilVoc translated labels): 182
+- language/synonym (manual decision): 156
+- numbering: 153
 - OECD field of science: 95
-- HAL domain: 93
-- SDG goal: 48
-- INSPIRE theme: 43
+- HAL domain: 92
+- SDG goal: 49
 - wrapper: 40
+- INSPIRE theme: 39
 - portal/metadata tag: 28
 - project-prefix: 11
-- camelcase: 4
+- camelcase: 6
 
 ## Not yet classified, by record language (unique keywords)
 
-- English: 27091
-- Undetermined: 9289
-- Unknown: 1967
-- French: 566
-- Spanish: 464
-- Dutch: 294
+- English: 27032
+- Undetermined: 9302
+- Unknown: 1961
+- French: 555
+- Spanish: 501
+- Dutch: 296
 - Swedish: 202
-- Portuguese: 191
+- Portuguese: 187
 
 ## Top 40 not yet classified keywords (by records)
 
-- and fisheries (17158)
-- ecosystem (1619)
-- carbon (1034)
+- and fisheries (16806)
+- ecosystem (1607)
+- carbon (1027)
 - heavy (348)
-- soil study (317)
+- soil study (316)
 - oryza (309)
-- charcoal (303)
+- charcoal (304)
 - individual sample (287)
-- conservation of natural resources (214)
-- manure (205)
-- poaceae (188)
-- hydrogen ion concentration (181)
-- field experimentation (177)
-- environmental restoration and remediation (177)
+- conservation of natural resources (215)
+- manure (208)
+- poaceae (184)
+- hydrogen ion concentration (183)
+- environmental restoration and remediation (178)
 - composting (167)
-- triticum (160)
-- wetlands (160)
-- ecosystems (160)
+- ecosystems (159)
+- field experimentation (159)
 - mining (159)
-- long term field experiment (152)
-- langzeitversuch (137)
-- long term field trial (136)
-- long term trial (136)
+- wetlands (159)
+- triticum (158)
+- long term field experiment (147)
 - specimen (134)
-- lte (134)
-- plant diseases (132)
-- langzeitfeldversuch (132)
-- long term soil experiment (132)
-- dauerfeldversuch (132)
-- dauerversuch (132)
-- long term fertilizer experiment (132)
-- ltse (132)
-- ltfe (131)
-- dfv (130)
-- ddv (130)
-- langzeitdüngungsversuch (130)
-- dauerdüngungversuch (129)
-- soil remediation (125)
+- langzeitversuch (132)
+- long term trial (131)
+- long term field trial (131)
+- plant diseases (130)
+- lte (130)
+- dauerfeldversuch (128)
+- long term soil experiment (128)
+- dauerversuch (128)
+- long term fertilizer experiment (128)
+- ltse (128)
+- langzeitfeldversuch (128)
+- dfv (127)
+- ltfe (127)
+- langzeitdüngungsversuch (127)
+- ddv (127)
+- dauerdüngungversuch (126)
 - terrestrial section (125)
-- contaminant (123)
+- soil remediation (124)
+- contaminant (120)
 
 ## Files
 
