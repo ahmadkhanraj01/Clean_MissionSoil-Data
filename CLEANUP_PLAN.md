@@ -563,3 +563,13 @@ After step 9, 8,520 of 39,008 dev records still had no `publication_date`: data.
 - The São Paulo record (`50|od______2101::ff977db1b937672cacb911cd585de494`, "Urban Soil Conversations ...") was set to 2026-04-15 by hand on dev (OpenAIRE `publicationDate`; note in `data/backups/sao_paulo_pubdate_20261218_150058.json`). The OpenAIRE-id lookup gives the same date, so a rebuild keeps it.
 - Not fixable from the sources we have: EU CAP practice abstracts (no date in the harvested JSON).
 - Run on dev 2026-12-22: step 9 `--commit` (3,511 items: data.europa.eu 3,026, OpenAIRE ids 485), EU-FarmBook `--fix-dates --commit` (93), then the fill script: records with a `publication_date` 30,489 → 34,092 of 39,008. Nothing else changed (checked against a backup and a checksum). Details and undo files in `Augmentation/Enrichment/README.md`.
+
+## 16. Update (2026-12-23): weekly cron run, deployment and failure logs
+
+Decisions: cron runs steps 1–45 live every Sunday 01:00 (`validate` only), publishing stays manual, a failed step stops the run, and the server pulls tested code (no server chosen yet).
+
+- New `deploy/` (`run_weekly.sh`, `preflight.py`, `crontab.example`, `README.md`) and a `promote` job in `pr.yml` that moves the branch `production` after all tests pass on `main`. The code update is opt-in (`PIPELINE_AUTO_UPDATE=1`) and refuses to run on a branch, because it discards local edits.
+- Runner: `--confirm-db`, `--from-step`, `--to-step`; one log per step; `Pipeline/failure_log.py` writes `stepNN_<script>.ERROR.txt` and `LAST_FAILURE.txt` with the reason, the first earlier error, the traceback and the resume command. New statuses `OK (n warnings)`, `NOT RUN`, `INTERRUPTED`, `FAILED (<signal>)`. A timeout also kills the processes a step started. A read-only error in a live run is now a failure. Passwords and API keys are masked, not only the host.
+- Scripts that lost data but exited 0 now exit 1: steps 1, 2, 4, 5, 7, 11, 17 and the helpers in `common/database.py`. Seen in old logs: a step with 287 `DB Error` lines counted as OK, and step 17 saving 6,600 of 16,092 journal articles as a success.
+- No step number changed.
+- Tests: `test_failure_log.py`, `test_run_weekly.py`, `test_soilwise_fetch.py`, `test_hidden_failures.py`. In the full dry run on the seed, step 11 is now `OK (read-only)`: its refused write used to be hidden. Checked on the configured database: a read-only dry run of steps 44–45 only. Open: full dry run and first live run on the server, and the first run of `promote`.

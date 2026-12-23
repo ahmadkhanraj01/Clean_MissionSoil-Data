@@ -29,6 +29,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       # No .env and no database credentials in CI: tests never touch stage or dev.
       - run: python -m pytest -m static
+      - name: Check the server script
+        run: bash -n deploy/run_weekly.sh && shellcheck deploy/run_weekly.sh
 
   unit:
     needs: static
@@ -70,3 +72,19 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: sudo apt-get update && sudo apt-get install -y libgeos-dev libproj-dev libgdal-dev postgresql-client
       - run: python -m pytest -m db
+
+  # Servers run the branch `production` (deploy/run_weekly.sh), so they only ever get tested commits.
+  promote:
+    needs: db
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # No --force: it only moves forward. If GitHub refuses the token because the commit changes
+      # workflow files, check out with a write deploy key instead (ssh-key: secrets.PROMOTE_KEY).
+      - run: git push origin "$GITHUB_SHA:refs/heads/production"

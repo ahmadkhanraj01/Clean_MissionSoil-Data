@@ -17,6 +17,7 @@ import requests
 from bs4 import BeautifulSoup
 import sys,time,hashlib,os
 from common.database import dbQuery
+from common.utils import require_results
 
 # CREATE TABLE IF NOT EXISTS harvest.projects
 # (
@@ -40,6 +41,16 @@ def main():
 
     headers = {'Accept': 'text/html', "User-Agent": "Soilwise Harvest v0.1"}
 
+    stored = {'ESDAC': 0, 'Mission soil': 0}
+
+    def store(source, code, *query):
+        """One failing row is reported and skipped; the other projects are still stored."""
+        try:
+            dbQuery(*query, False)
+            stored[source] += 1
+        except Exception as e:
+            print(f"Error record {code}: {e}")
+
     # fetch projects from esdac
     print('Fetch ESDAC projects')
     url = f'https://esdac.jrc.ec.europa.eu/projects/Eufunded/Eufunded.html'
@@ -57,14 +68,14 @@ def main():
                 r['name'] = td[1].text
                 r['grantnr'] = td[3].find('a').get('href').split('/').pop()
             
-                dbQuery("""
+                store('ESDAC', r['abbr'], """
                 INSERT INTO harvest.projects
                 (code, title, grantnr, source)
                 VALUES (%s,%s,%s,'esdac')
                 ON CONFLICT (grantnr, code)
                 DO UPDATE SET
                     title = EXCLUDED.title
-                """, (r['abbr'],r['name'],r['grantnr']), False)
+                """, (r['abbr'],r['name'],r['grantnr']))
 
     #fetch projects from mission soil
     print('Fetch Mission soil projects')
@@ -93,19 +104,22 @@ def main():
                 for k2,v2 in lks.items():
                     grantnr = v2.get('CORDIS','').split('/').pop()
                     if k2 not in [None,''] and grantnr.isnumeric():                 
-                        dbQuery(
+                        store('Mission soil', k2,
                             """insert into harvest.projects (code, funding, website, grantnr, source ) 
                             values (%s, %s, %s, %s, 'Mission soil')
                             ON CONFLICT (grantnr, code)
                             DO UPDATE SET
                             website = EXCLUDED.website,
                             funding = EXCLUDED.funding""", 
-                                ( k2, fund, v2.get('project website',''), grantnr ), False)
+                                ( k2, fund, v2.get('project website',''), grantnr ))
                     else:
                         print(f'{k2} or {grantnr} empty')
 
-    
-    print("Done")
+    for source, count in stored.items():
+        if not count:
+            print(f"Error: no {source} project stored (page changed or unreachable, or see the errors above)")
+    require_results(sum(stored.values()), "projects stored")
+    print(f"Done: {stored}")
 
 
 if __name__ == "__main__":

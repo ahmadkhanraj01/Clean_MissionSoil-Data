@@ -43,6 +43,7 @@ def dbQuery(sql, params=(), hasoutput=True):
             dbconn.commit()
     except Exception as e:
         print(f"DB Error: {str(e)}, {sql}")
+        raise      # a swallowed error made the step end as a success
     finally:
         dbconn.close()
 
@@ -55,6 +56,7 @@ def dbUQuery(sql):
         dbconn.commit()
     except Exception as e:
         print(f"DBU Error: {str(e)}, {sql}")
+        raise
     finally:
         dbconn.close()
 
@@ -89,6 +91,7 @@ def insertSQL(table, fields, values):
             dbconn.commit()
         except Exception as e:
             print(f"Error: {str(e)}")
+            raise
         finally:
             dbconn.close()
 

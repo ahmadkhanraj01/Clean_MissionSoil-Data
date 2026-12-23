@@ -51,6 +51,8 @@ No database access. Writes only local files, so the dry run is the real run. Fla
 | Input | `https://repository.soilwise-he.eu/cat/collections/metadata:main/items` (query param `type=<Type>`) | paginated |
 | Output | `data/<Type>_records.json` | one file per type (e.g. `Dataset_records.json`) |
 
+A failed page is tried 4 times. If it still fails, the old file of that type is kept, the other types are downloaded, and the script exits 1 (on 2026-12-03 a dropped connection had replaced the 16,092 journal articles by 6,600, reported as success).
+
 There are no database operations.
 ```bash
 python Augmentation/Resource_Types/fetch_soilwise_records.py

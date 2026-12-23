@@ -219,8 +219,8 @@ def harvest_solr(batch_size=500, limit=None, dry_run=False, only_new=False):
                 time.sleep(2.0)
                 resp = session.post(SOLR_SEARCH_URL, json=payload, timeout=45)
                 if resp.status_code != 200:
-                    logger.error(f"Repeated error at offset {offset}. Stopping.")
-                    break
+                    raise RuntimeError(f"Solr answered HTTP {resp.status_code} twice at offset {offset}: "
+                                       f"harvest incomplete, {total_processed:,} of {target_records:,} records read")
 
             data = resp.json()
             docs = data.get("response", {}).get("docs", [])

@@ -14,12 +14,17 @@ Tools to run and check the whole pipeline. Neither tool contains pipeline logic 
 | Dry run | `python Pipeline/run_pipeline.py --run` | runs every step with its dry-run flag. Steps **without** a dry run (1, 2, 4, 5, 6, 17, 27, 28, 31) are skipped and reported as skipped |
 | One stage / step | `--stage clean` · `--stage soilvoc` · `--only 13 14` · `--only 36` | filter. `--only 35` also runs 36 (the HTML-only pass); add `--no-36` to skip it |
 | Live | `--run --live` | real run; you must type the database name to confirm |
+| Live, unattended | `--run --live --confirm-db NAME` | same, but the name is an argument; it must equal the database in `.env`. The weekly cron job uses this (`../deploy/README.md`) |
+| Part of the run | `--from-step 17` · `--to-step 45` | a range; `--from-step` resumes a stopped run |
 | Keep going | `--keep-going` | do not stop at the first failed step |
 
 | Direction | Target | Details |
 |---|---|---|
 | Input | `.env` | via `common.db` (shows which DB will be used) |
 | Output | `Pipeline/logs/run_<timestamp>_<dry|live>.log` | full output of every step |
+| Output | `Pipeline/logs/report_<timestamp>_<dry|live>.md` | status per step, failures with reason, warnings, resume command |
+| Output | `Pipeline/logs/steps_<timestamp>_<dry|live>/` | `stepNN_<script>.log` per step, and `stepNN_<script>.ERROR.txt` for a failed one |
+| Output | `Pipeline/logs/LAST_FAILURE.txt` | copy of the newest error file |
 | DB | none directly | each step does its own reads and writes (see the folder READMEs) |
 
 Dry-run flag per step: `--dry-run` for steps 3, 7, 8, 10, 11, 12 and 16. Steps 13, 14, 21 and 22 are dry by default (`--commit` / `--execute` when live). Step 15 (duplicate finder) only reads the DB and writes `data/detected_duplicates_for_review.json` for step 16. Steps 18 to 20 only read and write local files. Step 36 always writes `output/dryrun/html_cleanup_before_after.csv` and never updates the DB. Step 9 (DOI completer) is dry by default (`--commit` when live); its dry run reads the DB, asks Crossref / DataCite / OpenAIRE and saves `data/doi_completer_cache.json`, so the live run afterwards needs no new lookups. Step 45 (land cover / land use) is dry by default (`--commit` when live); its dry run only SELECTs and calls no API. SoilVoc steps 23–26, 29, 30 and 32 only read the DB and write files under `Augmentation/SoilVoc/`, so their run is the same in dry and live mode. `make_review_sheet.py` is left out on purpose (it would overwrite filled-in verdicts).
@@ -54,6 +59,23 @@ Backfill: steps 39, 41 and 42 get `--apply` in a live run, and their dry run onl
 **Dry runs are read-only by default.** For a dry run the runner sets `MSP_READ_ONLY=1`, so PostgreSQL refuses every write, whatever a script does. Steps that try a write then show `OK (read-only)`. `--no-read-only` gives the old behaviour (a dry run may write inside its own transaction and roll back). A live run is never read-only.
 
 **`--limit` never overwrites the full output.** Steps 20, 35, 36 and 40 write to a `_limit_run` folder instead (`data/_limit_run/`, `Augmentation/Backfill/output/dryrun/_limit_run/`, `Augmentation/Backfill/output/url/_limit_run/`). Step 8 writes only its miss cache (`data/enrich_abstracts_cache.json`), which a `--limit` run adds to but never empties. Steps that read those files (20, 21, 36, 37, 40) keep reading the last full run. In step 9, `--limit N` caps the items looked up. In step 45, `--limit N` caps the records sent to Mistral: `--run --live --only 45 --limit 50` is a cheap trial.
+
+---
+
+## `failure_log.py`
+
+**Purpose:** explains a failed step; used by the runner. The reason is the exception of the last traceback, else the last error line, else the last output line; timeouts and killed processes (out of memory) are named. `EARLIER` in the error file is the first error printed before that, often the real cause. The database host, passwords and API keys are masked in all logs.
+
+| Status | Meaning | Stops the run |
+|---|---|---|
+| `OK` | exit code 0 | no |
+| `OK (n warnings)` | exit code 0, but the script reported errors for single items; the report lists them | no |
+| `OK (read-only)` | a read-only session blocked the first write | no |
+| `FAILED (exit n)`, `FAILED (SIGKILL)`, `TIMEOUT` | see the error file | yes, unless `--keep-going` |
+| `INTERRUPTED` | Ctrl+C, `kill` or server shutdown | yes |
+| `NOT RUN` | an earlier step stopped the run | |
+
+A step that lost data must exit with a non-zero code: Solr answering an error twice (7), a harmonize batch that failed (11), an incomplete catalogue download (17, the old file is kept) and a harvester that stored nothing (1, 2, 4, 5).
 
 ---
 

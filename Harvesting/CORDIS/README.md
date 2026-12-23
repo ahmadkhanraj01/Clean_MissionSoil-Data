@@ -26,7 +26,7 @@ CORDIS's EURIO SPARQL endpoint (`https://cordis.europa.eu/datalab/sparql`) now r
 | `harvest.sources` | SELECT, then INSERT if missing | `name, url, filter, type` | none |
 | `harvest.items` | INSERT | `identifier, identifiertype, uri, resultobject, resulttype, hash, source, itemtype, title` | `ON CONFLICT DO NOTHING` (same MD5 hash = same YAML) |
 
-One transaction per batch, committed after the batch.
+One transaction per batch, committed after the batch. Each record has its own savepoint: one that fails is printed (`Error record …`) and skipped, the others are stored. The script exits 1 when no project at all was stored.
 
 **Run**
 ```bash
@@ -34,4 +34,4 @@ python Harvesting/CORDIS/harvest_cordis_project_metadata.py
 ```
 There are no flags and no dry run.
 
-> **Known issue on `msp-kh-stage`:** `harvest.sources` does not exist there. `hasSource()` then gets `None` back from `dbQuery` and the script stops with a `TypeError` before harvesting. Create the table or remove the `hasSource()` call before running it on stage.
+> **Known issue on `msp-kh-stage`:** `harvest.sources` does not exist there. `hasSource()` then fails and the script stops with `relation "harvest.sources" does not exist` before harvesting. Create the table or remove the `hasSource()` call before running it on stage.

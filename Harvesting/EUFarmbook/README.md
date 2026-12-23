@@ -31,13 +31,13 @@ python Harvesting/EUFarmbook/harvest_eufarmbook_projects.py              # all p
 python Harvesting/EUFarmbook/harvest_eufarmbook_projects.py --max 5      # first 5 (testing)
 python Harvesting/EUFarmbook/harvest_eufarmbook_projects.py --no-headless   # show the browser
 ```
-There is no dry run.
+There is no dry run. A project page that fails is printed and skipped; the script exits 1 when no project was scraped (site down, or the bot check blocks us).
 
 ---
 
 ## `harvest_eufarmbook_contributions.py` (pipeline step 5)
 
-**Purpose:** for every EU-FarmBook project in `harvest.projects`, opens its Contributions tab and then each contribution page. It extracts title, description, type, language, authors, dates, file links and keywords, converts each contribution to schema.org JSON, and inserts it into `harvest.items`. Inserts happen per project, in one round-trip.
+**Purpose:** for every EU-FarmBook project in `harvest.projects`, opens its Contributions tab and then each contribution page. It extracts title, description, type, language, authors, dates, file links and keywords, converts each contribution to schema.org JSON, and inserts it into `harvest.items`. Inserts happen per project, in one round-trip. A page that fails is printed and skipped; the script exits 1 when no contribution was scraped.
 
 | Direction | Source / target | Details |
 |---|---|---|

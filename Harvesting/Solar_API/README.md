@@ -45,6 +45,8 @@ python Harvesting/Solar_API/harvest_solr_records.py
 python Harvesting/Solar_API/harvest_solr_records.py --batch-size 200
 ```
 
+When Solr answers an HTTP error twice in a row, the script stops with exit code 1 and says how many records it had read (before 2026-12-23 it reported a completed harvest). Batches already committed stay; a rerun is safe.
+
 > **Known issue on `msp-kh-stage`:** `harvest.items` has no `updated_date` column there, so the INSERT fails. Either add the column (`ALTER TABLE harvest.items ADD COLUMN updated_date timestamp`) or remove it from the statement.
 
 ---

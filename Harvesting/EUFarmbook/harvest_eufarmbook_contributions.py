@@ -40,6 +40,7 @@ from pathlib import Path
 from datetime import datetime
 from typing import Optional
 from common.database import dbInit
+from common.utils import require_results
 from psycopg2.extras import execute_values
 
 
@@ -515,6 +516,7 @@ def scrape_eufarmbook_contributions(projects, max_projects=None, headless=True):
         browser.close()
 
     total = len(all_contributions)
+    require_results(total, "EU-FarmBook contributions scraped")
     print(f"Done! Scraped {total} contributions, all inserted directly to harvest.items.")
     return total
 

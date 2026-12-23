@@ -1,0 +1,6 @@
+# Install with `crontab -e` as the user that owns the checkout. Times are server time (see `timedatectl`).
+# Optional: cron mails a one-line message when a run fails, if the server can send mail.
+#MAILTO=you@example.org
+
+# Every Sunday 01:00: live run of steps 1-45. Logs: Pipeline/logs/cron_*.log
+0 1 * * 0 /opt/missionsoil/Clean_MissionSoil-Data/deploy/run_weekly.sh

@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-CODE_DIRS = ["Harvesting", "Harmonize", "Augmentation", "Migration", "Pipeline", "common"]
+CODE_DIRS = ["Harvesting", "Harmonize", "Augmentation", "Migration", "Pipeline", "common", "deploy"]
 
 
 class LocalApi:
@@ -25,6 +25,7 @@ class LocalApi:
 
     def __init__(self):
         self.solr_docs = []
+        self.solr_fail_from = None      # answer HTTP 500 from this offset on
         self.crossref = {}
         self.datacite = {}
         self.openalex = {}
@@ -92,6 +93,9 @@ class _Handler(BaseHTTPRequestHandler):
             docs = api.solr_docs
             offset = int(payload.get("offset") or 0)
             limit = int(payload.get("limit") or len(docs) or 1)
+            if api.solr_fail_from is not None and offset >= api.solr_fail_from:
+                self._reply(500, {"error": "recorded failure"})
+                return
             self._reply(200, {"response": {"numFound": len(docs), "docs": docs[offset:offset + limit]}})
             return
         self._reply(404, {"error": "not found"})

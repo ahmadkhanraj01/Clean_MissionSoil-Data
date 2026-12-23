@@ -30,6 +30,7 @@ from common.db import DATA_DIR, get_connection, db_config  # noqa: E402,F401  (l
 import sys, os, time, re, json, argparse
 from pathlib import Path
 from common.database import dbInit, dbQuery
+from common.utils import require_results
 from psycopg2.extras import execute_values
 
 GRANT_NUM_RE = re.compile(r"10\.3030/(\d+)")
@@ -253,6 +254,8 @@ def scrape_eufarmbook(project_types=("Horizon 2020", "Horizon Europe"), max_proj
                 print(f"Error on {url}: {e}")
 
         browser.close()
+
+    require_results(all_items, "EU-FarmBook projects scraped")
 
     # Insert directly to DB — no JSON file
     count = batch_insert_projects(all_items)

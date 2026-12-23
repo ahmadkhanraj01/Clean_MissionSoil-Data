@@ -49,7 +49,7 @@ def test_rp2b_live_runs_the_step(run, monkeypatch):
 def test_rp3_failure_stops_the_run_unless_keep_going(run):
     steps = [(1, "clean", "fail.py", [], []), (2, "clean", "ok.py", [], [])]
     rc, rows, _ = run(steps)
-    assert rows == {1: "FAILED (exit 1)"} and rc == 1
+    assert rows == {1: "FAILED (exit 1)", 2: "NOT RUN"} and rc == 1
 
 
 def test_rp3b_keep_going_continues(run):

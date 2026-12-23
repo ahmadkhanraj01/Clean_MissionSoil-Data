@@ -24,6 +24,7 @@ The originals were only read. Everything here is a copy; the changes are listed 
 | `README.md` | this file: setup, how to run, folders |
 | `CLEANUP_PLAN.md` | where every script came from, what was changed, problems found, status |
 | `pipeline_dfd.html` | data-flow diagram: every step, the tables and files it reads and writes (zoomable overview). Published at https://claude.ai/artifact/Mjc7awFNtsZ8fHSTqD4MUH |
+| `deploy/README.md` | running the pipeline on a server: CI/CD, weekly cron job, failure logs, common problems |
 | `<folder>/README.md` | every folder: purpose of each script, input/output tables and files, read/write operations |
 
 ## Setup
@@ -51,11 +52,14 @@ python Pipeline/run_pipeline.py                            # list the steps and 
 python Pipeline/run_pipeline.py --run                      # dry run of every step that has one
 python Pipeline/run_pipeline.py --run --stage backfill     # dry run of one stage
 python Pipeline/run_pipeline.py --run --live --only 38     # real run of one step (asks you to type the DB name)
+python Pipeline/run_pipeline.py --run --live --from-step 17   # continue a stopped live run at step 17
 python Pipeline/verify_readonly.py                         # read-only check: tables/columns used by the scripts vs the DB
 MSP_READ_ONLY=1 python <any script>                        # PostgreSQL rejects every write from that process
 ```
 
-Each run writes a log to `Pipeline/logs/`. `--keep-going` continues after a failed step.
+Each run writes its logs to `Pipeline/logs/`; when a step fails, `Pipeline/logs/LAST_FAILURE.txt` says why. `--keep-going` continues after a failed step, `--from-step N` resumes.
+
+**On a server:** `deploy/run_weekly.sh` runs steps 1–45 every Sunday from cron, on code that passed all tests. Publishing (46–47) stays manual. Setup, settings, reading a failure and publishing: [`deploy/README.md`](deploy/README.md). Not installed on a server yet.
 
 | Stage | Steps | Folder | Reads → writes |
 |---|---|---|---|
@@ -104,13 +108,14 @@ Each run writes a log to `Pipeline/logs/`. `--keep-going` continues after a fail
 | `Augmentation/Crossborder/` | how many of 45 European countries each `records.spatial` box covers → `validate.record_crossborder` |
 | `Augmentation/LandClass/` | land cover (LUCAS A–H) and land use (U1–U4) per record → `validate.record_landcover`, `validate.record_landuse` |
 | `Migration/` | `validate_schema.sql`, `validate.*` → `metadata.*` |
-| `Pipeline/` | `run_pipeline.py`, `verify_readonly.py`, `logs/` |
+| `Pipeline/` | `run_pipeline.py`, `failure_log.py` (why a step failed), `verify_readonly.py`, `logs/` |
+| `deploy/` | the weekly cron job on a server: `run_weekly.sh`, `preflight.py`, `crontab.example` |
 | `_archive/` | one-off and legacy scripts, kept for reference only (they will not run as-is) |
 | `data/` | local input/output files (git-ignored) |
 
 ## Tests
 
-`python -m pytest` (needs `pip install -r requirements-dev.txt`) runs about 325 checks in about 85 seconds: static, unit, and a database part that starts its own throwaway PostgreSQL (never stage or dev). See `tests/README.md`. CI runs them on every pull request (`.github/workflows/pr.yml`).
+`python -m pytest` (needs `pip install -r requirements-dev.txt`) runs about 380 checks in about 100 seconds: static, unit, and a database part that starts its own throwaway PostgreSQL (never stage or dev). See `tests/README.md`. CI runs them on every pull request and push (`.github/workflows/pr.yml`); a push to `main` that passes moves the branch `production`, which servers run.
 
 ## Open issues (checked read-only on msp-kh-stage)
 

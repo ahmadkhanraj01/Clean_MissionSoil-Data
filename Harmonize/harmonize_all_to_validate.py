@@ -949,6 +949,7 @@ class Harmonizer:
         missing_only: bool = False,
     ) -> None:
         self.load_caches()
+        self.failed_batches: List[str] = []   # main() exits 1 when a batch was lost
 
         if source_filter:
             self.cur.execute(
@@ -1040,6 +1041,9 @@ class Harmonizer:
                         f"  Batch error [{src}] offset={offset}: {e}", exc_info=True
                     )
                     self.cur.execute("ROLLBACK TO SAVEPOINT batch_sp;")
+                    first_line = (str(e).splitlines() or [""])[0]
+                    self.failed_batches.append(
+                        f"{src} rows {offset+1}-{offset+len(rows)}: {type(e).__name__}: {first_line}")
                     (
                         self.sources_cache,
                         self.records_cache,
@@ -1222,6 +1226,10 @@ def main() -> None:
                 batch_size=args.batch_size,
                 missing_only=args.missing_only,
             )
+            if h.failed_batches:
+                logger.error(f"{len(h.failed_batches)} batch(es) failed and were not harmonized "
+                             f"(the others are done): {'; '.join(h.failed_batches[:10])}")
+                sys.exit(1)
     except Exception as e:
         conn.rollback()
         logger.error(f"Fatal error: {e}", exc_info=True)

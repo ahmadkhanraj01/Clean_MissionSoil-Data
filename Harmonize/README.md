@@ -53,7 +53,7 @@ Optional: `--host --port --dbname --user --password` (defaults come from `.env`)
 | `schema.org` | `parse_schema_org` | Solr records, EU-FarmBook contributions |
 | anything else | `parse_solr_json` | old flat Solr JSON |
 
-Each batch (default 500) runs inside a SAVEPOINT. A failed batch is rolled back, the caches are restored, and the run continues.
+Each batch (default 500) runs inside a SAVEPOINT. A failed batch is rolled back, the caches are restored, and the run continues. At the end the script lists the failed batches and exits 1, so the pipeline does not go on with records missing.
 
 | Direction | Table | Operation | Details |
 |---|---|---|---|

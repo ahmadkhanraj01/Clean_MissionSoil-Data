@@ -39,6 +39,10 @@ except ImportError:
     ]
 
 
+PAGE_TRIES = 4      # one network hiccup must not lose a whole record type
+RETRY_WAIT = 5      # seconds, times the attempt number
+
+
 def fetch_records_for_type(record_type, output_dir=DATA_DIR):
     """
     Fetch all records matching 'record_type' from SoilWise HE Catalogue API
@@ -74,13 +78,20 @@ def fetch_records_for_type(record_type, output_dir=DATA_DIR):
             "offset": offset
         }
 
-        try:
-            response = requests.get(CATALOGUE_ITEMS_URL, params=params, headers=headers, timeout=30)
-            response.raise_for_status()
-            data = response.json()
-        except requests.exceptions.RequestException as e:
-            print(f"  ❌ Error fetching page {page_num} (offset {offset}): {e}")
-            break
+        for attempt in range(1, PAGE_TRIES + 1):
+            try:
+                response = requests.get(CATALOGUE_ITEMS_URL, params=params, headers=headers, timeout=30)
+                response.raise_for_status()
+                data = response.json()
+                break
+            except requests.exceptions.RequestException as e:
+                if attempt == PAGE_TRIES:
+                    # Keep the previous complete file: a partial one would look complete to step 19.
+                    print(f"  ❌ Error fetching page {page_num} (offset {offset}): {e}")
+                    print(f"  '{output_file}' was not changed ({len(all_features)} of {total_matched} records read)")
+                    return None
+                print(f"  page {page_num} (offset {offset}): {type(e).__name__}, trying again ({attempt}/{PAGE_TRIES})")
+                time.sleep(RETRY_WAIT * attempt)
 
         if total_matched is None:
             total_matched = data.get("numberMatched", 0)
@@ -133,10 +144,15 @@ def fetch_all_configured_types():
     print(f" Types: {', '.join(RECORD_TYPES)}")
     print(f"========================================================")
 
+    failed = []
     for idx, r_type in enumerate(RECORD_TYPES, 1):
         print(f"\n[{idx}/{len(RECORD_TYPES)}] Processing '{r_type}'...")
-        fetch_records_for_type(r_type)
+        if fetch_records_for_type(r_type) is None:
+            failed.append(r_type)
 
+    if failed:
+        raise SystemExit(f"Error: {len(failed)} of {len(RECORD_TYPES)} types could not be downloaded completely "
+                         f"(their old files were kept): {', '.join(failed)}")
     print(f"\n🎉 All types completed successfully! Files saved in '{DATA_DIR}'.\n")
 
 

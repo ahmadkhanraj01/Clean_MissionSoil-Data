@@ -9,7 +9,7 @@ import requests, yaml
 from itertools import islice
 import json, sys, hashlib, os
 from common.database import insQry, dbInit, hasSource
-from common.utils import doi_from_url, url_from_pid, pid_type
+from common.utils import doi_from_url, url_from_pid, pid_type, require_results
 from common.cordis import fetch_cordis_rows
 
 SPARQL_ENDPOINT = "https://cordis.europa.eu/datalab/sparql"  # no longer public; kept for reference
@@ -208,10 +208,13 @@ def build_projects(rows):
 # Persist mcf
 # -------------------------------------------------
 def store_documents(projects):
+    """Insert the projects; returns how many were stored. A record that fails is reported and skipped."""
+    stored = 0
     dbconn = dbInit()
     with dbconn.cursor() as cur:
 
         for pid, mcf in projects.items():
+            cur.execute("SAVEPOINT rec")     # without it one bad record made PostgreSQL refuse all others
             try:
                 hashcode = hashlib.md5(yaml.dump(mcf, sort_keys=False).encode("utf-8")).hexdigest() # get unique hash for html 
                 values = {
@@ -225,12 +228,15 @@ def store_documents(projects):
                     'itemtype':'project',
                     'title': mcf.get('identification',{}).get('title','')
                 }
-                insQry('harvest.items',values,cur)        
+                insQry('harvest.items',values,cur)
+                stored += 1
             except Exception as e:
-                print(f"Error record {pid}: {str(e)}")   
+                cur.execute("ROLLBACK TO SAVEPOINT rec")
+                print(f"Error record {pid}: {str(e)}")
 
-    dbconn.commit()   
+    dbconn.commit()
     dbconn.close()
+    return stored
 
 # -------------------------------------------------
 # Main ETL loop
@@ -240,11 +246,13 @@ if __name__ == "__main__":
     hasSource(SOURCE)
 
     project_ids = fetch_project_ids()
+    total = 0
 
     for batch in batched(project_ids, BATCH_SIZE):
         rows = run_sparql(batch)
         projects = build_projects(rows)
-        store_documents(projects)
+        total += store_documents(projects)
         print(f"Processed batch: {batch} ({len(rows)} rows, {len(projects)} projects)")
 
+    require_results(total, f"CORDIS projects stored ({len(project_ids)} grant numbers in harvest.projects)")
     print("ETL completed successfully.")

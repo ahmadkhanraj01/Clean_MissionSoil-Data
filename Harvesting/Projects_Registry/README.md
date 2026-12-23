@@ -27,4 +27,4 @@ No reads from the DB. No deletes. The table must already exist with the unique i
 ```bash
 python Harvesting/Projects_Registry/harvest_esdac_projects.py
 ```
-There are no flags and no dry run: it writes as it goes. Each insert is its own connection and commit (`common.database.dbQuery`). A failed row is printed and skipped.
+There are no flags and no dry run: it writes as it goes. Each insert is its own connection and commit (`common.database.dbQuery`). A failed row is printed (`Error record …`) and skipped. A source that gives no project is reported, and the script exits 1 when nothing was stored at all.

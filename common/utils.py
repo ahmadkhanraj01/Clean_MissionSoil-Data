@@ -126,3 +126,10 @@ def pid_type(id1, resolve=False):
         return 'uri'
     else:
         return 'uuid'
+
+
+def require_results(count, what):
+    """Stop with exit code 1 when a harvester ends with nothing, instead of reporting success."""
+    if not count:
+        raise SystemExit(f"Error: no {what}. The source may be down, blocking us or changed; "
+                         "see the lines above for the cause.")

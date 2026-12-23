@@ -16,7 +16,7 @@ from tests.db.conftest import snapshot
 pytestmark = pytest.mark.db
 
 SKIPPED = {1, 2, 4, 5, 6, 17, 27, 28, 31}       # no dry-run mode (they would write or call the web)
-READ_ONLY = {3, 10, 22}                          # try a write; the read-only session blocks it (46 and 47 are in WRITE_DRYRUN_STEPS and roll back)
+READ_ONLY = {3, 10, 11, 22}                          # try a write; the read-only session blocks it (46 and 47 are in WRITE_DRYRUN_STEPS and roll back)
 FAILED_WHY = {                                   # documented failures on the seed database
     7: "needs the live Solr API (blocked offline); recorded responses come in a later phase",
     30: "needs validate.soilvoc, created by skipped steps 27 and 28",

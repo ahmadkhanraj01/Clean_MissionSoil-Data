@@ -43,7 +43,7 @@ async function tick(){try{
  const c=d.current,pr=c&&c.progress;sb.style.display=pr?"block":"none";if(pr)sbi.style.width=(100*pr[0]/pr[1])+"%";
  ln.textContent=c&&c.line?c.line:"";
  cur.textContent=d.current?"Running step "+d.current.n+": "+d.current.name+" ("+f(now-d.current.since)+")"+(pr?"  "+pr[0]+" / "+pr[1]:""):(d.finished?"Finished.":"");
- l.innerHTML=d.steps.map(x=>`<li><span>${x.n} ${x.name}</span><span class="${x.status.startsWith("FAILED")||x.status=="TIMEOUT"?"bad":""}">${x.status} ${x.secs}s</span></li>`).join("");
+ l.innerHTML=d.steps.map(x=>`<li><span>${x.n} ${x.name}</span><span class="${!x.status.startsWith("OK")&&x.status!="SKIPPED"&&x.status!="NOT RUN"?"bad":""}">${x.status} ${x.secs}s</span></li>`).join("");
 }catch(_){}setTimeout(tick,2000)}tick();
 </script>"""
 
