@@ -5,18 +5,18 @@ Corrects `validate.records.resource_type` by comparing three sources: the MSP da
 ## Flow
 
 ```
-SoilWise OGC API ──(15) fetch_soilwise_records ──► data/<Type>_records.json
-validate.records ──(16) fetch_msp_kh_records ────► data/msp-kh-dev.json
+SoilWise OGC API ──(17) fetch_soilwise_records ──► data/OGC_records.json
+validate.records ──(18) fetch_msp_kh_records ────► data/msp-kh-dev.json
                                                         │
-data/OGC_records.json (notebook 01) ────────────────────┤
+data/OGC_records.json ──────────────────────────────────┤
                                                         ▼
-                             (17) compare_msp_vs_ogc_types ──► data/msp_type_mismatches.csv
+                             (19) compare_msp_vs_ogc_types ──► data/msp_type_mismatches.csv
                                                         │
-             (42) resolve_types_from_doi_registries  (= notebook 05: Crossref/DataCite check)
+             (20) resolve_types_from_doi_registries  (= notebook 05: Crossref/DataCite check)
                                                         ▼
                             data/msp_type_mismatches_with_correct_type.csv
                                 │                                    │
-            (18) update_resource_types_from_ogc     (19) resolve_neither_and_unresolved
+            (21) update_resource_types_from_ogc     (22) resolve_neither_and_unresolved
                                 │                                    │
                                 └────────► validate.records.resource_type ◄┘
 ```
@@ -44,14 +44,14 @@ No database access. Writes only local files, so the dry run is the real run. Fla
 
 ## `fetch_soilwise_records.py` (step 17)
 
-**Purpose:** downloads OGC API – Features records for each resource type listed in `common/config.py` (`RECORD_TYPES`), 50 per page, with a short delay between pages.
+**Purpose:** downloads the whole SoilWise catalogue, 50 records per page (about 720 requests, 20 minutes), for the comparison in step 19. There is no type filter: a search by type cannot find the records without a type (1,389 of 36,148 on 2026-12-23).
 
 | Direction | Source / target | Details |
 |---|---|---|
-| Input | `https://repository.soilwise-he.eu/cat/collections/metadata:main/items` (query param `type=<Type>`) | paginated |
-| Output | `data/<Type>_records.json` | one file per type (e.g. `Dataset_records.json`) |
+| Input | `https://repository.soilwise-he.eu/cat/collections/metadata:main/items` | paginated |
+| Output | `data/OGC_records.json` | `{"features": [...]}`, read by `compare_msp_vs_ogc_types.py` |
 
-A failed page is tried 4 times. If it still fails, the old file of that type is kept, the other types are downloaded, and the script exits 1 (on 2026-12-03 a dropped connection had replaced the 16,092 journal articles by 6,600, reported as success).
+A failed page is tried 4 times. The old file is replaced only by a complete download; otherwise it is kept and the script exits 1. A dry run skips this step, so step 19 then reads the file that is already there.
 
 There are no database operations.
 ```bash
@@ -88,7 +88,7 @@ It writes the rows where the MSP type differs from the OGC type.
 | Direction | File | Details |
 |---|---|---|
 | Input | `data/msp-kh-dev.json` | from step 18 |
-| Input | `data/OGC_records.json` | full OGC dump, built in `notebooks/01_soilwise_pipeline_and_reconciliation.ipynb` (not by step 17) |
+| Input | `data/OGC_records.json` | whole SoilWise catalogue, written by step 17 |
 | Output | `data/msp_type_mismatches.csv` | columns `identifier, title, msp_type, ogc_type, match_method` |
 
 There are no database operations.

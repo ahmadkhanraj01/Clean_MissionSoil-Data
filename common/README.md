@@ -11,7 +11,7 @@ Shared code imported by every script. Each script starts with a small bootstrap 
 | `cordis.py` | CORDIS project client used by steps 3 and 4. The EURIO SPARQL endpoint now requires an EU Login session, so it reads the public `?format=json` export plus the factsheet HTML for participants. Returns rows shaped like the old SPARQL bindings. | HTTP GET (CORDIS) |
 | `text_cleaning.py` | `clean_keyword_text()` + `VALID_2_CHAR_KEYWORDS`: the keyword cleaner shared by the Solr mapper and `clean_stage_subjects.py` (one copy; the two originals were identical) | none |
 | `sources.py` + `source_aliases.json` | `canonical_source(name)`: one name per source in `validate.sources`. Ignores case, spaces, `http(s)://`, `www.` and a trailing `/`, then maps the variants listed in `source_aliases.json` (e.g. `data.erupa.eu`, `https://data.europa.eu/` → `data.europa.eu`). `similar_sources()` finds look-alike names for a warning; it never merges by itself. Used by `Harmonize/harmonize_all_to_validate.py` | reads `source_aliases.json` |
-| `config.py` | Data paths, SoilWise Solr / OGC URLs, `RECORD_TYPES`, `PAGE_LIMIT`, `REQUEST_DELAY` (used by `fetch_soilwise_records.py`). `SOLR_SEARCH_URL` and `CATALOGUE_ITEMS_URL` can override the two URLs for tests | none |
+| `config.py` | Data paths, SoilWise Solr / OGC URLs, `PAGE_LIMIT`, `REQUEST_DELAY` (used by `fetch_soilwise_records.py`). `SOLR_SEARCH_URL` and `CATALOGUE_ITEMS_URL` can override the two URLs for tests | none |
 | `keyword_matching.py` | `matchCountryUri(label)` → EU country URI | reads `utils/country_data.json` (not in the repo; nothing imports this module at the moment) |
 
 ## `database.py` operations

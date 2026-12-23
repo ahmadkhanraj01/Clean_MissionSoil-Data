@@ -141,7 +141,8 @@ LIMIT_STEPS = {8, 9, 20, 35, 36, 40, 45}
 # Slow network-bound steps get a longer default timeout than --timeout (the runner's
 # 30 min default is too short for a full EU CAP crawl or a 30k-record DOI enrichment).
 # Step 45 classifies about 0.43 records/s with Mistral: a first full run on dev takes about 12 h.
-STEP_TIMEOUTS = {6: 2 * 3600, 8: 4 * 3600, 9: 2 * 3600, 45: 24 * 3600}
+# Step 17 downloads the whole catalogue, about 25 min.
+STEP_TIMEOUTS = {6: 2 * 3600, 8: 4 * 3600, 9: 2 * 3600, 17: 2 * 3600, 45: 24 * 3600}
 # Steps 46 and 47 do their "dry run" inside one transaction that always rolls back
 # (46 renames/copies, 47 builds a temp id map); they need a writable session even in a dry pipeline run.
 WRITE_DRYRUN_STEPS = {46, 47}

@@ -16,27 +16,6 @@ CATALOGUE_ITEMS_URL = os.environ.get("CATALOGUE_ITEMS_URL",
 # ==============================================================================
 # CONFIGURATION SETTINGS FOR FETCHING RECORDS
 # ==============================================================================
-# List of record types to fetch one by one in a loop.
-# Comment out or add types as needed.
-RECORD_TYPES = [
-    "Dataset",
-    "Journal Article",
-    "Report",
-    "Service",
-    "Project",
-    "Software",
-    "Education and Training Material",
-    "Best Practices",
-    "Policy Document",
-    "Scientific",
-    "Interview",
-    "Conference Proceeding",
-    "Computational Notebook",
-    "Text",
-    "Data Paper",
-    # "Other",  # (Already done)
-]
-
 # Request parameters
 PAGE_LIMIT = 50       # Max supported by server is 50
 REQUEST_DELAY = 0.2   # Seconds to wait between pagination requests

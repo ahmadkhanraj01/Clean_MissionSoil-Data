@@ -573,3 +573,10 @@ Decisions: cron runs steps 1–45 live every Sunday 01:00 (`validate` only), pub
 - Scripts that lost data but exited 0 now exit 1: steps 1, 2, 4, 5, 7, 11, 17 and the helpers in `common/database.py`. Seen in old logs: a step with 287 `DB Error` lines counted as OK, and step 17 saving 6,600 of 16,092 journal articles as a success.
 - No step number changed.
 - Tests: `test_failure_log.py`, `test_run_weekly.py`, `test_soilwise_fetch.py`, `test_hidden_failures.py`. In the full dry run on the seed, step 11 is now `OK (read-only)`: its refused write used to be hidden. Checked on the configured database: a read-only dry run of steps 44–45 only. Open: full dry run and first live run on the server, and the first run of `promote`.
+
+## 17. Update (2026-12-23): step 17 writes `OGC_records.json`
+
+- Step 19 read `data/OGC_records.json`, which no step created: it was made by hand outside the pipeline (2026-11-20). Notebook 01 downloads the same catalogue but saves it under another name and layout. Step 17 wrote 15 files, one per type, that no script read.
+- Step 17 now downloads the whole catalogue once, without a type filter, into `OGC_records.json`. The 15 types missed 1,884 of 36,148 records: 495 "Other" and 1,389 without a type. The old file is replaced only by a complete download.
+- `RECORD_TYPES` is removed from `common/config.py`. Old `data/<Type>_records.json` files are not used and can be deleted.
+- Tests: `tests/unit/test_soilwise_fetch.py` (HF1, HF2, OG1 to OG5). No step number changed.

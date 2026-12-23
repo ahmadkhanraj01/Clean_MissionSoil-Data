@@ -155,7 +155,7 @@ In `.env` (an environment variable of the same name wins):
 | `could not fetch 'production' from GitHub` | `git fetch origin` as the same user; check the deploy key and the network |
 | `... this checkout is on a branch` | `git checkout --detach origin/production`. Save local edits first |
 | `Solr answered HTTP 5xx twice` | the source was down: resume with `--from-step 7` |
-| `n of 15 types could not be downloaded completely` (17) | the catalogue was down; the old files were kept. Resume with `--from-step 17` |
+| `catalogue download failed` / `the catalogue stopped after ...` (17) | the catalogue was down or incomplete; the old file was kept. Resume with `--from-step 17` |
 | `n batch(es) failed` (11) | the batch, source and database error are in the message; the other batches are done |
 | `Error: no ... scraped` or `no ... stored` (1, 2, 4, 5) | the site is down, blocks the server or changed its pages; see the step log |
 | `The EU CAP search returns the same projects` (6) | the portal's search is broken; see `Harvesting/EUCAP/README.md` |
