@@ -121,7 +121,7 @@ def lookup(doi, session, email):
 
 def decide(row):
     reg = row["registry_class"]
-    if not isinstance(reg, str) or not row["doi"]:
+    if not isinstance(reg, str) or not isinstance(row["doi"], str):   # pandas 3 turns a missing DOI into NaN, which is truthy
         return pd.Series({"correct_type": "", "correct_side": "unresolved"})
     msp_ok = LABEL.get(str(row["msp_type"]).strip().lower()) == reg
     ogc_ok = LABEL.get(str(row["ogc_type"]).strip().lower()) == reg
