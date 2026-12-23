@@ -34,7 +34,7 @@ python Harvesting/Solar_API/harvest_solr_records.py --dry-run --only-new --limit
 python Harvesting/Solar_API/harvest_solr_records.py --only-new
 ```
 
-Checked on stage 2026-12-02: Solr has 43,736 records, `validate.records` has 33,566. In the first 1,000 Solr records, 762 were already in `validate.records` and 238 were new. "New" means a new identifier: the same work under another identifier (OpenAIRE id vs DOI) is not caught here; step 14 (`detect_duplicates.py`) finds those afterwards.
+Checked on stage 2026-12-02: Solr has 43,736 records, `validate.records` has 33,566. In the first 1,000 Solr records, 762 were already in `validate.records` and 238 were new. "New" means a new identifier: the same work under another identifier (OpenAIRE id vs DOI) is not caught here; step 15 (`detect_duplicates.py`) finds those afterwards.
 
 After harvesting, load into `validate` with `Harmonize/harmonize_all_to_validate.py --missing-only`. Without that flag the harmonizer updates existing records (overwriting cleaned titles, languages and URLs with the raw harvest values) and re-inserts their distributions.
 

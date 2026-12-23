@@ -28,15 +28,15 @@ Task `02_llm_subject_extraction` (LLM suggestions for records without subjects) 
 | `REORGANISATION_PLAN.md` | History: how soil-vocabs/tasks was laid out (paths in it are the old ones) | – | – |
 
 Order: **04 → 06 → 07**. Task 07 uses the outputs of 04 and 06. Tasks 01, 03 and 05 are analyses.
-Run SoilVoc **after** the cleaning steps 12–15. `record_soilvoc` rows are deleted together with their record (`ON DELETE CASCADE`), so a later dedup run removes links. Rerun 22–29 after it.
+Run SoilVoc **after** the cleaning steps 13–16. `record_soilvoc` rows are deleted together with their record (`ON DELETE CASCADE`), so a later dedup run removes links. Rerun 25–32 after it.
 
 ## Run
 
 From the repo root (paths are absolute through `paths.py`, so the working directory does not matter for the defaults):
 
 ```bash
-python Pipeline/run_pipeline.py --run --stage soilvoc            # steps 22-31; DB writers (26, 27, 30) are skipped
-python Pipeline/run_pipeline.py --run --live --only 24 25 28     # the writes (asks for the DB name)
+python Pipeline/run_pipeline.py --run --stage soilvoc            # steps 23-32; DB writers (27, 28, 31) are skipped
+python Pipeline/run_pipeline.py --run --live --only 27 28 31     # the writes (asks for the DB name)
 MSP_READ_ONLY=1 python Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/load_record_soilvoc.py   # check only: stops at the first write
 ```
 
@@ -48,28 +48,28 @@ MSP_READ_ONLY=1 python Augmentation/SoilVoc/07_populate_soilvoc_db/scripts/load_
 
 | Script | Purpose | Input | Output | DB |
 |---|---|---|---|---|
-| `soilvoc_levels.py <ttl> <out.csv>` (step 22) | BFS from the 17 top concepts in label order; first parent reached = tree parent. 1,215 concepts in levels 1–8, 249 detached lab procedure codes, 131 multi-parent | `vocab/SoilVoc.ttl` | `outputs/soilvoc_keywords_by_level.csv` | none |
-| `soilvoc_json.py <levels.csv> <out.json>` (step 23) | The tree with children, descendants and other parents. Step 31 checks the DB against it | levels CSV | `outputs/soilvoc_hierarchy.json` | none |
+| `soilvoc_levels.py <ttl> <out.csv>` (step 23) | BFS from the 17 top concepts in label order; first parent reached = tree parent. 1,215 concepts in levels 1–8, 249 detached lab procedure codes, 131 multi-parent | `vocab/SoilVoc.ttl` | `outputs/soilvoc_keywords_by_level.csv` | none |
+| `soilvoc_json.py <levels.csv> <out.json>` (step 24) | The tree with children, descendants and other parents. Step 32 checks the DB against it | levels CSV | `outputs/soilvoc_hierarchy.json` | none |
 | `soilvoc_mermaid.py <levels.csv> <out.md>` | 32 Mermaid diagrams of the hierarchy | levels CSV | `outputs/soilvoc_hierarchy.md` | none |
 
 ### 06_keyword_cleaning (reads the DB, writes CSV)
 
 | Script | Purpose | Input | Output | DB |
 |---|---|---|---|---|
-| `clean_subjects.py --db 1` (step 24) | Cleans every subject label (case, punctuation, plurals, UK/US spelling, translation, separators, brackets, category labels) and matches it to SoilVoc, including terms *inside* longer keywords. Status per subject: soilvoc, partial, noise, … | `validate.subjects`, `validate.record_subject`, `validate.records`; `curation/*.csv`, `translated_labels.json`; task 04 levels CSV; task 01 matching code; `vocab/uk2us.py` | `outputs/subjects_cleaned.csv`, `outputs/record_soilvoc.csv` (a CSV, not the DB table), `outputs/report.md` | **SELECT only** (`readonly=True` session) |
-| `review_inside_keywords.py` (step 25) | Rule-based verdict for each "SoilVoc term inside a longer keyword" pair: same / narrower / wrong / unclear (866 pairs) | `outputs/subjects_cleaned.csv` | `curation/inside_keyword_review.csv` (regenerated from the rules in the script) | none |
+| `clean_subjects.py --db 1` (step 25) | Cleans every subject label (case, punctuation, plurals, UK/US spelling, translation, separators, brackets, category labels) and matches it to SoilVoc, including terms *inside* longer keywords. Status per subject: soilvoc, partial, noise, … | `validate.subjects`, `validate.record_subject`, `validate.records`; `curation/*.csv`, `translated_labels.json`; task 04 levels CSV; task 01 matching code; `vocab/uk2us.py` | `outputs/subjects_cleaned.csv`, `outputs/record_soilvoc.csv` (a CSV, not the DB table), `outputs/report.md` | **SELECT only** (`readonly=True` session) |
+| `review_inside_keywords.py` (step 26) | Rule-based verdict for each "SoilVoc term inside a longer keyword" pair: same / narrower / wrong / unclear (866 pairs) | `outputs/subjects_cleaned.csv` | `curation/inside_keyword_review.csv` (regenerated from the rules in the script) | none |
 | `soilvoc_terms_in_db.py` | Lists the SoilVoc terms used by records (487) and the DB keywords mapped to them (1,063) | task 04 levels CSV, task 05 `soilvoc_levels_with_db.csv` | `outputs/soilvoc_terms_in_db.csv`, `outputs/soilvoc_keywords_in_db.csv` | none |
 
 ### 07_populate_soilvoc_db (writes stage)
 
 | Script | Purpose | Input | Output | DB operation |
 |---|---|---|---|---|
-| `create_soilvoc_tables.py` (step 26) | Runs `scripts/sql/create_soilvoc_tables.sql` in one transaction. Idempotent | SQL file | tables | **DDL on `validate`**: renames old `soilvoc_types` → `soilvoc`; CREATE `soilvoc`, `record_soilvoc` IF NOT EXISTS; **DROP** the old array-shaped `record_soilvoc` (only if it has a `codes` column) and **DROP** `subject_soilvoc` |
-| `load_soilvoc.py` (step 27) | Loads every `skos:Concept` with name, alt labels, level and tree parent (same BFS as step 22). Checks the level histogram and the 1,464 total first | `vocab/SoilVoc.ttl` | `outputs/multi_parent_concepts.csv` | **INSERT `validate.soilvoc` ON CONFLICT (id) DO UPDATE**, then UPDATE `parent_id`. No TRUNCATE |
-| `build_soilvoc_links.py` (step 28) | Turns the cleaned subjects into subject → concept links with a link type (exact, synonym, translation, mapped, variant, broader, inside) and lists the noise subjects. Applies `keep`/`drop` verdicts from `outputs/review_sheet.csv` if it has any | `06/outputs/subjects_cleaned.csv`, `curation/inside_keyword_review.csv`, `validate.subjects`, `validate.record_subject` | `outputs/dry_run_links.csv`, `outputs/noise_subjects.csv` | SELECT only (record counts) |
-| `build_record_soilvoc.py` (step 29) | Expands the links to one row per (record, concept): the strongest link type wins, accepted beats pending | `outputs/dry_run_links.csv`, `validate.record_subject`, `validate.soilvoc` | `outputs/dry_run_record_soilvoc.csv` | SELECT only (`readonly=True`) |
-| `load_record_soilvoc.py` (step 30) | One transaction, rolled back on any error: refuses any DB but `msp-kh-stage`; checks every `soilvoc_id` and `record_id` exists; then writes | `outputs/dry_run_record_soilvoc.csv`, `outputs/noise_subjects.csv` | backup table | **CREATE `validate.subjects_pre_soilvoc_backup_<ts>`**; **DELETE all `validate.record_soilvoc`** + INSERT the new rows (`run_id` = this run); UPDATE `validate.subjects.vocabulary_name` (reset 'SoilVoc'/'noise', then 'noise' for the list). Never touches `label` or `uri` |
-| `check_soilvoc_vs_json.py` (step 31) | Compares names, levels, parents, children, descendants, multi-parent and detached codes in the DB with the task 04 JSON. Last result: no mismatches | `04/outputs/soilvoc_hierarchy.json`, `validate.soilvoc` | console | SELECT only (`readonly=True`) |
+| `create_soilvoc_tables.py` (step 27) | Runs `scripts/sql/create_soilvoc_tables.sql` in one transaction. Idempotent | SQL file | tables | **DDL on `validate`**: renames old `soilvoc_types` → `soilvoc`; CREATE `soilvoc`, `record_soilvoc` IF NOT EXISTS; **DROP** the old array-shaped `record_soilvoc` (only if it has a `codes` column) and **DROP** `subject_soilvoc` |
+| `load_soilvoc.py` (step 28) | Loads every `skos:Concept` with name, alt labels, level and tree parent (same BFS as step 23). Checks the level histogram and the 1,464 total first | `vocab/SoilVoc.ttl` | `outputs/multi_parent_concepts.csv` | **INSERT `validate.soilvoc` ON CONFLICT (id) DO UPDATE**, then UPDATE `parent_id`. No TRUNCATE |
+| `build_soilvoc_links.py` (step 29) | Turns the cleaned subjects into subject → concept links with a link type (exact, synonym, translation, mapped, variant, broader, inside) and lists the noise subjects. Applies `keep`/`drop` verdicts from `outputs/review_sheet.csv` if it has any | `06/outputs/subjects_cleaned.csv`, `curation/inside_keyword_review.csv`, `validate.subjects`, `validate.record_subject` | `outputs/dry_run_links.csv`, `outputs/noise_subjects.csv` | SELECT only (record counts) |
+| `build_record_soilvoc.py` (step 30) | Expands the links to one row per (record, concept): the strongest link type wins, accepted beats pending | `outputs/dry_run_links.csv`, `validate.record_subject`, `validate.soilvoc` | `outputs/dry_run_record_soilvoc.csv` | SELECT only (`readonly=True`) |
+| `load_record_soilvoc.py` (step 31) | One transaction, rolled back on any error: refuses any DB but `msp-kh-stage`; checks every `soilvoc_id` and `record_id` exists; then writes | `outputs/dry_run_record_soilvoc.csv`, `outputs/noise_subjects.csv` | backup table | **CREATE `validate.subjects_pre_soilvoc_backup_<ts>`**; **DELETE all `validate.record_soilvoc`** + INSERT the new rows (`run_id` = this run); UPDATE `validate.subjects.vocabulary_name` (reset 'SoilVoc'/'noise', then 'noise' for the list). Never touches `label` or `uri` |
+| `check_soilvoc_vs_json.py` (step 32) | Compares names, levels, parents, children, descendants, multi-parent and detached codes in the DB with the task 04 JSON. Last result: no mismatches | `04/outputs/soilvoc_hierarchy.json`, `validate.soilvoc` | console | SELECT only (`readonly=True`) |
 | `make_review_sheet.py` | Lists the doubtful links (257) for a person to decide `keep`/`drop` | `outputs/dry_run_links.csv`, `06/outputs/subjects_cleaned.csv` | `outputs/review_sheet.csv` | none. **Not in the runner:** it overwrites `review_sheet.csv`, so it would erase filled-in verdicts. Run it by hand, before anyone fills the sheet |
 | `sql/create_soilvoc_tables_metadata.sql` | The same two tables, empty, in `metadata` (stage `metadata` is Alembic-managed: add them to a migration) | – | – | DDL on `metadata` (run by hand) |
 
@@ -91,12 +91,12 @@ All DB reads above use `set_session(readonly=True)`.
 
 ## Notes
 
-- **Migration:** `Migration/migrate_validate_to_metadata.py` (step 43) does **not** copy `soilvoc` or `record_soilvoc`. Stage `metadata` has 543 / 18,587 rows from an earlier load. Add both tables to the migration's tier lists first (`soilvoc` with the parents, `record_soilvoc` with the children).
-- **Two subject cleaners:** `Augmentation/Cleanning-Scripts/clean_stage_subjects.py` (step 12) **changes** `validate.subjects`. `06/clean_subjects.py` only writes CSVs and leaves labels alone. Step 24 reads what step 12 left.
+- **Migration:** `Migration/migrate_validate_to_metadata.py` (step 46) does **not** copy `soilvoc` or `record_soilvoc`. Stage `metadata` has 543 / 18,587 rows from an earlier load. Add both tables to the migration's tier lists first (`soilvoc` with the parents, `record_soilvoc` with the children).
+- **Two subject cleaners:** `Augmentation/Cleanning-Scripts/clean_stage_subjects.py` (step 13) **changes** `validate.subjects`. `06/clean_subjects.py` only writes CSVs and leaves labels alone. Step 25 reads what step 13 left.
 - **Reports:** scripts that write a `report.md` (01, 03, 06) put it in `outputs/`. The copy in `docs/` is the committed one, so copy it over after a rerun.
 - **Open (from task 07):** the review of `review_sheet.csv`, doubtful direct matches (biomass, immissionen, …), API and harvest integration.
 
 
 ## Stage-only guard
 
-`create_soilvoc_tables.py` (step 26) and `load_soilvoc.py` (step 27) refuse to run when `DB_NAME` is not `msp-kh-stage` (`common.db.require_stage`), as `load_record_soilvoc.py` (step 30) already did. To rehearse on another database on purpose, set `MSP_ALLOW_NON_STAGE=1`. Tested in `tests/unit/test_stage_guard.py`.
+`create_soilvoc_tables.py` (step 27) and `load_soilvoc.py` (step 28) refuse to run when `DB_NAME` is not `msp-kh-stage` (`common.db.require_stage`), as `load_record_soilvoc.py` (step 31) already did. To rehearse on another database on purpose, set `MSP_ALLOW_NON_STAGE=1`. Tested in `tests/unit/test_stage_guard.py`.

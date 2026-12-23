@@ -185,7 +185,7 @@ footer { color: var(--muted); font-size: 13px; }
   <header>
     <div class="eyebrow">Clean_MissionSoil-Data · Augmentation/Resource_Types</div>
     <h1>Resource Type Resolution Data Flow</h1>
-    <p>How <code>validate.records.resource_type</code> gets corrected. Six scripts compare the MSP database against the SoilWise OGC catalogue, let the DOI registries break the tie, then write the answer back. Steps 15&ndash;17 and 42 touch only files in <code>data/</code>; only steps 18 and 19 write to the database.</p>
+    <p>How <code>validate.records.resource_type</code> gets corrected. Six scripts compare the MSP database against the SoilWise OGC catalogue, let the DOI registries break the tie, then write the answer back. Steps 17&ndash;20 touch only files in <code>data/</code>; only steps 21 and 22 write to the database.</p>
     <div class="layers">
       <span class="chip k-file"><span>msp-kh-dev.json</span></span><span class="arrow">&rarr;</span>
       <span class="chip k-file"><span>msp_type_mismatches.csv</span></span><span class="arrow">&rarr;</span>
@@ -197,7 +197,7 @@ footer { color: var(--muted); font-size: 13px; }
   <section>
     <div class="section-head">
       <h2>Overview</h2>
-      <p>The whole resource-type flow. Steps 15&ndash;17 build the mismatch list, step 42 asks the DOI registries which side is right, and steps 18&ndash;19 write the decision back. The notebook and the script are two routes through the same step.</p>
+      <p>The whole resource-type flow. Steps 17&ndash;19 build the mismatch list, step 20 asks the DOI registries which side is right, and steps 21&ndash;22 write the decision back. The notebook and the script are two routes through the same step.</p>
     </div>
     <div class="legend" aria-label="Legend">
       <span><span class="chip k-ext">source</span> External source</span>
@@ -450,7 +450,7 @@ draw();
     </div>
   </section>
 
-  <footer>Built from <code>Augmentation/Resource_Types/</code> on 2026-11-20. Step numbers match <code>Pipeline/run_pipeline.py</code>, where the DOI resolver is registered as <b>step 42</b> because it must run between 17 and 18. Counts from a real run: 33,566 MSP records · 36,148 OGC features · 1,988 mismatches · 52 of the first 100 rows carried a DOI.</footer>
+  <footer>Built from <code>Augmentation/Resource_Types/</code> on 2026-11-20. Step numbers match <code>Pipeline/run_pipeline.py</code> (renumbered 2026-12-18; the DOI resolver, then registered as step 42, now runs in order as step 20). Counts from a real run: 33,566 MSP records · 36,148 OGC features · 1,988 mismatches · 52 of the first 100 rows carried a DOI.</footer>
 </div>
 
 <script>
@@ -463,50 +463,50 @@ const F = (n) => ({ k: "file", n });
 const STAGES = [
   { id: "fetch", name: "Fetch", hint: "OGC catalogue and the MSP export into data/" },
   { id: "compare", name: "Compare", hint: "match MSP records to OGC features, list the type mismatches" },
-  { id: "resolve", name: "Registry check", hint: "Crossref / DataCite decide which side is right (step 42)" },
+  { id: "resolve", name: "Registry check", hint: "Crossref / DataCite decide which side is right (step 20)" },
   { id: "apply", name: "Apply", hint: "write the decision back to validate.records" },
 ];
 
 const STEPS = [
-  { n: 15, stage: "fetch", script: "fetch_soilwise_records.py", folder: "Augmentation/Resource_Types/",
+  { n: 17, stage: "fetch", script: "fetch_soilwise_records.py", folder: "Augmentation/Resource_Types/",
     does: "Downloads OGC API Features records for every resource type in common/config.py, 50 per page with a short delay.",
     reads: [E("SoilWise OGC API")], writes: [F("data/<Type>_records.json")],
     flags: ["50 per page", "no DB"] },
 
-  { n: 16, stage: "fetch", script: "fetch_msp_kh_records.py", folder: "Augmentation/Resource_Types/",
+  { n: 18, stage: "fetch", script: "fetch_msp_kh_records.py", folder: "Augmentation/Resource_Types/",
     does: "Exports identifier, title, abstract and resource_type of every record: the MSP side of the comparison.",
     reads: [V("validate.records")], writes: [F("data/msp-kh-dev.json")],
     flags: ["read-only on the DB"],
     warn: "Verified on msp-kh-stage: 33,566 records exported." },
 
-  { n: 17, stage: "compare", script: "compare_msp_vs_ogc_types.py", folder: "Augmentation/Resource_Types/",
+  { n: 19, stage: "compare", script: "compare_msp_vs_ogc_types.py", folder: "Augmentation/Resource_Types/",
     does: "Matches each MSP record to an OGC feature (identifier → link href → validated title) and writes only the rows where the two types differ.",
     reads: [F("data/msp-kh-dev.json"), F("data/OGC_records.json")],
     writes: [F("data/msp_type_mismatches.csv")],
     flags: ["files only", "no DB"],
-    warn: "OGC_records.json is NOT produced by step 15: it came from notebook 01 in the original repo. Rebuilt from the same OGC API on 2026-11-20 (36,148 features) → 1,988 mismatches." },
+    warn: "OGC_records.json is NOT produced by step 17: it came from notebook 01 in the original repo. Rebuilt from the same OGC API on 2026-11-20 (36,148 features) → 1,988 mismatches." },
 
-  { n: 42, stage: "resolve", script: "resolve_types_from_doi_registries.py", folder: "Augmentation/Resource_Types/",
+  { n: 20, stage: "resolve", script: "resolve_types_from_doi_registries.py", folder: "Augmentation/Resource_Types/",
     does: "Script version of notebook 05. Extracts the DOI from each mismatch, asks Crossref then DataCite for the registered type, maps both sides to a common class, and sets correct_side to msp, ogc, neither or unresolved.",
     reads: [F("data/msp_type_mismatches.csv"), E("Crossref / DataCite")],
     writes: [F("data/msp_type_mismatches_with_correct_type.csv"), F("data/registry_cache.json")],
     flags: ["--limit", "--email", "--workers", "--infile", "--outfile", "--cache", "no DB"],
-    warn: "Run_pipeline lists it as step 42 because it must run between 17 and 18. Answers are cached in data/registry_cache.json, and entries that previously returned none are retried on every run." },
+    warn: "Runs as step 20, between the compare (19) and the writers (21, 22). Answers are cached in data/registry_cache.json, and entries that previously returned none are retried on every run." },
 
-  { n: 42, stage: "resolve", script: "05_doi_registry_type_resolution.ipynb", folder: "Augmentation/Resource_Types/notebooks/",
+  { n: 20, stage: "resolve", script: "05_doi_registry_type_resolution.ipynb", folder: "Augmentation/Resource_Types/notebooks/",
     does: "The notebook the script came from. Cell 2 is a single-record step-by-step inspector that prints every stage of the lookup; cell 4 is the batch resolver; cell 6 is a stale copy of the CLI script.",
     reads: [F("data/msp_type_mismatches.csv"), E("Crossref / DataCite")],
     writes: [F("data/msp_type_mismatches_with_correct_type.csv"), F("data/registry_cache.json")],
     flags: ["cells 2 + 4", "LIMIT = None", "shares the cache with the script"],
     warn: "Cell 6 cannot compile: DOI_RE uses unescaped quotes inside a raw string, so it dies with SyntaxError before argparse ever runs. Cell 4 still hardcodes EMAIL = you@example.org and LIMIT = None." },
 
-  { n: 18, stage: "apply", script: "update_resource_types_from_ogc.py", folder: "Augmentation/Resource_Types/",
+  { n: 21, stage: "apply", script: "update_resource_types_from_ogc.py", folder: "Augmentation/Resource_Types/",
     does: "For mismatches where the DOI registries confirm the OGC type is right, sets that type in validate.records. Matching is strictly 1-to-1 on identifier.",
     reads: [F("data/msp_type_mismatches_with_correct_type.csv"), V("validate.records")],
     writes: [V("validate.records"), V("validate.records_backup_<timestamp>")],
     flags: ["dry run by default", "--execute", "--no-backup", "--schema"] },
 
-  { n: 19, stage: "apply", script: "resolve_neither_and_unresolved.py", folder: "Augmentation/Resource_Types/",
+  { n: 22, stage: "apply", script: "resolve_neither_and_unresolved.py", folder: "Augmentation/Resource_Types/",
     does: "Rule-based types for the leftovers: registry types mapped to the MSP vocabulary, Zenodo Text resolved by genre, EU portal deliverables mapped to Report.",
     reads: [F("data/msp_type_mismatches_with_correct_type.csv"), V("validate.records")],
     writes: [V("validate.records"), V("validate.records_backup_<timestamp>"), F("data/msp_type_mismatches_fully_resolved.csv")],

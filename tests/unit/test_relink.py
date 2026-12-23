@@ -1,4 +1,4 @@
-"""RL1 to RL8: step 44 matching logic (old record id -> new record id). No database."""
+"""RL1 to RL8: step 47 matching logic (old record id -> new record id). No database."""
 import importlib.util
 
 import pytest

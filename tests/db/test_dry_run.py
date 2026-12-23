@@ -37,7 +37,7 @@ def test_x1_read_only_session_refuses_insert(pg, pg_env, monkeypatch):
 def test_d44_to_d48_clean_stage_dry_run_changes_nothing(seeded, sandbox, offline_env):
     pg, pg_env, sb = seeded, offline_env, sandbox
     before = snapshot(pg)
-    r = run_runner(sandbox, pg_env, "--only", "14", "15", "12", "13")
+    r = run_runner(sandbox, pg_env, "--only", "15", "16", "13", "14")
     out = r.stdout + r.stderr
     assert r.returncode == 0, out[-2000:]
 
@@ -55,12 +55,12 @@ def test_d44_to_d48_clean_stage_dry_run_changes_nothing(seeded, sandbox, offline
     total, ok, skipped, failed = map(int, m.groups())
     assert total == ok + skipped + failed == 4 and failed == 0
 
-    assert len(json.loads((sb / "data/detected_duplicates_for_review.json").read_text())) == 10                    # D48 step 14 produced step 15's input
+    assert len(json.loads((sb / "data/detected_duplicates_for_review.json").read_text())) == 10                    # D48 step 15 produced step 16's input
     assert "(session read-only)" in text
 
 
 def test_dry_run_is_read_only_by_default_and_opt_out_is_visible(seeded, sandbox, offline_env):
-    r = run_runner(sandbox, offline_env, "--only", "12")
+    r = run_runner(sandbox, offline_env, "--only", "13")
     assert "(session read-only)" in newest(sandbox, "report_*_dry.md").read_text(), r.stdout[-500:]
-    r = run_runner(sandbox, offline_env, "--only", "12", "--no-read-only")
+    r = run_runner(sandbox, offline_env, "--only", "13", "--no-read-only")
     assert "(session read-only)" not in newest(sandbox, "report_*_dry.md").read_text()

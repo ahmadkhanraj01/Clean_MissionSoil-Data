@@ -102,12 +102,12 @@ Dependencies: `psycopg2`, `python-dotenv`, `ftfy` (6.x).
 
 ### Just the HTML tags in title / abstract
 
-If the only problem is markup such as `<b>`, `<sub>`, `<jats:p>`, `<scp>`, `<jats:styled-content>`, use the focused pass instead of the full v4 cleanup. In the pipeline it runs as **sub-step 34b** (backfill), right after step 34, and it is added automatically whenever step 34 is selected (`--no-34b` skips it); like 34 it only writes the review CSV:
+If the only problem is markup such as `<b>`, `<sub>`, `<jats:p>`, `<scp>`, `<jats:styled-content>`, use the focused pass instead of the full v4 cleanup. In the pipeline it runs as **step 36** (backfill; sub-step 34b until 2026-12-18), right after step 35, and it is added automatically whenever step 35 is selected (`--no-36` skips it); like 34 it only writes the review CSV:
 
 ```bash
 # pipeline: read-only pass, writes the review CSV
-python Pipeline/run_pipeline.py --run --only 34      # 34b runs with it; add --no-34b to skip
-python Pipeline/run_pipeline.py --run --only 34b --limit 500
+python Pipeline/run_pipeline.py --run --only 35      # 36 runs with it; add --no-36 to skip
+python Pipeline/run_pipeline.py --run --only 36 --limit 500
 
 # or run the script directly
 # read-only scan -> reviewable before/after CSV
@@ -198,8 +198,8 @@ superseded by this folder. Full write-up: `../docs/cleanup/cleanup_scripts_revie
 5. **`clean_json_list` guards against non-object JSON**, and dropping an empty-string
    placeholder now counts as a change instead of being silently discarded.
 6. **Sub/superscripts are joined in the full pass too.** `strip_html` used to
-   replace every tag with a space, so step 34 emitted `N 2 O` / `CO 2` while
-   `verify_diff` compared with `clean_html_only` (`N2O` / `CO2`). That made step 36
+   replace every tag with a space, so step 35 emitted `N 2 O` / `CO 2` while
+   `verify_diff` compared with `clean_html_only` (`N2O` / `CO2`). That made step 38 (then 36)
    report 928 rows of false "text loss". Both paths now use the same sentinel
    logic, and a regression test covers `clean_plain_text`.
 

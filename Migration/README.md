@@ -24,7 +24,7 @@ On `msp-kh-stage` the schema is managed by Alembic (`validate.alembic_version`) 
 
 ---
 
-## `migrate_validate_to_metadata.py` (pipeline step 43)
+## `migrate_validate_to_metadata.py` (pipeline step 46)
 
 **Purpose:** publishes `validate` as `metadata`. Rewritten on 2026-11-20: the old version dropped `metadata` and copied a fixed list of 16 tables, which on stage/dev would have destroyed the tables that only `metadata` (or only the later pipeline steps) holds.
 
@@ -52,15 +52,17 @@ Needs `pg_dump` on the PATH and the right to rename/create schemas. `--source` /
 
 **Tested on a throwaway PostgreSQL 14** with a small `validate` (including `soilvoc`, `record_soilvoc`, `record_crossborder`) and a legacy `metadata` with landcover and event rows. The dry run left no trace; `--commit` produced the new `metadata`, kept the old data in the backup schema, left `validate` unchanged, and kept all events (one with its record link set to NULL). **Not yet run on dev or stage.** Before the first real run, do a dry run there (it needs a user that may rename and create schemas) and read the comparison table.
 
-**Record ids change on a rebuild.** Step 43 carries the metadata-only rows by record id, so after a rebuild (new ids) it drops every landcover/landuse row and sets `recommendation_events.record_id` to NULL. Step 44 (below) relinks them.
+**Record ids change on a rebuild.** Step 46 carries the metadata-only rows by record id, so after a rebuild (new ids) it drops every landcover/landuse row and sets `recommendation_events.record_id` to NULL. Step 47 (below) relinks them.
+
+**Land cover / land use are no longer metadata-only (2026-12-18).** Step 45 (`Augmentation/LandClass/classify_land.py`) fills `validate.record_landcover`, `record_landuse` and both type lists before this step: it carries the `metadata` labels over by identifier and classifies the rest. Those tables are then not empty in `validate`, so this step copies them like any other table and does not carry the old rows over.
 
 Things to know on dev (2026-11-20): `metadata` there is an older dataset (33,566 records, against 38,211 in `validate`), and it holds `record_landcover` (14,842), `record_landuse` (14,419), the type tables and `recommendation_events` (1,004), all empty in `validate`. These are carried over, minus rows whose record is not in `validate`; the old schema stays in the backup.
 
 ---
 
-## `relink_metadata_links.py` (pipeline step 44)
+## `relink_metadata_links.py` (pipeline step 47)
 
-**Purpose:** after step 43, links `record_landcover`, `record_landuse` and `recommendation_events` to the **new** record ids. A rebuild gives every record a new id; step 43 copies these metadata-only rows by id, so it drops them (land tables) or sets their `record_id` to NULL (events). First needed on dev on 2026-12-17: 0 of 14,842 landcover rows survived step 43.
+**Purpose:** after step 46, links `record_landcover`, `record_landuse` and `recommendation_events` to the **new** record ids. A rebuild gives every record a new id; step 46 copies these metadata-only rows by id, so it drops them (land tables) or sets their `record_id` to NULL (events). First needed on dev on 2026-12-17: 0 of 14,842 landcover rows survived step 46 (then numbered 43). With step 45 in place, this step's land part only covers records step 45 left without a row.
 
 One transaction, reading the newest `metadata_backup_*` schema (or `--backup`):
 1. Old record id → identifier from the backup's `records`, then its `records_backup_*` snapshots (the first one found wins).

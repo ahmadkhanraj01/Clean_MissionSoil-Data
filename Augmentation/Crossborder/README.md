@@ -1,6 +1,6 @@
 # Crossborder
 
-For each record in `validate.records` with a `spatial` value (a WKT bounding box), works out which of the **45 European countries** in `countries.geojson` the box covers, and flags it as cross-border when it covers more than one. Pipeline **step 40** (stage `spatial`).
+For each record in `validate.records` with a `spatial` value (a WKT bounding box), works out which of the **45 European countries** in `countries.geojson` the box covers, and flags it as cross-border when it covers more than one. Pipeline **step 44** (stage `spatial`).
 
 This folder is a copy of `K2X/polygons` (2026-11-20); the original folder was not changed. The design, counting rule, results and checks are in [`PLAN_crossborder_spatial.md`](PLAN_crossborder_spatial.md), copied unchanged. Where that plan says `polygons/…`, read `Augmentation/Crossborder/…`.
 
@@ -19,7 +19,7 @@ This folder is a copy of `K2X/polygons` (2026-11-20); the original folder was no
 python Augmentation/Crossborder/compute_crossborder.py --dry-run               # read only, prints the counts
 python Augmentation/Crossborder/compute_crossborder.py --dry-run --csv out.csv # + per-record CSV
 python Augmentation/Crossborder/compute_crossborder.py                         # live: create/upsert/verify
-python Pipeline/run_pipeline.py --run --only 40                                # same dry run, through the runner
+python Pipeline/run_pipeline.py --run --only 44                                # same dry run, through the runner
 ```
 
 Options: `--scope` (default `europe45`), `--iou 0.80`, `--share 0.10`, `--inside 0.80`, `--floor 0`, `--countries-file`, `--csv`, `--dry-run`.
@@ -37,6 +37,6 @@ Rows have `ON DELETE CASCADE` to `validate.records`, so the step runs after clea
 
 ## Notes
 
-- `metadata.record_crossborder` exists on stage (4,010 rows) but is not written by this script. The migration (step 43) does not copy this table yet, see `Migration/README.md`.
+- `metadata.record_crossborder` exists on stage (4,010 rows) but is not written by this script. The migration (step 46) does not copy this table yet, see `Migration/README.md`.
 - `msp-kh-dev` has no `record_crossborder` table. A live run there creates it.
 - Known limitations (microstates, regional boxes spilling over borders, wrong boxes at the source) are listed in §6 of the plan.

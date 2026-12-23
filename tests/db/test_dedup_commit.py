@@ -1,4 +1,4 @@
-"""X10 and LG7: step 15 with a real commit re-points every link and leaves no orphans (seeded throwaway database)."""
+"""X10 and LG7: step 16 with a real commit re-points every link and leaves no orphans (seeded throwaway database)."""
 import json
 import subprocess
 import sys

@@ -50,9 +50,9 @@ def test_list_mode_never_prompts_or_runs(runner, monkeypatch, tmp_path):
     assert runner.main() == 0 and prompts == [] and ran == []
 
 
-@pytest.mark.parametrize("n,flag", [(19, "--outfile"), (34, "--out-prefix"), (38, "--out")])
+@pytest.mark.parametrize("n,flag", [(20, "--outfile"), (35, "--out-prefix"), (36, "--out-prefix"), (40, "--out")])
 def test_x8_limit_run_writes_to_a_separate_folder(runner, n, flag):
-    base = [sys.executable, "script.py"] + (["--out-prefix", "full/messy_cleanup", "--force"] if n == 34 else [])
+    base = [sys.executable, "script.py"] + (["--out-prefix", "full/messy_cleanup", "--force"] if n in (35, 36) else [])
     cmd = runner.limited_cmd(n, base, 50)
     assert cmd[cmd.index("--limit") + 1] == "50"
     target = cmd[cmd.index(flag) + 1]
@@ -65,23 +65,43 @@ def test_x8_step_8_has_no_output_file_to_redirect(runner):
     assert cmd == ["py", "s.py", "--limit", "10"]
 
 
-def test_x11_step_34b_runs_automatically_with_step_34(runner):
-    nums = [str(s[0]) for s in runner.select_steps(runner.STEPS, only=["34"])]
-    assert nums == ["34", "34b"]
-    assert nums[-1] == "34b"
+def test_x11_step_36_runs_automatically_with_step_35(runner):
+    nums = [str(s[0]) for s in runner.select_steps(runner.STEPS, only=["35"])]
+    assert nums == ["35", "36"]
 
 
-def test_x12_step_34b_can_be_switched_off(runner):
-    nums = [str(s[0]) for s in runner.select_steps(runner.STEPS, only=["34"], auto_34b=False)]
-    assert nums == ["34"]
+def test_x12_step_36_can_be_switched_off(runner):
+    nums = [str(s[0]) for s in runner.select_steps(runner.STEPS, only=["35"], auto_36=False)]
+    assert nums == ["35"]
 
 
-def test_x13_full_run_keeps_exactly_one_34b_after_34(runner):
+def test_x13_full_run_keeps_exactly_one_36_after_35(runner):
     nums = [str(s[0]) for s in runner.select_steps(runner.STEPS)]
-    assert nums.count("34b") == 1
-    assert nums[nums.index("34") + 1] == "34b"
+    assert nums.count("36") == 1
+    assert nums[nums.index("35") + 1] == "36"
 
 
-def test_x14_34b_is_not_added_by_unrelated_selections(runner):
-    assert "34b" not in [str(s[0]) for s in runner.select_steps(runner.STEPS, only=["35", "36"])]
-    assert "34b" not in [str(s[0]) for s in runner.select_steps(runner.STEPS, stage="clean")]
+def test_x14_36_is_not_added_by_unrelated_selections(runner):
+    assert [str(s[0]) for s in runner.select_steps(runner.STEPS, only=["37", "38"])] == ["37", "38"]
+    assert "36" not in [str(s[0]) for s in runner.select_steps(runner.STEPS, stage="clean")]
+
+
+def test_x15_step_45_runs_after_crossborder_and_before_the_migration(runner):
+    nums = [s[0] for s in runner.STEPS]
+    by_n = {s[0]: s for s in runner.STEPS}
+    assert nums.index(44) < nums.index(45) < nums.index(46)
+    assert by_n[44][1] == "spatial" and by_n[46][1] == "migrate"
+    assert by_n[45][1] == "landclass" and by_n[45][2] == "Augmentation/LandClass/classify_land.py"
+    assert by_n[45][3] == [] and by_n[45][4] == ["--commit"]          # dry run by default, --commit when live
+    assert 45 not in runner.WRITE_DRYRUN_STEPS                       # its dry run only SELECTs
+
+
+def test_x16_step_9_completes_dois_after_the_abstracts_and_before_harmonizing(runner):
+    nums = [s[0] for s in runner.STEPS]
+    by_n = {s[0]: s for s in runner.STEPS}
+    assert nums.index(8) < nums.index(9) < nums.index(10)
+    assert by_n[9][1] == "augment" and by_n[9][2] == "Augmentation/Enrichment/complete_doi_metadata.py"
+    assert by_n[10][1] == by_n[11][1] == "harmonize"
+    assert by_n[9][3] == [] and by_n[9][4] == ["--commit"]            # dry run by default, --commit when live
+    assert 9 in runner.LIMIT_STEPS and 9 not in runner.WRITE_DRYRUN_STEPS
+    assert runner.limited_cmd(9, ["py", "s.py"], 10) == ["py", "s.py", "--limit", "10"]   # no output file to move

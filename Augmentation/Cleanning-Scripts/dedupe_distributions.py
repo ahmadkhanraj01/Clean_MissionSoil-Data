@@ -9,8 +9,8 @@ name and format. The oldest row of each group is kept (created_at, then id). Row
 share a URL but differ in name or format (e.g. "TIFF" and "WWW:URL" for one link) are
 kept: they are different descriptions of the link.
 
-Where the duplicates came from: steps 9-11 inserted every link again on each rerun, and
-step 10 inserted a record's links once per harvest item. Those inserts now skip links a
+Where the duplicates came from: steps 10-12 inserted every link again on each rerun, and
+step 11 inserted a record's links once per harvest item. Those inserts now skip links a
 record already has (common/distributions.py), so this only needs to run once per database.
 
 Safety
@@ -18,7 +18,7 @@ Safety
   - --apply writes every row it deletes to data/distributions_dedup_backup_<ts>.csv first
     (undo: --restore <csv> --apply), deletes in one transaction, then checks that no
     (record, url, name, format) group lost its last row and no duplicates are left.
-  - No table is created, so the migration (step 43) has nothing extra to copy.
+  - No table is created, so the migration (step 46) has nothing extra to copy.
 
 Usage
   python Augmentation/Cleanning-Scripts/dedupe_distributions.py            # dry run

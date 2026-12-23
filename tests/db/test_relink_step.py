@@ -1,6 +1,6 @@
-"""RL20 to RL25: step 44 (Migration/relink_metadata_links.py) on the throwaway database.
+"""RL20 to RL25: step 47 (Migration/relink_metadata_links.py) on the throwaway database.
 
-The test builds its own small `metadata` and `metadata_backup_<ts>` schemas: the state step 43 leaves
+The test builds its own small `metadata` and `metadata_backup_<ts>` schemas: the state step 46 leaves
 behind when the records got new ids. Synthetic rows only.
 """
 import subprocess
@@ -46,7 +46,7 @@ def setup_state(pg):
     cur.execute(f"""INSERT INTO {BK}.records VALUES
         ('{OLD_A}', 'seed-relink-a'), ('{OLD_B}', 'https://doi.org/10.9/Relink.B'),
         ('{OLD_C}', 'seed-relink-gone'), ('{OLD_D}', 'seed-relink-d')""")
-    # an older snapshot that only knows record E (step 43 never had it in metadata.records)
+    # an older snapshot that only knows record E (step 46 never had it in metadata.records)
     cur.execute(f"CREATE TABLE {BK}.records_backup_20260101_000000 (id uuid, identifier text)")
     cur.execute(f"INSERT INTO {BK}.records_backup_20260101_000000 VALUES ('{OLD_E}', 'seed-relink-e')")
     cur.execute(f"""INSERT INTO metadata.records VALUES
@@ -56,7 +56,7 @@ def setup_state(pg):
         cur.execute(f"""INSERT INTO {BK}.{t} (record_id, codes, probabilities, n_labels, run_id) VALUES
             ('{OLD_A}', '{{A1}}', '{{0.9}}', 1, 'r1'), ('{OLD_B}', '{{B1}}', '{{0.8}}', 1, 'r1'),
             ('{OLD_C}', '{{C1}}', '{{0.7}}', 1, 'r1'), ('{OLD_D}', '{{D1}}', '{{0.6}}', 1, 'r1')""")
-        # step 43 already carried D (its id still exists)
+        # step 46 already carried D (its id still exists)
         cur.execute(f"INSERT INTO metadata.{t} SELECT * FROM {BK}.{t} WHERE record_id = '{OLD_D}'")
     # E's link only exists in the snapshot-era backup data
     cur.execute(f"ALTER TABLE {BK}.record_landcover DROP CONSTRAINT record_landcover_record_id_fkey")
@@ -65,7 +65,7 @@ def setup_state(pg):
     cur.execute(f"""INSERT INTO {BK}.recommendation_events (id, visitor_id, event_type, record_id) VALUES
         ('{EV1}', '{EV1}', 'click', '{OLD_A}'), ('{EV2}', '{EV2}', 'click', '{OLD_C}'),
         ('{EV3}', '{EV3}', 'search', NULL),       ('{EV4}', '{EV4}', 'click', '{OLD_B}')""")
-    # step 43 carried EV1..EV3 with the gone reference set to NULL; EV4 is missing from metadata entirely
+    # step 46 carried EV1..EV3 with the gone reference set to NULL; EV4 is missing from metadata entirely
     cur.execute(f"""INSERT INTO metadata.recommendation_events (id, visitor_id, event_type, record_id)
                     SELECT id, visitor_id, event_type, NULL FROM {BK}.recommendation_events WHERE id <> '{EV4}'""")
     conn.close()

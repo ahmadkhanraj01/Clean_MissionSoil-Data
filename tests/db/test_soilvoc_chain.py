@@ -1,10 +1,10 @@
-"""SoilVoc 25 to 31 on the seeded throwaway database, with the real stage-only writers allowed on purpose.
+"""SoilVoc 25 to 32 on the seeded throwaway database, with the real stage-only writers allowed on purpose.
 
-Steps 26 and 27 have no dry-run mode, so the full dry run skips them and 29 and 31 fail there. Here they run for real,
+Steps 27 and 28 have no dry-run mode, so the full dry run skips them and 29 and 31 fail there. Here they run for real,
 but only in the disposable database (MSP_ALLOW_NON_STAGE=1 is the documented override of the stage guard).
 
 The seed has three subjects that match real concepts in SoilVoc.ttl (two direct, one inside a longer keyword), so
-steps 25, 28 and 29 build real rows instead of an empty file, and step 31 has real data to check.
+steps 26, 29 and 30 build real rows instead of an empty file, and step 32 has real data to check.
 """
 import csv
 import subprocess
@@ -38,7 +38,7 @@ def test_soilvoc_clean_review_build_links_and_check_do_real_work(seeded, sandbox
     assert r.returncode == 0, r.stdout[-800:] + r.stderr[-800:]
     assert q(seeded, "SELECT count(*) FROM validate.soilvoc")[0][0] > 1000          # the real SoilVoc.ttl concepts
 
-    # Step 24: clean the seeded subjects and find the real concepts.
+    # Step 25: clean the seeded subjects and find the real concepts.
     r = step(sandbox, env, f"{SV06}/clean_subjects.py", "--db", "1")
     assert r.returncode == 0, r.stdout[-800:] + r.stderr[-800:]
     cleaned = rows(sandbox / "Augmentation/SoilVoc/06_keyword_cleaning/outputs/subjects_cleaned.csv")
@@ -47,7 +47,7 @@ def test_soilvoc_clean_review_build_links_and_check_do_real_work(seeded, sandbox
     assert by_label["soil health"]["status"] == "soilvoc"
     assert by_label["sustainable soil management practices"]["status"] == "soilvoc-partial"
 
-    # Step 25: the review of terms found inside a longer keyword now has rows.
+    # Step 26: the review of terms found inside a longer keyword now has rows.
     r = step(sandbox, env, f"{SV06}/review_inside_keywords.py")
     assert r.returncode == 0, r.stdout[-800:] + r.stderr[-800:]
     review = rows(sandbox / "Augmentation/SoilVoc/curation/inside_keyword_review.csv")
@@ -63,7 +63,7 @@ def test_soilvoc_clean_review_build_links_and_check_do_real_work(seeded, sandbox
     assert {x["original_label"] for x in links} >= {
         "soil erosion", "soil health", "sustainable soil management practices"}
 
-    # Step 29: the record-level file is built from those links, not empty.
+    # Step 30: the record-level file is built from those links, not empty.
     r = step(sandbox, env, f"{SV}/build_record_soilvoc.py")
     assert r.returncode == 0, r.stdout[-800:] + r.stderr[-800:]
     records = rows(sandbox / T07 / "dry_run_record_soilvoc.csv")
@@ -77,11 +77,11 @@ def test_soilvoc_clean_review_build_links_and_check_do_real_work(seeded, sandbox
     }
     assert {x["link_type"] for x in records} == {"exact", "inside"}
 
-    # Step 31: the real vocabulary in the database matches the hierarchy JSON.
+    # Step 32: the real vocabulary in the database matches the hierarchy JSON.
     r = step(sandbox, env, f"{SV}/check_soilvoc_vs_json.py")
     assert r.returncode == 0, r.stdout[-800:] + r.stderr[-800:]
     assert "MISMATCHES: none" in r.stdout
-    assert q(seeded, "SELECT count(*) FROM validate.record_soilvoc")[0][0] == 0     # step 30 (the writer) was not run
+    assert q(seeded, "SELECT count(*) FROM validate.record_soilvoc")[0][0] == 0     # step 31 (the writer) was not run
 
 
 def test_guard_blocks_the_writers_without_the_override(seeded, sandbox, offline_env):

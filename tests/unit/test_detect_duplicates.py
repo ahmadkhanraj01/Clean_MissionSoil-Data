@@ -107,7 +107,7 @@ def test_dd12_output_has_the_keys_the_dedup_script_reads(dd):
 
 
 def test_dd13_main_reads_records_and_writes_both_files(dd, monkeypatch, tmp_path):
-    """The CLI entry point: one query, then the JSON step 15 reads and the review CSV."""
+    """The CLI entry point: one query, then the JSON step 16 reads and the review CSV."""
     row = ("1", "10.1234/dup", "A soil title long enough to group", "a", "Publication", None,
            None, "English", None, dt.date(2020, 1, 1), 2, ["s"])
     row2 = ("2", "https://doi.org/10.1234/DUP.v2", "A soil title long enough to group", "b",

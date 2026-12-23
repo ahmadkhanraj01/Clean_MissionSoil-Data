@@ -4,17 +4,17 @@ Cleans the harmonized `validate` layer before it is migrated to `metadata`. Run 
 
 | Step | Script | Changes | Default mode |
 |---|---|---|---|
-| 12 | `clean_stage_subjects.py` | `validate.subjects`, `validate.record_subject` | dry run (`--commit` to apply) |
-| 13 | `clean_record_languages.py` | `validate.records.language` | dry run (`--commit` to apply) |
-| 14 | `detect_duplicates.py` | nothing in the DB; writes `data/detected_duplicates_for_review.json` / `.csv` | read-only |
-| 15 | `clean_and_deduplicate_kh_dev.py` | `validate.records` + all junctions + distributions | **writes** (`--dry-run` to test) |
+| 13 | `clean_stage_subjects.py` | `validate.subjects`, `validate.record_subject` | dry run (`--commit` to apply) |
+| 14 | `clean_record_languages.py` | `validate.records.language` | dry run (`--commit` to apply) |
+| 15 | `detect_duplicates.py` | nothing in the DB; writes `data/detected_duplicates_for_review.json` / `.csv` | read-only |
+| 16 | `clean_and_deduplicate_kh_dev.py` | `validate.records` + all junctions + distributions | **writes** (`--dry-run` to test) |
 | – | `dedupe_distributions.py` | `validate.distributions` (duplicate rows) | dry run (`--apply` to delete); one-off, not in the runner |
 
 `Language Column Data Cleanup .md` is the original SQL write-up that `clean_record_languages.py` is built from.
 
 ---
 
-## `clean_stage_subjects.py` (step 12)
+## `clean_stage_subjects.py` (step 13)
 
 **Purpose:** standardises the keyword taxonomy. Each subject label goes through `common/text_cleaning.clean_keyword_text`:
 - drops pure numbers, dates, URLs and meaningless 2-letter tokens (scientific ones like `pH` and `Zn` are kept)
@@ -45,7 +45,7 @@ Verified read-only on `msp-kh-stage`: 19,282 subjects and 102,270 links, net cha
 
 ---
 
-## `clean_record_languages.py` (step 13)
+## `clean_record_languages.py` (step 14)
 
 **Purpose:** gives `records.language` one standard form, as a full English name.
 1. **Normalise:** codes and spellings become names (`en`/`eng`/`enc` → `English`, `fr`/`fra` → `French`, `deu` → `German`, `und` → `Undetermined`, …). Values that are already full names are **kept**. NULL, `''`, `'null'`, hashes and URLs become `'Unknown'`.
@@ -71,18 +71,18 @@ Nothing in the repo produces `language_recovered.csv`; it has to be supplied.
 
 ---
 
-## `detect_duplicates.py` (step 14)
+## `detect_duplicates.py` (step 15)
 
-Finds duplicate records and writes the review file that step 15 reads. **Read-only on the database**; it writes `data/detected_duplicates_for_review.json` and a `.csv` copy for people.
+Finds duplicate records and writes the review file that step 16 reads. **Read-only on the database**; it writes `data/detected_duplicates_for_review.json` and a `.csv` copy for people.
 
 | Rule | Groups records that have |
 |---|---|
 | R1 same DOI | the same DOI after removing case, the `doi.org/` prefix and a `.v2` / `/v3` version suffix |
 | R2 same work | the same normalised title (25+ characters), the same `resource_type` and the same publication year, **unless** every record in the group has a different DOI (that is a series, e.g. Zenodo datasets) |
 
-Never grouped by title alone: Practice Abstract, Project, Service, Output Management Plan, Event and Best Practices are skipped in R2, because equal titles are normal there. The winner is the record with a DOI, then the most linked rows, then the longest abstract. Result on stage (2026-12-02): 36 groups, 37 records to merge away (31 by R2, 5 by R1). Look at the CSV before running step 15 with `--commit`.
+Never grouped by title alone: Practice Abstract, Project, Service, Output Management Plan, Event and Best Practices are skipped in R2, because equal titles are normal there. The winner is the record with a DOI, then the most linked rows, then the longest abstract. Result on stage (2026-12-02): 36 groups, 37 records to merge away (31 by R2, 5 by R1). Look at the CSV before running step 16 with `--commit`.
 
-## `clean_and_deduplicate_kh_dev.py` (step 15)
+## `clean_and_deduplicate_kh_dev.py` (step 16)
 
 **Purpose:** merges clusters of duplicate records listed in a review file. For each cluster:
 1. The winner gets any fields it lacks from the losers.
@@ -112,14 +112,14 @@ python Augmentation/Cleanning-Scripts/clean_and_deduplicate_kh_dev.py
 
 ## `dedupe_distributions.py` (one-off, not a pipeline step)
 
-**Purpose:** deletes duplicate rows from `validate.distributions`. A row is a duplicate when the same record already has a row with the same `access_url`, `name` and `format`; the oldest row of each group is kept. Rows for the same URL with a different `name` or `format` (e.g. `TIFF` and `WWW:URL`, or step 40's `landing page` next to the harvester's own row) are kept.
+**Purpose:** deletes duplicate rows from `validate.distributions`. A row is a duplicate when the same record already has a row with the same `access_url`, `name` and `format`; the oldest row of each group is kept. Rows for the same URL with a different `name` or `format` (e.g. `TIFF` and `WWW:URL`, or step 42's `landing page` next to the harvester's own row) are kept.
 
-The copies came from the harmonizers (steps 9–11), which inserted every link again on each rerun and once per harvest item. They now skip links a record already has (`common/distributions.py`), so this script only needs to run once per database.
+The copies came from the harmonizers (steps 10–12), which inserted every link again on each rerun and once per harvest item. They now skip links a record already has (`common/distributions.py`), so this script only needs to run once per database.
 
 | Direction | Source / table | Operation | Details |
 |---|---|---|---|
 | Input | `validate.distributions` | SELECT | duplicate groups (`row_number()` over record, url, name, format) |
-| Backup | `data/distributions_dedup_backup_<ts>.csv` | write file | every row it deletes. A file, not a table, so the migration (step 43) does not copy it into `metadata` |
+| Backup | `data/distributions_dedup_backup_<ts>.csv` | write file | every row it deletes. A file, not a table, so the migration (step 46) does not copy it into `metadata` |
 | Output | `validate.distributions` | **DELETE** | one transaction; checked afterwards (no group lost its last row, no duplicates left), else rolled back |
 | Undo | `validate.distributions` | INSERT … ON CONFLICT (id) DO NOTHING | `--restore <csv> --apply` |
 
@@ -128,6 +128,6 @@ python Augmentation/Cleanning-Scripts/dedupe_distributions.py            # dry r
 python Augmentation/Cleanning-Scripts/dedupe_distributions.py --apply
 python Augmentation/Cleanning-Scripts/dedupe_distributions.py --restore data/distributions_dedup_backup_<ts>.csv --apply
 ```
-Applied on `mydb` 2026-12-10: 150,130 → 75,556 rows (74,574 deleted). Rerun step 43 afterwards, so `metadata.distributions` gets the clean table.
+Applied on `mydb` 2026-12-10: 150,130 → 75,556 rows (74,574 deleted). Rerun step 46 afterwards, so `metadata.distributions` gets the clean table.
 
 `detect_duplicates.py` keeps its logic in `find_groups(records)`, which takes plain dicts and needs no database. Tests: `tests/unit/test_detect_duplicates.py`.

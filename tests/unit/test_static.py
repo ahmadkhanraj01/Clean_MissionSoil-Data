@@ -13,7 +13,7 @@ import pytest
 from tests.conftest import CODE_DIRS, ROOT
 
 pytestmark = pytest.mark.static
-STAGES = {"harvest", "augment", "harmonize", "clean", "types", "soilvoc", "backfill", "spatial", "migrate"}
+STAGES = {"harvest", "augment", "harmonize", "clean", "types", "soilvoc", "backfill", "spatial", "landclass", "migrate"}
 
 
 def _py_files():
@@ -31,11 +31,9 @@ def test_s1_all_python_files_compile(tmp_path):
     assert not bad, "\n".join(bad)
 
 
-def test_s2_step_numbers_are_1_to_44_with_substep_34b(runner):
+def test_s2_step_numbers_are_1_to_46_in_order(runner):
     nums = [s[0] for s in runner.STEPS]
-    assert [n for n in nums if isinstance(n, int)] == list(range(1, 45))
-    assert len(nums) == len(set(nums))
-    assert nums.index("34b") == nums.index(34) + 1
+    assert nums == list(range(1, 48))
 
 
 def test_s3_every_step_script_exists(runner):
@@ -88,8 +86,6 @@ def _ranges(text):
 def test_s7_readme_stage_ranges_match_steps(runner, doc):
     want = {}
     for n, stage, *_ in runner.STEPS:
-        if not isinstance(n, int):      # sub-steps (34b) stay inside their parent's range
-            continue
         lo, hi = want.get(stage, (n, n))
         want[stage] = (min(lo, n), max(hi, n))
     got = {k: v for k, v in _ranges((ROOT / doc).read_text(encoding="utf-8")).items() if k in STAGES}
@@ -99,8 +95,8 @@ def test_s7_readme_stage_ranges_match_steps(runner, doc):
 def test_s8_dfd_has_every_step_and_script_parses():
     html = (ROOT / "pipeline_dfd.html").read_text(encoding="utf-8")
     nums = sorted(int(n) for n in re.findall(r"\{\s*n:\s*(\d+)\s*,", html))
-    assert nums == list(range(0, 45)), nums
-    assert re.search(r'\{\s*n:\s*"34b"\s*,', html), "DFD is missing sub-step 34b"
+    assert nums == list(range(0, 48)), nums
+    assert not re.search(r'\{\s*n:\s*"', html), "DFD has a step number that is not a plain integer"
     node = shutil.which("node")
     if not node:
         pytest.skip("node not installed")

@@ -17,6 +17,15 @@ Usage:
 
   # Show the browser window (for debugging selectors):
   python harvest_eufarmbook_contributions.py --no-headless
+
+  # Repair the creation date of contributions already in harvest.items (no browser; dry run
+  # unless --commit). Before 2026-12-18 "Oct 31, 2023" was split at the comma and only "Oct 31"
+  # was stored, so the harmonizer found no date for any EU-FarmBook contribution.
+  python harvest_eufarmbook_contributions.py --fix-dates [--commit]
+
+Creation date: from the contribution API's "creationDate" (ISO), else the page's CREATED ON text
+parsed as a date; stored as YYYY-MM-DD in resultobject.dateCreated and the `date` column, which
+the harmonizer (step 11) uses as publication_date.
 """
 
 # --- Clean_MissionSoil-Data bootstrap: repo root on sys.path, .env loaded by common.db ---
@@ -29,11 +38,12 @@ from common.db import DATA_DIR, get_connection, db_config  # noqa: E402,F401  (l
 import sys, os, time, re, json, argparse, hashlib, requests
 from pathlib import Path
 from datetime import datetime
+from typing import Optional
 from common.database import dbInit
 from psycopg2.extras import execute_values
 
 
-BASE_URL = "https://eufarmbook.eu"
+BASE_URL = os.environ.get("EUFARMBOOK_BASE_URL", "https://eufarmbook.eu")   # a local server in tests
 CONTRIB_LINK_RE = re.compile(r"/en/contributions/([a-f0-9]{16,})")
 PROJECT_LINK_RE = re.compile(r"/en/projects/([a-f0-9]{16,})")
 
@@ -46,8 +56,70 @@ INSERT_SQL = """
     VALUES %s
     ON CONFLICT (hash) DO UPDATE SET
         resultobject = EXCLUDED.resultobject,
-        resulttype   = EXCLUDED.resulttype
+        resulttype   = EXCLUDED.resulttype,
+        date         = COALESCE(EXCLUDED.date, harvest.items.date)
 """
+# `date` was not updated on conflict before 2026-12-18, so a re-harvest kept the old "Oct 31"
+# there, and the harmonizer takes publication_date from it.
+
+# the page-level tags describe the contribution itself; "creationDate" also appears for the related
+# contributions listed further down the page (the contribution's own comes first)
+_DATE_IN_API = (re.compile(r'article:published_time\\?"\s*,\s*\\?"content\\?"\s*:\s*\\?"(\d{4}-\d{2}-\d{2})'),
+                re.compile(r'datePublished\\?"\s*:\s*\\?"(\d{4}-\d{2}-\d{2})'),
+                re.compile(r'creationDate\\?"\s*:\s*\\?"\$?D?(\d{4}-\d{2}-\d{2})'))
+_DATE_FORMATS = ("%b %d %Y", "%B %d %Y", "%d %b %Y", "%d %B %Y", "%Y-%m-%d", "%d/%m/%Y", "%d.%m.%Y")
+
+
+def api_creation_date(api_text: str) -> Optional[str]:
+    """The contribution's date from /api/contributions/<id>, a Next.js page (escaped JSON inside), as
+    YYYY-MM-DD: its article:published_time meta tag, else its JSON-LD datePublished, else the first
+    creationDate (the contribution's own). All three are the CREATED ON date of the page."""
+    for rx in _DATE_IN_API:
+        m = rx.search(api_text or "")
+        if m:
+            return m.group(1)
+    return None
+
+
+def same_day(stored: Optional[str], iso: str) -> bool:
+    """Does the date found agree with what was stored before ("Oct 31" -> 10-31)? True when the stored
+    text has no month and day to compare."""
+    s = re.sub(r"[,\s]+", " ", str(stored or "")).strip()
+    for fmt in ("%b %d", "%B %d", "%d %b", "%d %B"):
+        try:
+            d = datetime.strptime(s, fmt)
+        except ValueError:
+            continue
+        return iso[5:] == f"{d.month:02d}-{d.day:02d}"
+    return True
+
+
+def parse_created_on(text) -> Optional[str]:
+    """The page's CREATED ON value ("Oct 31, 2023", "31 October 2023", "2023-10-31") as YYYY-MM-DD.
+    None when there is no year: "Oct 31" alone is not a date."""
+    if isinstance(text, list):
+        text = " ".join(str(x) for x in text)
+    s = re.sub(r"[,\s]+", " ", str(text or "")).strip()
+    s = re.sub(r"^(\d{4}-\d{2}-\d{2})T.*$", r"\1", s)
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(s, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            pass
+    return None
+
+
+def fetch_api_text(contrib_id: str, timeout: int = 10) -> str:
+    """The contribution API answer ('' on failure). Plain HTTP: this endpoint has no bot check. It answers
+    HTTP 404 with the contribution's full page (checked 2026-12-18), so the body is read whatever the
+    status: before, `if api_resp.ok` meant neither the file link nor the date was ever taken from it."""
+    try:
+        r = requests.get(f"{BASE_URL}/api/contributions/{contrib_id}", headers={"User-Agent": "Mozilla/5.0"},
+                         timeout=timeout)
+        return r.text if contrib_id in r.text else ""
+    except requests.exceptions.RequestException as e:
+        print(f"    API call failed for {contrib_id}: {e}")
+        return ""
 
 
 def to_schema_org(contrib: dict) -> dict:
@@ -186,7 +258,7 @@ def scrape_eufarmbook_contributions(projects, max_projects=None, headless=True):
             time.sleep(0.8)
         return False
 
-    def values_after_label(soup, label):
+    def values_after_label(soup, label, split=True):
         """Find a label like 'AUTHORS' / 'PURPOSE' by visible text and
         return ALL following values as a list. Handles both cases:
         - multiple separate tagged elements (like Keywords)
@@ -200,6 +272,8 @@ def scrape_eufarmbook_contributions(projects, max_projects=None, headless=True):
         if not container:
             return []
         raw_values = [v.strip() for v in container.stripped_strings if v.strip()]
+        if not split:                       # a date: "Oct 31, 2023" is one value, not two
+            return raw_values
         # split any comma-separated entries into individual values
         values = []
         for v in raw_values:
@@ -310,22 +384,13 @@ def scrape_eufarmbook_contributions(projects, max_projects=None, headless=True):
 
                     contrib_id = link.rstrip('/').split('/')[-1]
 
-                    # Get file URL directly from the REST API
+                    # Get file URL (and the creation date) directly from the REST API
                     file_type_link = None
-                    try:
-                        api_resp = requests.get(
-                            f"{BASE_URL}/api/contributions/{contrib_id}",
-                            headers={"User-Agent": "Mozilla/5.0"},
-                            timeout=10
-                        )
-                        if api_resp.ok:
-                            api_text = api_resp.text
-                            # extract files[].src S3 URL from Next.js escaped JSON
-                            src_matches = re.findall(r'https://ugent-dict-farmbook[^ "\\]+', api_text)
-                            if src_matches:
-                                file_type_link = src_matches[0]
-                    except Exception as api_err:
-                        print(f"    API call failed for {contrib_id}: {api_err}")
+                    api_text = fetch_api_text(contrib_id)
+                    # extract files[].src S3 URL from Next.js escaped JSON
+                    src_matches = re.findall(r'https://ugent-dict-farmbook[^ "\\]+', api_text)
+                    if src_matches:
+                        file_type_link = src_matches[0]
 
                     h1 = soup.find("h1")
                     title = h1.get_text(strip=True) if h1 else None
@@ -366,7 +431,9 @@ def scrape_eufarmbook_contributions(projects, max_projects=None, headless=True):
 
                     location = text_after_label(soup, "LOCATION")
                     language = text_after_label(soup, "ORIGIN LANGUAGE")
-                    creation_date = text_after_label(soup, "CREATED ON")
+                    created_on = values_after_label(soup, "CREATED ON", split=False)
+                    creation_date = (api_creation_date(api_text) or parse_created_on(created_on)
+                                     or (" ".join(created_on) or None))
                     authors = values_after_label(soup, "AUTHORS")
                     purpose = values_after_label(soup, "PURPOSE")
 
@@ -452,6 +519,49 @@ def scrape_eufarmbook_contributions(projects, max_projects=None, headless=True):
     return total
 
 
+def fix_dates(commit: bool) -> int:
+    """Repair dateCreated / date of contributions already in harvest.items from the API, without a
+    browser. Only rows whose date does not start with a year; nothing else is changed."""
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""SELECT hash, identifier, date, resultobject FROM harvest.items
+                   WHERE source = %s AND resulttype = 'schema.org' AND coalesce(date, '') !~ '^[0-9]{4}'
+                   ORDER BY identifier""", (SOURCE_NAME,))
+    rows = cur.fetchall()
+    conn.rollback()
+    conn.close()                                # no transaction held open during the HTTP requests
+    print(f"{len(rows)} {SOURCE_NAME} items without a usable date")
+    updates, missed, disagree = [], [], []
+    for i, (h, ident, old, robj) in enumerate(rows, 1):
+        new = api_creation_date(fetch_api_text(ident, timeout=30))
+        time.sleep(float(os.environ.get("EUFARMBOOK_PACE", "1.0")))
+        if not new:
+            missed.append(ident)
+            continue
+        if not same_day(old, new):              # not the date the page showed before: leave it
+            disagree.append(f"{ident} ({old!r} vs {new})")
+            continue
+        obj = json.loads(robj) if isinstance(robj, str) else (robj or {})
+        obj["dateCreated"] = new
+        updates.append((h, new, json.dumps(obj, ensure_ascii=False)))
+        if i <= 5 or i % 25 == 0:
+            print(f"  [{i}/{len(rows)}] {ident}: {old!r} -> {new}")
+    print(f"Dates found: {len(updates)}; not found: {len(missed)}" + (f" ({', '.join(missed[:5])} ...)" if missed else ""))
+    if disagree:
+        print(f"Left out, month/day differ from the stored value: {len(disagree)}: {'; '.join(disagree[:5])}")
+    if not commit:
+        print("DRY RUN: nothing written. Use --fix-dates --commit to apply.")
+        return 0
+    conn = get_connection()
+    cur = conn.cursor()
+    execute_values(cur, """UPDATE harvest.items h SET date = u.d, resultobject = u.robj
+                           FROM (VALUES %s) AS u(hash, d, robj) WHERE h.hash = u.hash""", updates, page_size=500)
+    conn.commit()
+    conn.close()
+    print(f"COMMITTED: {len(updates)} items updated.")
+    return 0
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Scrape EU-FarmBook contributions and insert directly into harvest.items (no JSON).")
@@ -459,7 +569,13 @@ if __name__ == "__main__":
                         help="Max number of projects to scrape (for testing)")
     parser.add_argument("--no-headless", dest="headless", action="store_false", default=True,
                         help="Show the browser window (useful for debugging selectors)")
+    parser.add_argument("--fix-dates", action="store_true",
+                        help="Only repair the creation date of contributions already in harvest.items, from the API "
+                             "(no browser). Dry run unless --commit")
+    parser.add_argument("--commit", action="store_true", help="With --fix-dates: write")
     args = parser.parse_args()
+    if args.fix_dates:
+        sys.exit(fix_dates(args.commit))
 
     projects = load_projects_from_db()
     if not projects:

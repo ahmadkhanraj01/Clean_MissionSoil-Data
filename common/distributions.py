@@ -1,7 +1,7 @@
 """One way to add rows to validate.distributions without creating duplicates.
 
 A distribution is a duplicate when the same record already has a row with the same
-access_url, name and format. Rerunning the harmonizers (steps 9, 10, 11) used to insert
+access_url, name and format. Rerunning the harmonizers (steps 10, 11, 12) used to insert
 every link again, and a record harvested from two items got its links twice; by 2026-12-10
 half of validate.distributions on mydb was copies.
 

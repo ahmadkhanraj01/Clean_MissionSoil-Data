@@ -1,4 +1,4 @@
-"""BF32 to BF41: steps 32 to 41 do real work on the seed's dirty rows.
+"""BF32 to BF41: backfill steps 33 to 43 (36 has its own tests) do real work on the seed's dirty rows.
 
 Every step runs in a sandbox copy of the repo against the throwaway database. The assertions look at the
 CSV rows and counts the step produced, not just at exit code 0.
@@ -41,12 +41,12 @@ def rows(path):
 
 
 def test_bf32_to_41_each_step_produces_real_rows(seeded, sandbox, offline_env, local_api):
-    # Step 32: the URL rule self-check runs all 33 cases.
+    # Step 33: the URL rule self-check runs all 33 cases.
     r = run(sandbox, offline_env, f"{BF}/url/test_url_rules.py")
     assert r.returncode == 0, r.stdout + r.stderr
     assert "ok: 31 cases" in r.stdout
 
-    # Step 33: the dirty seed rows are found, with the right issue labels.
+    # Step 34: the dirty seed rows are found, with the right issue labels.
     r = run(sandbox, offline_env, f"{BF}/cleanup/find_messy.py", "--force")
     assert r.returncode == 0, r.stdout[-1000:] + r.stderr[-1000:]
     messy = rows(sandbox / OUT / "scan/messy_records.csv")
@@ -57,7 +57,7 @@ def test_bf32_to_41_each_step_produces_real_rows(seeded, sandbox, offline_env, l
     assert "control_char" in issues["seed-dirty-2"]["abstract"]
     assert "mojibake" in issues["seed-dirty-3"]["title"]
 
-    # Step 34: the dry-run diff has one row per change, including the dirty seed rows.
+    # Step 35: the dry-run diff has one row per change, including the dirty seed rows.
     prefix = sandbox / OUT / "dryrun/messy_cleanup"
     r = run(sandbox, offline_env, f"{BF}/cleanup/dry_run.py", "--out-prefix", str(prefix), "--force")
     assert r.returncode == 0, r.stdout[-1000:] + r.stderr[-1000:]
@@ -67,7 +67,7 @@ def test_bf32_to_41_each_step_produces_real_rows(seeded, sandbox, offline_env, l
     assert {"seed-dirty-1", "seed-dirty-2", "seed-dirty-3"} <= {x["identifier"] for x in flat}
     assert any(x["field"] == "abstract" and "<b>" in x["before"] and "<b>" not in x["after"] for x in flat)
 
-    # Step 35: analyse writes a typed row per change and a summary.
+    # Step 37: analyse writes a typed row per change and a summary.
     flat_path = prefix.with_name(prefix.name + "_before_after.csv")
     r = run(sandbox, offline_env, f"{BF}/cleanup/analyse_diff.py", str(flat_path))
     assert r.returncode == 0, r.stdout[-1000:] + r.stderr[-1000:]
@@ -76,18 +76,18 @@ def test_bf32_to_41_each_step_produces_real_rows(seeded, sandbox, offline_env, l
     assert len(typed) == len(flat) and summary
     assert any(x["change_types"] for x in typed)
 
-    # Step 36: verify checks the same rows and passes on the seed.
+    # Step 38: verify checks the same rows and passes on the seed.
     r = run(sandbox, offline_env, f"{BF}/cleanup/verify_diff.py", str(flat_path))
     assert r.returncode == 0, r.stdout[-1000:] + r.stderr[-1000:]
     assert f"rows checked: {len(flat)}" in r.stdout and "RESULT: PASS" in r.stdout
 
-    # Step 37: only the placeholder abstract (seed-abs-na) is a target; dry run writes nothing.
+    # Step 39: only the placeholder abstract (seed-abs-na) is a target; dry run writes nothing.
     r = run(sandbox, offline_env, f"{BF}/abstracts/fill_abstract_from_title.py", "--placeholders", PH)
     assert r.returncode == 0, r.stdout[-1000:] + r.stderr[-1000:]
     assert "targets: 1" in r.stdout and "seed-abs-na" in r.stdout and "Dry run" in r.stdout
     assert q(seeded, "SELECT abstract FROM validate.records WHERE identifier='seed-abs-na'")[0][0] == "NA"
 
-    # Step 38: a seeded OpenAIRE candidate is found through the recorded local reply.
+    # Step 40: a seeded OpenAIRE candidate is found through the recorded local reply.
     title = "Synthetic openaire title for the URL test"
     execute(seeded, """INSERT INTO validate.records (id, identifier, title, abstract, resource_type, language,
                  publication_date, url, raw_metadata, approval_status)
@@ -103,7 +103,7 @@ def test_bf32_to_41_each_step_produces_real_rows(seeded, sandbox, offline_env, l
     found = next(x for x in cand if x["identifier"] == "00000000-0000-0000-0000-000000000099")
     assert found["tier"] == "D" and found["candidate_url"] == "https://doi.org/10.8888/found"
 
-    # Step 39: the preview has one row per record and a DOI gets its doi.org URL.
+    # Step 41: the preview has one row per record and a DOI gets its doi.org URL.
     r = run(sandbox, offline_env, f"{BF}/url/build_url_column.py",
             "--candidates", str(sandbox / OUT / "url/url_candidates_DE.csv"))
     assert r.returncode == 0, r.stdout[-1000:] + r.stderr[-1000:]
@@ -114,7 +114,7 @@ def test_bf32_to_41_each_step_produces_real_rows(seeded, sandbox, offline_env, l
     assert by_ident["10.5555/r1.0"] == "https://doi.org/10.5555/r1.0"
     assert "PASS" in r.stdout
 
-    # Step 40: with one record URL and no distribution for it, the dry run counts one insert; --apply writes it.
+    # Step 42: with one record URL and no distribution for it, the dry run counts one insert; --apply writes it.
     execute(seeded, "UPDATE validate.records SET url=%s WHERE identifier=%s",
       "https://doi.org/10.5555/r1.1", "10.5555/r1.1")
     before = q(seeded, "SELECT count(*) FROM validate.distributions")[0][0]
@@ -130,7 +130,7 @@ def test_bf32_to_41_each_step_produces_real_rows(seeded, sandbox, offline_env, l
     assert len(inserted) == 1 and len(rows(inserted[0])) == 1
     assert q(seeded, "SELECT count(*) FROM validate.distributions")[0][0] == before + 1
 
-    # Step 41: the structural compare writes both CSVs and covers every record.
+    # Step 43: the structural compare writes both CSVs and covers every record.
     r = run(sandbox, offline_env, f"{BF}/url/compare_url_accessurl.py")
     assert r.returncode == 0, r.stdout[-1000:] + r.stderr[-1000:]
     per_record = rows(sandbox / OUT / "url/url_vs_dist_per_record.csv")
@@ -138,5 +138,5 @@ def test_bf32_to_41_each_step_produces_real_rows(seeded, sandbox, offline_env, l
     assert len(per_record) == total and per_url
     by_ident = {x["identifier"]: x for x in per_record}
     assert by_ident["seed-dirty-1"]["category"] == "neither"
-    # The record given a URL in step 40 and a distribution here has both sides equal.
+    # The record given a URL in step 42 and a distribution here has both sides equal.
     assert by_ident["10.5555/r1.1"]["category"] == "sets_equal"

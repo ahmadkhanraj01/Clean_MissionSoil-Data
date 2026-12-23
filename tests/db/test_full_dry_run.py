@@ -1,4 +1,4 @@
-"""D1 to D47 on the seed database: one full dry run of all 44 numbered steps + 34b, in a sandbox copy of the repo.
+"""D1 to D47 on the seed database: one full dry run of all 47 steps, in a sandbox copy of the repo.
 
 * The runner runs against the throwaway PostgreSQL only; external APIs are blocked (dead proxy).
 * The sandbox copy means no real file in data/ or output/ is overwritten.
@@ -15,16 +15,15 @@ from tests.db.conftest import snapshot
 
 pytestmark = pytest.mark.db
 
-SKIPPED = {1, 2, 4, 5, 6, 16, 26, 27, 30}       # no dry-run mode (they would write or call the web)
-READ_ONLY = {3, 9, 21}                           # try a write; the read-only session blocks it (43 and 44 are in WRITE_DRYRUN_STEPS and roll back)
+SKIPPED = {1, 2, 4, 5, 6, 17, 27, 28, 31}       # no dry-run mode (they would write or call the web)
+READ_ONLY = {3, 10, 22}                          # try a write; the read-only session blocks it (46 and 47 are in WRITE_DRYRUN_STEPS and roll back)
 FAILED_WHY = {                                   # documented failures on the seed database
     7: "needs the live Solr API (blocked offline); recorded responses come in a later phase",
-    29: "needs validate.soilvoc, created by skipped steps 26 and 27",
-    31: "needs validate.soilvoc, created by skipped steps 26 and 27",
+    30: "needs validate.soilvoc, created by skipped steps 27 and 28",
+    32: "needs validate.soilvoc, created by skipped steps 27 and 28",
 }
 EXPECTED = {str(n): ("SKIPPED" if n in SKIPPED else "OK (read-only)" if n in READ_ONLY
-                     else "FAILED (exit 1)" if n in FAILED_WHY else "OK") for n in range(1, 45)}
-EXPECTED["34b"] = "OK"
+                     else "FAILED (exit 1)" if n in FAILED_WHY else "OK") for n in range(1, 48)}
 
 
 _CACHE = {}
@@ -64,16 +63,16 @@ def test_d44_d45_nothing_in_the_database_changed(full_run):
 def test_d46_d47_report_status_and_counts(full_run):
     sb = full_run["sandbox"]
     status = json.loads((sb / "Pipeline/logs/status.json").read_text())
-    assert status["finished"] is True and status["done"] == 45      # 44 numbered steps + 34b
+    assert status["finished"] is True and status["done"] == 47
     m = re.search(r"Steps: (\d+) run or listed: \*\*(\d+) OK\*\*, (\d+) skipped, \*\*(\d+) failed", full_run["report"])
     total, ok, skipped, failed = map(int, m.groups())
-    assert total == ok + skipped + failed == 45
+    assert total == ok + skipped + failed == 47
     assert (skipped, failed) == (len(SKIPPED), len(FAILED_WHY)) and full_run["rc"] == 1   # exit 1 because of the documented failures
     assert "(session read-only)" in full_run["report"]
 
 
 def test_seed_duplicates_are_found_exactly(full_run):
-    """Step 14 on the seed: 5 R1 pairs and 5 R2 pairs are found; Zenodo series and Practice Abstracts are not."""
+    """Step 15 on the seed: 5 R1 pairs and 5 R2 pairs are found; Zenodo series and Practice Abstracts are not."""
     groups = json.loads((full_run["sandbox"] / "data/detected_duplicates_for_review.json").read_text())
     rules = sorted(tuple(g["rules"]) for g in groups)
     assert len(groups) == 10
@@ -107,7 +106,7 @@ def test_x2_dry_run_without_read_only_session_still_writes_nothing(seeded, sandb
 
 def test_d49_limit_run_writes_to_limit_folder_and_leaves_full_output_alone(seeded, sandbox, offline_env):
     full = sandbox / "Augmentation/Backfill/output/dryrun/messy_cleanup_before_after.csv"
-    r = subprocess.run([sys.executable, str(sandbox / "Pipeline/run_pipeline.py"), "--run", "--only", "34", "--limit", "50"],
+    r = subprocess.run([sys.executable, str(sandbox / "Pipeline/run_pipeline.py"), "--run", "--only", "35", "--limit", "50"],
                        capture_output=True, text=True, cwd=sandbox, env=offline_env, timeout=300)
     assert r.returncode == 0, r.stdout[-800:]
     assert (sandbox / "Augmentation/Backfill/output/dryrun/_limit_run/messy_cleanup_before_after.csv").exists()

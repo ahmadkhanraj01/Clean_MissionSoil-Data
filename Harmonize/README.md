@@ -17,7 +17,7 @@ All three take `--dry-run`, which runs everything inside a transaction and rolls
 
 ---
 
-## `harmonize_projects_to_validate.py` (pipeline step 9)
+## `harmonize_projects_to_validate.py` (pipeline step 10)
 
 **Purpose:** builds the project side of `validate`.
 - **Step 1:** every distinct acronym in `harvest.projects` becomes a `validate.projects` row.
@@ -43,9 +43,9 @@ Optional: `--host --port --dbname --user --password` (defaults come from `.env`)
 
 ---
 
-## `harmonize_all_to_validate.py` (pipeline step 10)
+## `harmonize_all_to_validate.py` (pipeline step 11)
 
-**Purpose:** the generic harmonizer. It reads **every** `harvest.items` row, source by source, and picks a parser by `resulttype`:
+**Purpose:** the generic harmonizer. It reads **every** `harvest.items` row, source by source, and picks a parser by `resulttype`. For DOI items, OpenAIRE-id items and data.europa.eu datasets, step 9 (the DOI completer, `Augmentation/Enrichment/complete_doi_metadata.py`) has already added a missing `datePublished` and `author` (the registry publisher only goes to `doimetadata`); `parse_schema_org` reads them like any other schema.org key:
 
 | `resulttype` | Parser | Typical sources |
 |---|---|---|
@@ -78,12 +78,13 @@ python Harmonize/harmonize_all_to_validate.py --sync-distributions  # rebuild va
 **Source names:** `harvest.items.source` is mapped to one canonical name before it is looked up or inserted, so `Data.Europa.EU`, `https://data.europa.eu/` and the aliases in `common/source_aliases.json` (typos such as `data.erupa.eu`) all go to the one `data.europa.eu` row. If an unlisted name looks like an existing one (e.g. `data.europe.eu`), the run logs a WARNING and creates it as a new source. Add the variant to `source_aliases.json` if it is the same source. Each record is linked to a source once (`UNIQUE (record_id, source_id)`). Existing variant rows already in `validate.sources` are **not** merged: new links go to the canonically named row.
 
 > **Warnings**
-> - Rerunning without `--missing-only` updates existing records. Their distributions are **not** inserted again (fixed 2026-12-10): steps 9, 10 and 11 add a link only if the record does not already have one with the same `access_url`, `name` and `format` (`common/distributions.py`; test `tests/db/test_distributions.py`). Before that, every rerun, and every second harvest item for the same record, inserted the links again: on `mydb`, 74,574 of 150,130 rows were copies. `Augmentation/Cleanning-Scripts/dedupe_distributions.py` removed them.
+> - Rerunning without `--missing-only` updates existing records. Their distributions are **not** inserted again (fixed 2026-12-10): steps 10, 11 and 12 add a link only if the record does not already have one with the same `access_url`, `name` and `format` (`common/distributions.py`; test `tests/db/test_distributions.py`). Before that, every rerun, and every second harvest item for the same record, inserted the links again: on `mydb`, 74,574 of 150,130 rows were copies. `Augmentation/Cleanning-Scripts/dedupe_distributions.py` removed them.
+> - On a `validate` that was already cleaned, a rerun undoes the later steps: the upsert sets title, abstract, resource_type, language, license, url, spatial, the dates and raw_metadata back to the raw harvest values (language cleaning 14, resource types 17–22, Backfill 33–43), and records the dedup (16) merged away come back. Run steps 13–47 again afterwards. To bring only step 9's new dates and authors into such a database, use `Augmentation/Enrichment/fill_validate_from_doi_completer.py` instead (done on dev 2026-12-18).
 > - `--sync-distributions` empties `validate.distributions` and rebuilds it from `harvest.items` only. That also removes links written by `harmonize_projects_to_validate.py` and `insert_eucap_practices.py`.
 
 ---
 
-## `insert_eucap_practices.py` (pipeline step 11)
+## `insert_eucap_practices.py` (pipeline step 12)
 
 **Purpose:** loads the EU CAP Practice Abstracts JSON (from `Harvesting/EUCAP/`) directly into `validate`: one record per abstract, its URL as a distribution, and a link to its project (matched by acronym or grant number against `validate.projects.name`).
 

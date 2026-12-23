@@ -1,4 +1,4 @@
-"""DS1 to DS5: duplicate distributions (common/distributions.py, step 10 reruns,
+"""DS1 to DS5: duplicate distributions (common/distributions.py, step 11 reruns,
 Augmentation/Cleanning-Scripts/dedupe_distributions.py) on the seeded throwaway database."""
 import json
 import uuid

@@ -80,7 +80,7 @@ def test_n3_full_dry_run_on_a_restored_copy(tmp_path):
                         "--timeout", "600"], capture_output=True, text=True, cwd=sandbox, env=env, timeout=7200)
     report = next((sandbox / "Pipeline/logs").glob("report_*_dry.md")).read_text()
     rows = {int(m[1]): m[2].strip() for m in re.finditer(r"^\| (\d+) \| `[^`]+` \| ([^|]+) \|", report, re.M)}
-    assert sorted(rows) == list(range(1, 44))
+    assert sorted(rows) == list(range(1, 48))
     # 7 is the live Solr step; 29 and 31 need validate.soilvoc, which the skipped 26/27 create.
     failed = {n for n, status in rows.items() if status.startswith("FAILED")}
     assert failed <= {7, 29, 31}, failed

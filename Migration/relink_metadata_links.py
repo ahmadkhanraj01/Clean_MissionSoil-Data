@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-relink_metadata_links.py  (pipeline step 44)
+relink_metadata_links.py  (pipeline step 47)
 --------------------------------------------------------------------------------
-Relinks the metadata-only tables to the new record ids after step 43.
+Relinks the metadata-only tables to the new record ids after step 46.
 
-Why: a rebuild gives the records new ids. Step 43 carries `record_landcover`, `record_landuse`
+Why: a rebuild gives the records new ids. Step 46 carries `record_landcover`, `record_landuse`
 and `recommendation_events` over from the old metadata (now `metadata_backup_<ts>`) by id only,
 so every row of a record whose id changed is dropped (land tables) or loses its link
-(`recommendation_events.record_id` set to NULL).
+(`recommendation_events.record_id` set to NULL). Since 2026-12-18 step 45 fills
+`validate.record_landcover` / `record_landuse` before the migration, so step 46 copies them and
+this step only adds land rows for records step 45 left without one.
 
 What it does, in ONE transaction, with the NEWEST `metadata_backup_*` schema (or --backup):
   1. Old record id -> identifier, from the backup's `records`, then its `records_backup_*`
@@ -37,48 +39,14 @@ if str(_ROOT) not in _sys.path:
 from common.db import get_connection  # noqa: E402  (loads .env)
 # --------------------------------------------------------------------------------------------
 import argparse
-import re
-from collections import Counter, defaultdict
+from collections import Counter
 
 from psycopg2.extras import execute_values
 
+from common.record_keys import build_id_map, norm_key  # noqa: F401  (norm_key: used by tests)
+
 LAND_TABLES = ("record_landcover", "record_landuse")      # one row per record (PRIMARY KEY record_id)
 EVENT_TABLES = ("recommendation_events",)                 # own id; record_id nullable
-
-_DOI_PREFIX = re.compile(r"^(https?://)?(dx\.)?doi\.org/", re.I)
-
-
-def norm_key(identifier: str) -> str:
-    """Identifier key that ignores a DOI URL prefix, case and trailing `.,;`."""
-    s = _DOI_PREFIX.sub("", identifier.strip())
-    return re.sub(r"[.,;]+$", "", s).lower()
-
-
-def build_id_map(old_rows, new_rows):
-    """{old_id: (new_id or None, how)} with how in: same id, exact, normalized, ambiguous, no match.
-
-    old_rows: [(old_id, identifier)] in priority order (the first row of a repeated id wins).
-    new_rows: [(new_id, identifier)] of the new records.
-    """
-    new_ids = {i for i, _ in new_rows}
-    exact = defaultdict(set)
-    by_key = defaultdict(set)
-    for i, ident in new_rows:
-        exact[ident].add(i)
-        by_key[norm_key(ident)].add(i)
-    out = {}
-    for old_id, ident in old_rows:
-        if old_id in out:
-            continue
-        if old_id in new_ids:
-            out[old_id] = (old_id, "same id")
-        elif len(exact.get(ident, ())) == 1:
-            out[old_id] = (next(iter(exact[ident])), "exact")
-        else:
-            hits = by_key.get(norm_key(ident), set())
-            out[old_id] = ((next(iter(hits)), "normalized") if len(hits) == 1
-                           else (None, "ambiguous") if hits else (None, "no match"))
-    return out
 
 
 # ---------------------------------------------------------------------------------- database

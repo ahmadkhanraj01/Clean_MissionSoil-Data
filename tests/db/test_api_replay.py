@@ -2,7 +2,7 @@
 
 The Solr test is end to end: the real harvest_solr_records.py runs in a sandbox copy of the
 repo, writes to the disposable PostgreSQL, and its log counts are checked. The Crossref/DataCite
-tests use the same idea for the URLs of steps 8 and 19. No real data and no live API is used.
+tests use the same idea for the URLs of steps 8 and 20. No real data and no live API is used.
 """
 import subprocess
 import sys

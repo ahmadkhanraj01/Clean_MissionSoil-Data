@@ -157,7 +157,7 @@ def sandbox(tmp_path, pg):
     dst = tmp_path / "repo"
     shutil.copytree(ROOT, dst, ignore=ignore)
     (dst / "data").mkdir(exist_ok=True)
-    fx = ROOT / "tests" / "fixtures" / "data"      # recorded/synthetic inputs of skipped steps 6 and 16
+    fx = ROOT / "tests" / "fixtures" / "data"      # recorded/synthetic inputs of skipped steps 6 and 17
     for f in fx.glob("*.json"):
         shutil.copy(f, dst / "data" / f.name)
     # some SoilVoc scripts read DB_*1 straight from <repo>/.env: give the sandbox one that points at the throwaway database
