@@ -580,3 +580,9 @@ Decisions: cron runs steps 1–45 live every Sunday 01:00 (`validate` only), pub
 - Step 17 now downloads the whole catalogue once, without a type filter, into `OGC_records.json`. The 15 types missed 1,884 of 36,148 records: 495 "Other" and 1,389 without a type. The old file is replaced only by a complete download.
 - `RECORD_TYPES` is removed from `common/config.py`. Old `data/<Type>_records.json` files are not used and can be deleted.
 - Tests: `tests/unit/test_soilwise_fetch.py` (HF1, HF2, OG1 to OG5). No step number changed.
+
+## 18. Update (2026-12-23): the server gets its code from CodeCommit
+
+- Replaces the GitHub part of section 16: the server updates from the branch `Ahmad` on AWS CodeCommit, not from `production` on GitHub.
+- CodeCommit runs no tests, so `git pushall` (`deploy/push_all.sh`) pushes to GitHub, waits until `promote` has moved `production` to that commit, and only then pushes to `Ahmad`.
+- Tests: `tests/unit/test_push_all.py` (PA1 to PA3).

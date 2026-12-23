@@ -30,7 +30,7 @@ jobs:
       # No .env and no database credentials in CI: tests never touch stage or dev.
       - run: python -m pytest -m static
       - name: Check the server script
-        run: bash -n deploy/run_weekly.sh && shellcheck deploy/run_weekly.sh
+        run: for f in deploy/*.sh; do bash -n "$f"; done && shellcheck deploy/*.sh
 
   unit:
     needs: static
@@ -73,7 +73,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libgeos-dev libproj-dev libgdal-dev postgresql-client
       - run: python -m pytest -m db
 
-  # Servers run the branch `production` (deploy/run_weekly.sh), so they only ever get tested commits.
+  # `git pushall` (deploy/push_all.sh) waits for this branch before it pushes to CodeCommit, where the server gets its code.
   promote:
     needs: db
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

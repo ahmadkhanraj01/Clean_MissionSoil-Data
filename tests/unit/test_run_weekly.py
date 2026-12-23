@@ -31,7 +31,7 @@ def git(cwd, *args):
 
 @pytest.fixture
 def server(tmp_path):
-    """(origin repo, server checkout, call): `origin` plays GitHub."""
+    """(origin repo, server checkout, call): `origin` plays CodeCommit."""
     origin, srv = tmp_path / "origin", tmp_path / "srv"
     for d in ("deploy", "Pipeline", "out"):
         (origin / d).mkdir(parents=True)
@@ -41,8 +41,8 @@ def server(tmp_path):
     (origin / "requirements.txt").write_text("a\n")
     (origin / "out/report.csv").write_text("committed\n")
     (origin / ".gitignore").write_text(".env\ndata/\nPipeline/logs/\n")
-    git(origin, "init", "-b", "production"); git(origin, "add", "."); git(origin, "commit", "-m", "one")
-    git(tmp_path, "clone", str(origin), str(srv)); git(srv, "checkout", "--detach", "origin/production")
+    git(origin, "init", "-b", "Ahmad"); git(origin, "add", "."); git(origin, "commit", "-m", "one")
+    git(tmp_path, "clone", str(origin), str(srv)); git(srv, "checkout", "--detach", "origin/Ahmad")
     python = tmp_path / "python"
     python.write_text(PYTHON); python.chmod(0o755)
     (srv / ".env").write_text('PIPELINE_DB="msp-kh-test"\nPIPELINE_AUTO_UPDATE=1\n')
@@ -140,7 +140,7 @@ def test_cw9_unreachable_remote_and_missing_database_are_explained(server):
     (srv / ".env").write_text("PIPELINE_AUTO_UPDATE=1\n")
     assert "PIPELINE_DB is not set" in call()[1]
     origin.rename(origin.with_name("gone"))
-    assert "could not fetch 'production'" in call()[1]
+    assert "could not fetch 'Ahmad'" in call()[1]
 
 
 def test_cw10_only_old_run_logs_are_deleted(server):

@@ -1,19 +1,20 @@
 # Deploy: the weekly run on a server
 
 ```
-push to main → static → unit → db tests → `promote` moves the branch `production` to that commit
-server, Sunday 01:00 (cron) → run_weekly.sh → update from `production` → preflight → live run, steps 1–45
+laptop: git pushall → GitHub `main` → static → unit → db tests → tests passed → CodeCommit `Ahmad`
+server, Sunday 01:00 (cron) → run_weekly.sh → update from CodeCommit `Ahmad` → preflight → live run, steps 1–45
 ```
 
 The server only makes outgoing connections, so it works behind a firewall. Steps 46–47 (publish to `metadata`) are never run by cron.
 
-**Status (2026-12-23):** written and tested, not installed on a server yet. The full dry run and the first live run through `run_weekly.sh` are still to do there.
+**Status (2026-12-23):** installed on the server without cron; a dry run of steps 44–45 passed there. The full dry run and the first live run are still to do.
 
 Contents: [CI/CD](#cicd) · [What one run does](#what-one-run-does) · [When a run failed](#when-a-run-failed) · [Choose the database](#choose-the-database) · [Set up the server](#set-up-the-server) · [Settings](#settings) · [Common problems](#common-problems) · [After a good run](#after-a-good-run) · [Roll back](#roll-back-the-code)
 
 | File | What |
 |---|---|
 | `run_weekly.sh` | what cron calls: lock, update, dependencies, preflight, pipeline, deletes run logs older than 90 days (`PIPELINE_LOG_DAYS`) |
+| `push_all.sh` | `git pushall`, on the development machine: GitHub, wait for the tests, then CodeCommit |
 | `preflight.py` | checks libraries, `.env`, database, Chromium, Mistral key and disk before step 1, and names every problem with its fix |
 | `crontab.example` | the cron line |
 
@@ -22,9 +23,11 @@ Contents: [CI/CD](#cicd) · [What one run does](#what-one-run-does) · [When a r
 | Workflow (`.github/workflows/`) | When | What |
 |---|---|---|
 | `pr.yml` | pull request, push to `main` | `static` → `unit` → `db`, each only if the one before passed; on `main` then `promote` |
-| `pr.yml`, job `promote` | push to `main`, all tests green | moves `production` forward to that commit. A red test means servers keep the previous version |
+| `pr.yml`, job `promote` | push to `main`, all tests green | moves GitHub's branch `production` to that commit. `git pushall` waits for this before it pushes to CodeCommit, so a red test means the server keeps the previous version |
 | `nightly.yml` | every night 02:00 UTC | checks the live APIs (Solr, Crossref, DataCite, OpenAIRE), opens an issue on failure |
 | `release.yml` | tag `v*` | all layers, then publishes `pipeline_dfd.html` |
+
+GitHub only runs the tests; the server gets its code from CodeCommit alone. Set up `git pushall` once per clone (remotes `origin` = GitHub, `codecommit` = CodeCommit): `git config alias.pushall '!deploy/push_all.sh'`. If it stops or times out (15 minutes), run it again. Do not push to `Ahmad` directly: that skips the tests.
 
 CI never gets database credentials; the pipeline itself runs only on the server.
 
@@ -33,7 +36,7 @@ CI never gets database credentials; the pipeline itself runs only on the server.
 ## What one run does
 
 1. **Lock.** If another run is still going, this one is skipped (and says so in its log).
-2. **Update.** Fetches `production` and checks it out. Files the steps rewrite (SoilVoc outputs, the URL report) are reset; ignored files (`.env`, `data/`, logs) stay. `requirements.txt` is installed only when it changed. If GitHub cannot be reached, the run stops.
+2. **Update.** Fetches `Ahmad` from CodeCommit and checks it out. Files the steps rewrite (SoilVoc outputs, the URL report) are reset; ignored files (`.env`, `data/`, logs) stay. `requirements.txt` is installed only when it changed. If CodeCommit cannot be reached, the run stops.
 3. **Preflight.** Any problem stops the run before a step has written anything.
 4. **Pipeline.** Steps 1–45, live. The first failed step stops the run; the later ones are `NOT RUN`.
 5. **Clean up.** Deletes `run_*`, `report_*`, `cron_*` and `steps_*` older than 90 days.
@@ -103,13 +106,12 @@ The two stage problems were last checked in the notes of `Harvesting/CORDIS/READ
 
 ## Set up the server
 
-Ubuntu/Debian, Python 3.11 like CI, as a normal user (not root). Do this after the first push to `main` has created `production`.
+Ubuntu/Debian, Python 3.11 like CI, as a normal user (not root). The user needs read access to CodeCommit over SSH: an IAM SSH key, with its key ID as `User` in `~/.ssh/config`.
 
 ```bash
 sudo apt-get install -y git util-linux postgresql-client python3-venv libgeos-dev libproj-dev libgdal-dev
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""      # add the .pub in GitHub: Settings > Deploy keys, read-only
-git clone git@github.com:<owner>/Clean_MissionSoil-Data.git && cd Clean_MissionSoil-Data
-git checkout --detach origin/production               # the update refuses to run on a branch
+git clone -b Ahmad ssh://git-codecommit.eu-west-1.amazonaws.com/v1/repos/MissionSoil-Data Clean_MissionSoil-Data && cd Clean_MissionSoil-Data
+git checkout --detach origin/Ahmad                    # the update refuses to run on a branch
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/playwright install --with-deps chromium     # asks for sudo: system libraries
 cp .env.template .env && chmod 600 .env               # fill in, see below
@@ -152,8 +154,8 @@ In `.env` (an environment variable of the same name wins):
 | `REASON` says | Do |
 |---|---|
 | `preflight: ...` | each problem is named with its fix |
-| `could not fetch 'production' from GitHub` | `git fetch origin` as the same user; check the deploy key and the network |
-| `... this checkout is on a branch` | `git checkout --detach origin/production`. Save local edits first |
+| `could not fetch 'Ahmad' from CodeCommit` | `git fetch origin` as the same user; check the SSH key and the network |
+| `... this checkout is on a branch` | `git checkout --detach origin/Ahmad`. Save local edits first |
 | `Solr answered HTTP 5xx twice` | the source was down: resume with `--from-step 7` |
 | `catalogue download failed` / `the catalogue stopped after ...` (17) | the catalogue was down or incomplete; the old file was kept. Resume with `--from-step 17` |
 | `n batch(es) failed` (11) | the batch, source and database error are in the message; the other batches are done |
@@ -177,4 +179,4 @@ In `.env` (an environment variable of the same name wins):
 
 ## Roll back the code
 
-`git push --force origin <good commit>:production`. The next run uses it; the next tested push to `main` moves `production` forward again.
+`git revert <bad commit>`, then `git pushall`. The next run uses it.

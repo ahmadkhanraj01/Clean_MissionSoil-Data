@@ -10,7 +10,7 @@
 set -euo pipefail
 
 LAST_STEP=45            # 46-47 publish to `metadata`: done by hand after reading the report
-BRANCH=production       # moved by the `promote` job of .github/workflows/pr.yml after all tests pass
+BRANCH=Ahmad            # on CodeCommit; deploy/push_all.sh (git pushall) pushes only tested commits to it
 
 setting() {             # value of $1: the environment first, then .env
     local value="${!1:-}"
@@ -33,7 +33,7 @@ update_code() {
         fail "PIPELINE_AUTO_UPDATE=1 but this checkout is on a branch. The update discards local edits, so it only runs on a detached checkout: git checkout --detach origin/$BRANCH"
     fi
     git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" \
-        || fail "could not fetch '$BRANCH' from GitHub (network, or the deploy key)"
+        || fail "could not fetch '$BRANCH' from CodeCommit (network, or the SSH key)"
     # --force resets tracked files that steps rewrite; ignored files (.env, data/, logs) stay.
     git checkout --quiet --force --detach "origin/$BRANCH" || fail "could not check out origin/$BRANCH"
 

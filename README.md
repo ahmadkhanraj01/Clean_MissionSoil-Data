@@ -59,7 +59,7 @@ MSP_READ_ONLY=1 python <any script>                        # PostgreSQL rejects 
 
 Each run writes its logs to `Pipeline/logs/`; when a step fails, `Pipeline/logs/LAST_FAILURE.txt` says why. `--keep-going` continues after a failed step, `--from-step N` resumes.
 
-**On a server:** `deploy/run_weekly.sh` runs steps 1–45 every Sunday from cron, on code that passed all tests. Publishing (46–47) stays manual. Setup, settings, reading a failure and publishing: [`deploy/README.md`](deploy/README.md). Not installed on a server yet.
+**On a server:** `deploy/run_weekly.sh` runs steps 1–45 every Sunday from cron, on code that passed all tests. Publishing (46–47) stays manual. Setup, settings, reading a failure and publishing: [`deploy/README.md`](deploy/README.md). Installed on the server, cron not switched on yet.
 
 | Stage | Steps | Folder | Reads → writes |
 |---|---|---|---|
@@ -115,7 +115,7 @@ Each run writes its logs to `Pipeline/logs/`; when a step fails, `Pipeline/logs/
 
 ## Tests
 
-`python -m pytest` (needs `pip install -r requirements-dev.txt`) runs about 380 checks in about 100 seconds: static, unit, and a database part that starts its own throwaway PostgreSQL (never stage or dev). See `tests/README.md`. CI runs them on every pull request and push (`.github/workflows/pr.yml`); a push to `main` that passes moves the branch `production`, which servers run.
+`python -m pytest` (needs `pip install -r requirements-dev.txt`) runs about 380 checks in about 100 seconds: static, unit, and a database part that starts its own throwaway PostgreSQL (never stage or dev). See `tests/README.md`. CI runs them on every pull request and push (`.github/workflows/pr.yml`); a push to `main` that passes moves the branch `production`; `git pushall` waits for that before it pushes to CodeCommit, where the server gets its code.
 
 ## Open issues (checked read-only on msp-kh-stage)
 
