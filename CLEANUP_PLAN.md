@@ -600,8 +600,8 @@ The first full server run (steps 1–44, empty `msp-kh-dev`) ended `OK` but had 
 
 - Step 1: a time limit, and each site on its own. ESDAC is closed by the JRC until 3 January 2027; the message says so.
 - Step 3 uses step 6's search code, keeps rows of other sources, and writes `data/eucap_projects.json` for step 12. It no longer writes to `harvest.items` (step 4 stores the CORDIS record). The EU CAP site allows only a few pages a minute: the full crawl took 35 minutes.
-- Step 4 asks each numeric grant once. `common/eufarmbook.py` opens the pages for steps 2 and 5. Time limits: steps 2, 3 and 4 have 2 h, step 5 has 6 h. No step number and no table changed.
+- Step 4 asks each numeric grant once. `common/eufarmbook.py` opens the pages for steps 2 and 5 and restarts the browser every 15 pages: the first server run was killed in step 2 at the 2 GB memory limit; now it stays under 1 GB. Step 5 also stops normally after 5 hours. Time limits: steps 2, 3 and 4 have 2 h, step 5 has 6 h. No step number and no table changed.
 - Of the 515 abstracts linked before, none lost its project. 87 have another project name now: 79 BIOservicES (the Mission Soil site writes BIOservisES, same grant), 1 LANDMARK (EU-FarmBook's long name, same grant) and 7 moved from AGenT to BIOVALUE, which is a correction (step 6 matches parts of words: "agent-based").
 - Not used: the CORDIS search for missing grant numbers, because `robots.txt` excludes it. 36 projects keep an internal id `eucap-…`.
 - Known limits: `validate.projects` holds one project per name, so two projects with the same acronym share it (WATSON). Step 6's loose matching itself is unchanged. FAO, INSPIRE and NGR are no longer in the SoilWise catalogue. Step 5 uses EU-FarmBook's `/api/` for dates, which its `robots.txt` excludes; ask EU-FarmBook for permission or an export.
-- Tests: `tests/unit/test_harvest_complete.py` (HC1 to HC19), `tests/db/test_harvest_projects.py` (HP1 to HP4).
+- Tests: `tests/unit/test_harvest_complete.py` (HC1 to HC21), `tests/db/test_harvest_projects.py` (HP1 to HP4).

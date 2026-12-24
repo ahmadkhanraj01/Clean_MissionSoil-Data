@@ -30,7 +30,7 @@ from common.db import DATA_DIR, get_connection, db_config  # noqa: E402,F401  (l
 import sys, os, time, re, json, argparse
 from pathlib import Path
 from common.database import dbInit, dbQuery
-from common.eufarmbook import USER_AGENT, PageUnavailable, last_page, open_page
+from common.eufarmbook import BrowserPage, PageUnavailable, last_page, open_page
 from common.utils import report_shortfall, require_results
 from psycopg2.extras import execute_values
 
@@ -182,9 +182,7 @@ def scrape_eufarmbook(project_types=("Horizon 2020", "Horizon Europe"), max_proj
     listing_url = f"{PROJECTS_URL}?projectType={quote('_'.join(project_types))}"
     print(f"Connecting to EU-FarmBook: {listing_url}")
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless)
-        page = browser.new_page(user_agent=USER_AGENT)
+    with sync_playwright() as p, BrowserPage(p, headless=headless) as page:
         links, site_total = collect_project_links(page, listing_url, max_projects)
 
         print(f"Extracting details for {len(links)} projects...")
@@ -238,7 +236,6 @@ def scrape_eufarmbook(project_types=("Horizon 2020", "Horizon Europe"), max_proj
             except Exception as e:
                 print(f"Error on {url}: {e}")
 
-        browser.close()
 
     require_results(all_items, "EU-FarmBook projects scraped")
 

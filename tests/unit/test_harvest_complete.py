@@ -1,4 +1,4 @@
-"""HC1 to HC19: harvest steps 2, 3, 5 and 12 read the whole list and say so when they could not (2026-12-24)."""
+"""HC1 to HC21: harvest steps 2, 3, 5 and 12 read the whole list and say so when they could not (2026-12-24)."""
 import asyncio
 import importlib.util
 import json
@@ -119,6 +119,44 @@ def test_hc5_duplicate_projects_become_one_row(projects, monkeypatch):
     assert projects.batch_insert_projects([one, dict(one, eufarmbook_url="u2")]) == 1 and len(sent) == 1
 
 
+class FakeBrowsers:
+    """playwright.chromium: counts the browsers started and the ones open at the same time."""
+
+    def __init__(self):
+        self.started = self.open = self.most = 0
+        self.cookies, self.handlers, self.chromium = [], {}, self
+
+    def launch(self, headless):
+        self.started += 1; self.open += 1; self.most = max(self.most, self.open)
+        self.connected = True
+        return self
+
+    def is_connected(self): return self.connected
+    def close(self): self.open -= 1
+    def new_context(self, user_agent, storage_state):
+        self.cookies.append(storage_state); return self
+
+    def new_page(self): return self
+    def on(self, event, handler): self.handlers[event] = handler
+    def storage_state(self): return "cookies"
+    def goto(self, url, **kw): return url
+    @property
+    def context(self): return self
+
+
+def test_hc20_the_browser_is_restarted_so_its_memory_cannot_fill_the_server():
+    pw = FakeBrowsers()
+    with fb.BrowserPage(pw, pages=40) as page:
+        for i in range(100):
+            assert page.goto(str(i)) == str(i)
+        assert (pw.started, pw.most, pw.cookies) == (3, 1, [None, "cookies", "cookies"])
+        pw.handlers["crash"](None); page.goto("after a crash")
+        assert pw.started == 4
+        pw.connected = False; page.goto("after the browser was killed")
+        assert pw.started == 5
+    assert pw.open == 0
+
+
 # --- step 5
 def crawl(contribs, site, known=(), max_new=1500, bad=()):
     stored, opened = [], []
@@ -148,6 +186,14 @@ def test_hc7_the_limit_stops_the_run_and_the_next_run_continues(contribs):
     assert first == ["a1", "a2", "b1"] and done["limit"]
     done, second, _ = crawl(contribs, site, known=first, max_new=3)
     assert second == ["a3", "a4"] and not done["limit"] and done["new"] == 2
+
+
+def test_hc21_a_slow_site_ends_the_run_normally_and_keeps_what_was_read(contribs, monkeypatch):
+    clock = iter(range(0, 10**6, 1000))         # every look at the clock is 1,000 s later: 5 h = 18 looks
+    monkeypatch.setattr(contribs.time, "monotonic", lambda: next(clock))
+    ids = [f"a{i}" for i in range(50)]
+    done, stored, _ = crawl(contribs, {"big": [ids], "next": [["b1"]]})
+    assert done["limit"] == "5 hours" and stored == ids[:len(stored)] and 10 < len(stored) < 20
 
 
 def test_hc8_a_page_without_a_title_is_not_stored(contribs, capsys):

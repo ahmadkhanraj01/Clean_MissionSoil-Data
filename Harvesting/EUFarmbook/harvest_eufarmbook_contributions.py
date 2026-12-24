@@ -44,7 +44,7 @@ from pathlib import Path
 from datetime import datetime
 from typing import Optional
 from common.database import dbInit
-from common.eufarmbook import USER_AGENT, PageUnavailable, last_page, open_page, safe_content
+from common.eufarmbook import BrowserPage, PageUnavailable, last_page, open_page, safe_content
 from common.utils import report_shortfall, require_results
 from psycopg2.extras import execute_values
 
@@ -55,6 +55,7 @@ PROJECT_LINK_RE = re.compile(r"/en/projects/([a-f0-9]{16,})")
 
 SOURCE_NAME = "EUFARMBOOK"
 MAX_NEW = 1500        # new contributions per run (about 7 s each); the next run continues
+MAX_HOURS = 5         # then stop normally, before the runner's 6 h limit: the site can take 10 s per page
 PAUSE = float(os.environ.get("EUFARMBOOK_PACE", "1.0"))     # seconds after each page
 
 INSERT_SQL = """
@@ -264,17 +265,21 @@ def list_contributions(page, proj_url, page_num=1):
     return list(dict.fromkeys(CONTRIB_LINK_RE.findall(html))), last_page(html)
 
 
-def crawl_contributions(projects, known, list_page, read, store, max_new=MAX_NEW):
+def crawl_contributions(projects, known, list_page, read, store, max_new=MAX_NEW, max_hours=MAX_HOURS):
     """Read the contributions that are not in `known`, at most max_new, and store them per list page.
 
     Page 1 of every project comes first, then page 2 of those that have one, and so on: with a limit
     per run, every project gets its newest contributions before a large one gets all of its own."""
-    done = {"new": 0, "seen": 0, "failed": 0, "limit": False}
+    done = {"new": 0, "seen": 0, "failed": 0, "limit": None}
+    end = time.monotonic() + max_hours * 3600
     seen = set()
     waiting, page_num = [p for p in projects if p.get("eufarmbook_url")], 1
     while waiting and not done["limit"]:
         more = []
         for i, proj in enumerate(waiting, 1):
+            if time.monotonic() >= end:
+                done["limit"] = f"{max_hours} hours"
+                break
             name = proj.get("title") or proj["eufarmbook_url"]
             try:
                 ids, last = list_page(proj["eufarmbook_url"], page_num)
@@ -292,7 +297,10 @@ def crawl_contributions(projects, known, list_page, read, store, max_new=MAX_NEW
             items = []
             for cid in todo:
                 if max_new is not None and done["new"] + len(items) >= max_new:
-                    done["limit"] = True
+                    done["limit"] = f"{max_new} new contributions"
+                    break
+                if time.monotonic() >= end:
+                    done["limit"] = f"{max_hours} hours"
                     break
                 try:
                     item = read(cid, proj)
@@ -519,18 +527,15 @@ def scrape_eufarmbook_contributions(projects, max_projects=None, headless=True, 
     known = load_known_ids()
     print(f"{len(known)} contributions already stored" + (", reading them again (--refresh)" if refresh else ""))
     projects = projects[:max_projects] if max_projects else projects
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless)
-        page = browser.new_page(user_agent=USER_AGENT)
+    with sync_playwright() as p, BrowserPage(p, headless=headless) as page:
         done = crawl_contributions(projects, set() if refresh else known,
                                    lambda url, n: list_contributions(page, url, n),
                                    read_contribution, insert_contributions_to_db, max_new=max_new)
-        browser.close()
 
     require_results(done["seen"], "EU-FarmBook contributions found")
     report_shortfall(done["new"], done["new"] + done["failed"], "new EU-FarmBook pages read")
     if done["limit"]:
-        print(f"Limit of {max_new} new contributions per run reached; the next run continues with the rest.")
+        print(f"Limit of {done['limit']} per run reached; the next run continues with the rest.")
     print(f"Done! {done['new']} new contributions stored in harvest.items "
           f"({done['seen']} seen on the site, {done['failed']} pages failed).")
     return done["new"]

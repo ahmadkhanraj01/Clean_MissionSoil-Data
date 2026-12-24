@@ -21,6 +21,52 @@ class PageUnavailable(RuntimeError):
     """The page did not load properly after all attempts."""
 
 
+PAGES_PER_BROWSER = 15      # Chromium keeps 25 to 40 MB of every page it has shown: about 1 GB at most
+
+
+class BrowserPage:
+    """A Playwright page whose browser is restarted every PAGES_PER_BROWSER pages, cookies kept.
+
+    On 2026-12-24 one browser for all of step 2 grew to the server's 2 GB limit after about 250 pages,
+    and Linux killed the run. Use it like a page; it closes the browser at the end of a `with` block."""
+
+    def __init__(self, playwright, headless=True, pages=PAGES_PER_BROWSER):
+        self._playwright, self._headless, self._pages = playwright, headless, pages
+        self._browser = self._page = self._cookies = None
+        self._opened = 0
+
+    def goto(self, url, **kwargs):
+        if self._page is None or self._opened >= self._pages or not self._browser.is_connected():
+            self.close()
+            self._browser = self._playwright.chromium.launch(headless=self._headless)
+            context = self._browser.new_context(user_agent=USER_AGENT, storage_state=self._cookies)
+            self._page, self._opened = context.new_page(), 0
+            self._page.on("crash", lambda _: setattr(self, "_opened", self._pages))
+        self._opened += 1
+        return self._page.goto(url, **kwargs)
+
+    def close(self):
+        if self._browser is None:
+            return
+        try:
+            self._cookies = self._page.context.storage_state()      # the bot check is passed only once
+            self._browser.close()
+        except Exception:
+            pass                    # it crashed: the next page gets a new one
+        self._browser = self._page = None
+
+    def __getattr__(self, name):    # content(), click(), url, ... of the current page
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return getattr(self._page, name)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+
 def safe_content(page):
     """page.content(), which raises while the page is still navigating."""
     for _ in range(5):
