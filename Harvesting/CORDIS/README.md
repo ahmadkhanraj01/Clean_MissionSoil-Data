@@ -13,7 +13,7 @@ CORDIS's EURIO SPARQL endpoint (`https://cordis.europa.eu/datalab/sparql`) now r
 
 | Direction | Source / target | Details |
 |---|---|---|
-| Input | `harvest.projects` | `grantnr` of every row where it is not empty |
+| Input | `harvest.projects` | every numeric `grantnr`, once (not the internal `eufb-…` / `eucap-…` ids) |
 | Input | `https://cordis.europa.eu/project/id/<grant>[?format=json]` | public JSON export + factsheet HTML per project |
 | Output | `harvest.items` | one YAML item per project (`source='CORDIS'`, `resulttype='yaml'`, `itemtype='project'`) |
 | Output | `harvest.sources` | registers `CORDIS` if it is missing |
@@ -22,7 +22,7 @@ CORDIS's EURIO SPARQL endpoint (`https://cordis.europa.eu/datalab/sparql`) now r
 
 | Table | Operation | Columns | Conflict handling |
 |---|---|---|---|
-| `harvest.projects` | SELECT | `grantnr` (where not empty) | n/a |
+| `harvest.projects` | SELECT | distinct numeric `grantnr` | n/a |
 | `harvest.sources` | SELECT, then INSERT if missing | `name, url, filter, type` | none |
 | `harvest.items` | INSERT | `identifier, identifiertype, uri, resultobject, resulttype, hash, source, itemtype, title` | `ON CONFLICT DO NOTHING` (same MD5 hash = same YAML) |
 

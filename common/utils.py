@@ -133,3 +133,13 @@ def require_results(count, what):
     if not count:
         raise SystemExit(f"Error: no {what}. The source may be down, blocking us or changed; "
                          "see the lines above for the cause.")
+
+
+def report_shortfall(got, expected, what, share=0.9):
+    """Print an "Error:" line when a harvester got under 90% of what the site says it has. The step
+    goes on; the runner shows the line as a warning in the report. True when it was short."""
+    if expected and got < share * expected:
+        print(f"Error: only {got:,} of {expected:,} {what}. The harvest is incomplete; "
+              "see the lines above for the cause.")
+        return True
+    return False

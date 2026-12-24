@@ -5,6 +5,7 @@ Local input and output files. The folder is git-ignored (this README is the only
 | File | Written by | Read by |
 |---|---|---|
 | `eu_cap_practice_abstracts.json` | `Harvesting/EUCAP/harvest_eucap_practice_abstracts.py`; fixed in place by `enrich_eucap_practice_abstracts.py` (backup `.json.bak`) | `Harmonize/insert_eucap_practices.py`; `harvest_eucap_projects.py` (lookup) |
+| `eucap_projects.json` | `Harvesting/EUCAP/harvest_eucap_projects.py` (step 3): EU CAP project page → project code | `Harmonize/insert_eucap_practices.py` (step 12) |
 | `eufarmbook_projects.json` | nothing (old manual fallback) | `harvest_eucap_practice_abstracts.py`, only if the DB is unreachable |
 | `OGC_records.json` | `Augmentation/Resource_Types/fetch_soilwise_records.py` (step 17) | `compare_msp_vs_ogc_types.py` (step 19) |
 | `msp-kh-dev.json` | `fetch_msp_kh_records.py` | `compare_msp_vs_ogc_types.py` |

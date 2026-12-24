@@ -1,26 +1,21 @@
 #!/usr/bin/env python3
 """
-harvest_eucap_projects.py
+harvest_eucap_projects.py (pipeline step 3)
 
-Single, unified end-to-end pipeline for EU CAP Network projects:
-1. Harvests project metadata from EU CAP Network (in-memory, no intermediate JSON files).
-2. Resolves official acronyms, grant agreement numbers, and CORDIS URLs.
-3. Ingests directly into PostgreSQL `harvest.projects` table.
-4. Builds standard MCF YAML metadata and inserts directly into `harvest.items`.
+Horizon 2020 / Horizon Europe projects of the EU CAP Network -> harvest.projects.
+1. Finds the projects with the same search, paging and rate limits as step 6
+   (harvest_eucap_practice_abstracts.py), then reads every project page.
+2. Resolves acronym, grant number and CORDIS URL (resolve_project_identifiers, assign_keys).
+3. Upserts harvest.projects. A project another step already stored keeps its row; only empty fields are filled.
+4. Writes data/eucap_projects.json (project page -> project code), which step 12 uses to link the
+   practice abstracts, because many pages show no acronym.
 
-CORDIS enrichment moved to Harvesting/CORDIS step 4: the EURIO SPARQL endpoint now
-requires an EU Login session, so this script no longer queries it. The `--skip-cordis`
-flag is kept for compatibility and is effectively a no-op.
+CORDIS metadata (harvest.items) is step 4's work, for every grant number in harvest.projects.
 
 Usage:
-  # Fast execution using in-memory projects and CORDIS enrichment:
-  python harvest_eucap_projects.py
-
-  # Test mode (dry-run without saving changes to DB):
-  python harvest_eucap_projects.py --dry-run
-
-  # Live scrape from EU CAP Network directly into DB:
-  python harvest_eucap_projects.py --scrape
+  python harvest_eucap_projects.py                      # live scrape
+  python harvest_eucap_projects.py --dry-run --limit 5  # rolls back
+  python harvest_eucap_projects.py --seed-json FILE     # projects from a file instead of the site
 """
 
 # --- Clean_MissionSoil-Data bootstrap: repo root on sys.path, .env loaded by common.db ---
@@ -30,25 +25,26 @@ if str(_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_ROOT))
 from common.db import DATA_DIR, get_connection, db_config  # noqa: E402,F401  (loads .env)
 # --------------------------------------------------------------------------------------------
+import asyncio
 import os
 import sys
 import re
 import json
-import time
 import random
 import hashlib
 import argparse
 import logging
-from typing import Any, Dict, List, Optional, Set, Tuple
-from itertools import islice
+from typing import Any, Dict, List, Optional, Tuple
 from pathlib import Path
 
-import yaml
-import requests
+import httpx
 import psycopg2
 from psycopg2.extras import execute_values
 from bs4 import BeautifulSoup
-from dotenv import load_dotenv
+
+from common.utils import report_shortfall, require_results
+sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import harvest_eucap_practice_abstracts as portal  # noqa: E402  (discovery, rate limits)
 
 # Setup logging
 logging.basicConfig(
@@ -65,15 +61,9 @@ DEFAULT_DBNAME   = os.getenv("DB_NAME") or os.getenv("POSTGRES_DB")
 DEFAULT_USER     = os.getenv("DB_USER") or os.getenv("POSTGRES_USER")
 DEFAULT_PASSWORD = os.getenv("DB_PASSWORD") or os.getenv("POSTGRES_PASSWORD")
 
-SPARQL_ENDPOINT = "https://cordis.europa.eu/datalab/sparql"
-SPARQL_BATCH_SIZE = 15
-
-USER_AGENTS = [
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:124.0) Gecko/20100101 Firefox/124.0",
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
-]
+PROJECT_MAP_PATH = DATA_DIR / "eucap_projects.json"
+SOURCE = "EU CAP Network"
+CONCURRENCY = 6         # project pages fetched at once
 
 # Authoritative CORDIS Grant ID & Acronym mappings for EU CAP projects
 SUPPLEMENTAL_MAPPING = {
@@ -236,15 +226,6 @@ SUPPLEMENTAL_MAPPING = {
 }
 
 
-def batched(iterable, size):
-    it = iter(iterable)
-    while True:
-        batch = list(islice(it, size))
-        if not batch:
-            break
-        yield batch
-
-
 def ensure_tables(conn):
     """Ensure harvest schema, harvest.projects, and harvest.items tables exist."""
     with conn.cursor() as cur:
@@ -341,8 +322,9 @@ def resolve_project_identifiers(p: Dict[str, Any], pa_lookup: Dict[str, Dict[str
             "cordis_url": m["cordis"]
         }
 
-    # Priority 2: Practice Abstracts lookup
-    if url in pa_lookup:
+    # Priority 2: Practice Abstracts lookup, only when the title names the same project. Step 6 matches
+    # by parts of words: "INCREdible ... Cork iNet" became iNet, "agent-based ..." became AGENT.
+    if url in pa_lookup and norm(pa_lookup[url]["acronym"]) in (norm(name_from_title(title)), norm(title)):
         m = pa_lookup[url]
         return {
             **p,
@@ -413,6 +395,10 @@ def parse_project_page(html: str, url: str) -> Dict[str, Any]:
 
     acronym = fields.get("Project acronym") or fields.get("Acronym") or ""
     grant_number = fields.get("Project identifier") or fields.get("Grant agreement ID") or ""
+    cordis = soup.find("a", href=re.compile(r"cordis\.europa\.eu/project/id/\d+", re.I))
+    cordis_url = cordis["href"].strip() if cordis else ""
+    m = re.search(r"/id/(\d+)", cordis_url) or re.search(r"(?<!\d)(\d{6,9})(?!\d)", grant_number)
+    grant_number = m.group(1) if m else ""
 
     return {
         "title": title,
@@ -426,61 +412,157 @@ def parse_project_page(html: str, url: str) -> Dict[str, Any]:
         "description": description,
         "official_website": website,
         "url": url,
-        "cordis_url": ""
+        "cordis_url": cordis_url
     }
 
 
-def live_scrape_eucap(max_count: Optional[int] = None) -> List[Dict[str, Any]]:
-    """Live scrape projects from EU CAP Network."""
-    logger.info("Starting live crawl of EU CAP Network...")
-    pa_lookup = load_pa_lookup()
-    headers = {"User-Agent": random.choice(USER_AGENTS)}
+def norm(text: str) -> str:
+    """Letters and digits only, lower case: titles differ in dashes, quotes and spaces between sites."""
+    return re.sub(r"[\W_]+", "", text or "").lower()
 
-    # Crawl search listing for Horizon projects
-    search_url = "https://eu-cap-network.ec.europa.eu/projects_en?f%5B0%5D=funding_source%3A1259&f%5B1%5D=funding_source%3A1260"
-    resp = requests.get(search_url, headers=headers, timeout=30)
-    soup = BeautifulSoup(resp.text, "html.parser")
 
-    project_links = []
-    for a in soup.find_all("a", href=True):
-        if "/projects/" in a["href"] and not a["href"].endswith("/projects_en"):
-            full = a["href"] if a["href"].startswith("http") else f"https://eu-cap-network.ec.europa.eu{a['href']}"
-            if full not in project_links:
-                project_links.append(full)
+def name_from_title(title: str) -> str:
+    """Project name in a title without an acronym field: "PoshBee: Pan-european ...",
+    "DiverIMPACTS - Diversification ...", "COllaborative ... (COASTAL)", "... Supply Chain - ZeroW",
+    "CLEARFARM Co-designed ...". Else the title itself."""
+    title = re.sub(r"\s*\(\d+ of \d+\)$", "", " ".join((title or "").split()))      # one project on two pages
+    m = re.match(r"([A-Z0-9][\w+&.\-]*(?: [\w+&.\-]+)?)\s*(?::| ?- | [\u2013\u2014] )", title)
+    if m and len(m.group(1)) <= 30:
+        return m.group(1).rstrip(" -")
+    m = (re.search(r"\(([A-Za-z0-9][\w+&.\- ]{1,29})\)$", title)
+         or re.search(r" [-\u2013\u2014] \W?((?=\w*[A-Z]\w*[A-Z])[\w+&.\-]{3,20})\W?$", title))
+    if m:
+        return m.group(1).strip()
+    # a first word with two capitals before a normally written one; "SMART agriculture" is no name
+    m = re.match(r"((?=\S*[A-Z]\S*[A-Z])[A-Z0-9][\w+&.\-]{3,19}) \(?[A-Z][a-z]", title)
+    if m:
+        return m.group(1)
+    return title[:99].strip()
 
-    logger.info(f"Discovered {len(project_links)} projects from search catalogue.")
-    if max_count:
-        project_links = project_links[:max_count]
 
-    results = []
-    for idx, u in enumerate(project_links, 1):
+def same_title(a: str, b: str) -> bool:
+    """Two norm() titles of one project: equal, or long and one holds the other, or alike in their first
+    60 letters ("SoildiverAgro-Soil biodiversity ..." and "Soil biodiversity ..."; endings are often cut)."""
+    if min(len(a), len(b)) <= 40:
+        return len(a) > 15 and a == b
+    return a in b or b in a or a[:60] == b[:60]
+
+
+def assign_keys(projects: List[Dict[str, Any]], existing: List[Tuple[str, str, str]]) -> None:
+    """Give every project the (code, grantnr) of its harvest.projects row, in place.
+
+    existing: (code, grantnr, title) rows already stored by this or another step. A project found there
+    by grant number, title or name uses that row, so it stays one project. A project without a
+    grant number anywhere gets the internal id eucap-<hash of its page> (as step 2 does with eufb-)."""
+    by_grant, by_title, by_name = {}, {}, {}
+    rows = {(norm(code), (grant or "").strip()): (code, grant) for code, grant, _ in existing}
+    for code, grant, title in existing:
+        by_grant.setdefault((grant or "").strip(), (code, grant))
+        if len(norm(title)) > 15:
+            by_title.setdefault(norm(title), (code, grant))
+        if norm(code):
+            by_name.setdefault(norm(code), (code, grant))
+    for p in projects:
+        title, grant = (p.get("title") or "").strip(), str(p.get("grant_number") or "").strip()
+        code = name_from_title(p.get("acronym") or "") or name_from_title(title)
+        same_name = by_name.get(norm(code))
+        first = norm(title.split("-")[0])       # "SoildiverAgro-Soil biodiversity ...": only a known, long name
+        if not same_name and len(first) >= 8:
+            same_name = by_name.get(first)
+        # the row with our spelling first: one grant can have two (the Mission Soil site writes BIOservisES)
+        row = (rows.get((norm(code), grant)) or by_grant.get(grant)) if grant else None
+        if not row and not grant:
+            row = by_title.get(norm(title)) or same_name or next(
+                (r for t, r in by_title.items() if same_title(norm(title), t)), None)
+        if not row and grant and same_name and not str(same_name[1]).isdigit():
+            # Stored earlier without a grant number (eufb-...). Same name, so still one project in
+            # validate, but with the real number in its own row step 4 can fetch the CORDIS record.
+            row = (same_name[0], grant)
+        if row:
+            p["code"], p["grantnr"] = row
+        else:
+            p["code"] = code
+            p["grantnr"] = grant or "eucap-" + hashlib.md5((p.get("url") or title).encode()).hexdigest()[:12]
+            if code:                    # two pages of one project share its row
+                by_grant.setdefault(p["grantnr"], (code, p["grantnr"]))
+                by_name.setdefault(norm(code), (code, p["grantnr"]))
+                if len(norm(title)) > 15:
+                    by_title.setdefault(norm(title), (code, p["grantnr"]))
+
+
+async def discover(client: httpx.AsyncClient, max_count: Optional[int] = None) -> List[str]:
+    """Project page paths from the portal's search; exit 1 when the search stays broken (as step 6)."""
+    for attempt in range(1, portal.BROKEN_LISTING_RETRIES + 1):
         try:
-            r = requests.get(u, headers={"User-Agent": random.choice(USER_AGENTS)}, timeout=30)
-            if r.status_code == 200:
-                p = parse_project_page(r.text, u)
-                enriched = resolve_project_identifiers(p, pa_lookup)
-                results.append(enriched)
-                logger.info(f"[{idx}/{len(project_links)}] Scraped: {enriched['acronym']} ({enriched['grant_number']})")
-            time.sleep(random.uniform(1.0, 2.0))
-        except Exception as e:
-            logger.warning(f"Error scraping {u}: {e}")
+            return await portal.discover_project_urls(client, max_projects=max_count)
+        except portal.ListingBroken as e:
+            if attempt == portal.BROKEN_LISTING_RETRIES:
+                logger.error(f"{e} Gave up after {attempt} attempts; nothing was changed. Run step 3 again later.")
+                raise SystemExit(1)
+            logger.warning(f"{e} Trying again in {portal.BROKEN_LISTING_PAUSE:.0f}s...")
+            await asyncio.sleep(portal.BROKEN_LISTING_PAUSE)
 
-    return results
+
+async def scrape_projects(max_count: Optional[int] = None) -> Tuple[List[Dict[str, Any]], int]:
+    """(projects read from their pages, number of project pages found)."""
+    pa_lookup = load_pa_lookup()
+    results: Dict[str, Dict[str, Any]] = {}
+    async with httpx.AsyncClient(timeout=portal.http_timeout(), follow_redirects=True) as client:
+        slugs = (await discover(client, max_count))[:max_count]
+        gate = asyncio.Semaphore(CONCURRENCY)
+
+        async def read(slug: str):
+            async with gate:
+                url = slug if slug.startswith("http") else portal.BASE_URL + slug
+                html = await portal.fetch_with_retry(client, url)
+                if html:
+                    p = parse_project_page(html, url)
+                    if p["title"]:
+                        results[slug] = resolve_project_identifiers(p, pa_lookup)
+                        if len(results) % 25 == 0:
+                            logger.info(f"Progress: {len(results)}/{len(slugs)}")
+                await asyncio.sleep(random.uniform(0.8, 1.4))
+
+        await asyncio.gather(*(read(s) for s in slugs))
+        missing = [s for s in slugs if s not in results]
+        if missing:
+            logger.info(f"{len(missing)} project page(s) failed; retrying them in {portal.RETRY_PASS_PAUSE:.0f}s...")
+            await asyncio.sleep(portal.RETRY_PASS_PAUSE)
+            for s in missing:
+                await read(s)
+    for s in slugs:
+        if s not in results:
+            print(f"Error on {s}: the project page could not be read")
+    return [results[s] for s in slugs if s in results], len(slugs)
+
+
+def save_project_map(projects: List[Dict[str, Any]], path: Path = PROJECT_MAP_PATH) -> int:
+    """Add {project page: project code} to the file step 12 reads. Pages not read this time stay in it."""
+    known = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    known.update({p["url"]: p["code"] for p in projects if p.get("url") and p.get("code")})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(known, indent=1, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+    tmp.replace(path)
+    return len(known)
 
 
 def ingest_to_harvest_projects(conn, projects: List[Dict[str, Any]], dry_run: bool = False) -> int:
-    """Inserts/upserts project profiles into harvest.projects."""
-    logger.info("\n--- PHASE 1: Direct Ingest to harvest.projects ---")
+    """Upserts the projects into harvest.projects. A row of another source is not taken over: step 5
+    selects the EU-FarmBook projects by their source, so only its empty fields are filled."""
+    logger.info("\n--- Writing to harvest.projects ---")
+    with conn.cursor() as cur:
+        cur.execute("SELECT code, grantnr, title FROM harvest.projects ORDER BY (grantnr ~ '^[0-9]+$') DESC, code")
+        assign_keys(projects, cur.fetchall())
     unique_projects = {}
     dup_count = 0
 
     for p in projects:
-        code = (p.get("acronym") or "").strip()
-        grantnr = str(p.get("grant_number") or "").strip()
+        code, grantnr = p["code"], p["grantnr"]
         title = (p.get("title") or "").strip()
         funding = (p.get("funding_source") or "").strip()
         website = (p.get("official_website") or p.get("url") or "").strip()
-        source = "EU CAP Network"
+        source = SOURCE
         keywords = p.get("keywords") or []
         description = (p.get("description") or "").strip()
         cordis_url = (p.get("cordis_url") or "").strip()
@@ -506,196 +588,43 @@ def ingest_to_harvest_projects(conn, projects: List[Dict[str, Any]], dry_run: bo
     rows = list(unique_projects.values())
     logger.info(f"Prepared {len(rows)} unique project rows ({dup_count} duplicates merged).")
 
-    upsert_sql = """
-        INSERT INTO harvest.projects (
+    upsert_sql = f"""
+        INSERT INTO harvest.projects AS p (
             code, title, funding, website, grantnr, source, keywords, description, cordis_url
         ) VALUES %s
         ON CONFLICT (code, grantnr) DO UPDATE SET
-            title = EXCLUDED.title,
-            funding = EXCLUDED.funding,
-            website = EXCLUDED.website,
-            source = EXCLUDED.source,
-            keywords = EXCLUDED.keywords,
-            description = EXCLUDED.description,
-            cordis_url = EXCLUDED.cordis_url;
+            title = CASE WHEN p.source = '{SOURCE}' OR coalesce(p.title::text, '') IN ('', '{{}}')
+                 THEN EXCLUDED.title ELSE p.title END,
+            funding = CASE WHEN p.source = '{SOURCE}' OR coalesce(p.funding::text, '') IN ('', '{{}}')
+                 THEN EXCLUDED.funding ELSE p.funding END,
+            website = CASE WHEN p.source = '{SOURCE}' OR coalesce(p.website::text, '') IN ('', '{{}}')
+                 THEN EXCLUDED.website ELSE p.website END,
+            keywords = CASE WHEN p.source = '{SOURCE}' OR coalesce(p.keywords::text, '') IN ('', '{{}}')
+                 THEN EXCLUDED.keywords ELSE p.keywords END,
+            description = CASE WHEN p.source = '{SOURCE}' OR coalesce(p.description::text, '') IN ('', '{{}}')
+                 THEN EXCLUDED.description ELSE p.description END,
+            cordis_url = CASE WHEN p.source = '{SOURCE}' OR coalesce(p.cordis_url::text, '') IN ('', '{{}}')
+                 THEN EXCLUDED.cordis_url ELSE p.cordis_url END;
     """
 
     with conn.cursor() as cur:
         execute_values(cur, upsert_sql, rows, page_size=200)
-        cur.execute("SELECT count(*) FROM harvest.projects WHERE source = 'EU CAP Network';")
+        cur.execute("SELECT count(*) FROM harvest.projects WHERE source = %s;", (SOURCE,))
         count = cur.fetchone()[0]
 
     if not dry_run:
         conn.commit()
-    logger.info(f"✓ Committed {len(rows)} projects to harvest.projects (Total EU CAP: {count})")
+    own = sum(r[4].startswith("eucap-") for r in rows)
+    logger.info(f"✓ {'Prepared' if dry_run else 'Committed'} {len(rows)} projects ({own} without a grant number; "
+                f"rows with source {SOURCE}: {count})")
     return len(rows)
 
 
-def run_cordis_sparql(grant_ids: List[str]) -> List[Dict[str, Any]]:
-    """No CORDIS participant enrichment here any more.
-
-    The EURIO SPARQL endpoint now requires an EU Login session, and fetching the
-    public CORDIS factsheet for every EU CAP project would double this step's
-    network traffic (and trigger CORDIS rate limits). Step 4
-    (Harvesting/CORDIS/harvest_cordis_project_metadata.py) harvests CORDIS
-    metadata for all grants in harvest.projects, so this step falls back to the
-    EU CAP page data it has already scraped.
-    """
-    return []
-
-
-def build_mcf_objects(sparql_rows: List[Dict[str, Any]], projects_by_grant: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-    """Builds unified MCF (Metadata Control Format) objects from SPARQL and fallback metadata."""
-    mcf_docs: Dict[str, Dict[str, Any]] = {}
-
-    for r in sparql_rows:
-        pid = r["projectId"]["value"]
-        doi_uri = r.get("doi", {}).get("value", f"https://doi.org/10.3030/{pid}")
-        local_p = projects_by_grant.get(pid) or {}
-
-        if pid not in mcf_docs:
-            mcf_docs[pid] = {
-                "mcf": {"version": "1.0"},
-                "metadata": {
-                    "identifier": f"10.3030/{pid}",
-                    "hierarchylevel": "project",
-                    "language": "eng",
-                    "dataseturi": doi_uri
-                },
-                "identification": {
-                    "title": r["title"]["value"],
-                    "abstract": r.get("abstract", {}).get("value") or local_p.get("description", ""),
-                    "keywords": {
-                        "default": {
-                            "keywords": local_p.get("keywords") or ["Soil", "Agriculture"]
-                        }
-                    },
-                    "extents": {
-                        "temporal": [{
-                            "begin": r.get("startDate", {}).get("value"),
-                            "end": r.get("endDate", {}).get("value")
-                        }]
-                    }
-                },
-                "contacts": {}
-            }
-
-            if local_p.get("acronym"):
-                mcf_docs[pid]["metadata"]["additional_identifiers"] = [{
-                    "identifier": local_p["acronym"],
-                    "scheme": "acronym"
-                }]
-
-            web = r.get("prjWebsite", {}).get("value") or local_p.get("official_website")
-            if web:
-                mcf_docs[pid]["distribution"] = {"www": {"url": web, "type": "website"}}
-                mcf_docs[pid]["identification"]["url"] = web
-
-        # Add partner organizations
-        if "organisationName" in r:
-            org_name = r["organisationName"].get("value", "").capitalize()
-            role = r.get("roleLabel", {}).get("value", "partner").lower()
-            cid = f"c{len(mcf_docs[pid]['contacts'])}"
-            org_entry = {"organization": org_name, "role": role}
-            if "orgAddress" in r: org_entry["address"] = r["orgAddress"].get("value")
-            if "orgCity" in r: org_entry["city"] = r["orgCity"].get("value")
-            if "orgCountry" in r: org_entry["country"] = r["orgCountry"].get("value")
-            if "longitude" in r: org_entry["longitude"] = r["longitude"].get("value")
-            if "latitude" in r: org_entry["latitude"] = r["latitude"].get("value")
-            mcf_docs[pid]["contacts"][cid] = org_entry
-
-    return mcf_docs
-
-
-def enrich_cordis_to_harvest_items(conn, projects: List[Dict[str, Any]], dry_run: bool = False) -> int:
-    """Enriches projects via CORDIS SPARQL in-memory and writes MCF into harvest.items."""
-    logger.info("\n--- PHASE 2: CORDIS SPARQL Enrichment directly into harvest.items ---")
-    
-    projects_by_grant = {str(p["grant_number"]).strip(): p for p in projects if p.get("grant_number")}
-    grant_ids = list(projects_by_grant.keys())
-    
-    logger.info(f"Enriching {len(grant_ids)} projects with CORDIS SPARQL metadata...")
-    total_stored = 0
-
-    upsert_item_sql = """
-        INSERT INTO harvest.items (
-            identifier, identifiertype, uri, resultobject, resulttype,
-            hash, source, itemtype, title, project
-        ) VALUES (
-            %(identifier)s, %(identifiertype)s, %(uri)s, %(resultobject)s, %(resulttype)s,
-            %(hash)s, %(source)s, %(itemtype)s, %(title)s, %(project)s
-        )
-        ON CONFLICT (hash) DO UPDATE SET
-            resultobject = EXCLUDED.resultobject,
-            resulttype = EXCLUDED.resulttype;
-    """
-
-    for chunk in batched(grant_ids, SPARQL_BATCH_SIZE):
-        # Query SPARQL in memory
-        sparql_rows = run_cordis_sparql(chunk)
-        mcf_docs = build_mcf_objects(sparql_rows, projects_by_grant)
-
-        # Fallback for projects not found in CORDIS SPARQL (e.g. non-H2020 national projects)
-        for gid in chunk:
-            if gid not in mcf_docs:
-                p = projects_by_grant[gid]
-                mcf_docs[gid] = {
-                    "mcf": {"version": "1.0"},
-                    "metadata": {
-                        "identifier": f"eucap_{gid}",
-                        "hierarchylevel": "project",
-                        "language": "eng",
-                        "dataseturi": p.get("url") or p.get("official_website", "")
-                    },
-                    "identification": {
-                        "title": p.get("title", ""),
-                        "abstract": p.get("description", ""),
-                        "keywords": {"default": {"keywords": p.get("keywords") or ["Soil"]}}
-                    },
-                    "contacts": {}
-                }
-
-        # Store in harvest.items
-        with conn.cursor() as cur:
-            for pid, mcf in mcf_docs.items():
-                yaml_str = yaml.dump(mcf, sort_keys=False)
-                hashcode = hashlib.md5(yaml_str.encode("utf-8")).hexdigest()
-                local_p = projects_by_grant.get(pid, {})
-                uri = local_p.get("cordis_url") or f"https://cordis.europa.eu/project/id/{pid}"
-
-                values = {
-                    "identifier": f"10.3030/{pid}",
-                    "identifiertype": "doi",
-                    "uri": uri,
-                    "resultobject": yaml_str,
-                    "resulttype": "yaml",
-                    "hash": hashcode,
-                    "source": "EU CAP Network",
-                    "itemtype": "project",
-                    "title": mcf.get("identification", {}).get("title", ""),
-                    "project": pid
-                }
-                cur.execute(upsert_item_sql, values)
-                total_stored += 1
-
-        if not dry_run:
-            conn.commit()
-
-        logger.info(f"  ✓ Processed and committed batch of {len(mcf_docs)} projects to harvest.items")
-
-    with conn.cursor() as cur:
-        cur.execute("SELECT count(*) FROM harvest.items WHERE source = 'EU CAP Network' AND itemtype = 'project';")
-        eucap_items = cur.fetchone()[0]
-
-    logger.info(f"✓ All projects enriched into harvest.items (Total EU CAP Network project items: {eucap_items})")
-    return total_stored
-
-
 def main():
-    parser = argparse.ArgumentParser(description="Unified EU CAP Network Harvester & In-Memory Enrichment.")
+    parser = argparse.ArgumentParser(description="EU CAP Network projects -> harvest.projects")
     parser.add_argument("--scrape", action="store_true", help="Live scrape from EU CAP Network website (default unless --seed-json is given)")
     parser.add_argument("--seed-json", default=None, help="Load projects from this JSON file instead of scraping")
-    parser.add_argument("--skip-cordis", action="store_true", help="Kept for compatibility; step 4 now does CORDIS enrichment")
+    parser.add_argument("--skip-cordis", action="store_true", help="Kept for compatibility, no effect: step 4 does CORDIS")
     parser.add_argument("--dry-run", action="store_true", help="Run without committing database changes")
     parser.add_argument("--limit", type=int, default=None, help="Limit number of projects to process")
     parser.add_argument("--host", default=DEFAULT_HOST, help="Database host")
@@ -706,19 +635,22 @@ def main():
     args = parser.parse_args()
 
     print("=" * 65)
-    print("UNIFIED EU CAP PROJECT HARVEST")
+    print("EU CAP PROJECT HARVEST")
     print(f"Target DB:     {args.dbname} on {args.host}:{args.port}")
     print(f"Workflow:      EU CAP -> harvest.projects (CORDIS items are added by pipeline step 4)")
     print(f"Mode:          {'DRY-RUN (No changes saved)' if args.dry_run else 'EXECUTE (Committing to DB)'}")
     print("=" * 65)
 
-    conn = psycopg2.connect(
-        host=args.host, port=args.port, dbname=args.dbname, user=args.user, password=args.password
-    )
+    def connect():
+        return psycopg2.connect(
+            host=args.host, port=args.port, dbname=args.dbname, user=args.user, password=args.password
+        )
 
+    conn = connect()
     try:
         # Step 1: Ensure database tables
         ensure_tables(conn)
+        conn.close()                    # not held open while the site is read (several minutes)
 
         # Step 2: Acquire projects in memory
         # Clean repo: scrape live unless a seed file is passed explicitly with --seed-json
@@ -730,30 +662,33 @@ def main():
                 raw_projects = json.load(f)
             pa_lookup = load_pa_lookup()
             projects = [resolve_project_identifiers(p, pa_lookup) for p in raw_projects]
+            found = len(projects)
         else:
-            projects = live_scrape_eucap(max_count=args.limit)
+            projects, found = asyncio.run(scrape_projects(max_count=args.limit))
 
         if args.limit:
             projects = projects[:args.limit]
 
         logger.info(f"Ready to process {len(projects)} projects.")
 
-        # Step 3: Phase 1 — Ingest to harvest.projects
-        ingest_to_harvest_projects(conn, projects, dry_run=args.dry_run)
-
-        # Step 4: Phase 2 — In-memory CORDIS enrichment to harvest.items
-        if not args.skip_cordis:
-            enrich_cordis_to_harvest_items(conn, projects, dry_run=args.dry_run)
+        require_results(projects, "EU CAP projects read")
+        conn = connect()
+        stored = ingest_to_harvest_projects(conn, projects, dry_run=args.dry_run)
+        report_shortfall(len(projects), found, "EU CAP project pages read")
+        if not stored:
+            raise RuntimeError("no EU CAP project could be stored")
 
         if args.dry_run:
             conn.rollback()
             print("\n[DRY-RUN] Completed successfully. All transactions rolled back.")
         else:
             conn.commit()
-            print("\n✓ SUCCESS: Pipeline completed and committed to database!")
+            logger.info(f"{PROJECT_MAP_PATH}: {save_project_map(projects)} project pages")
+            print(f"\n✓ SUCCESS: {stored} EU CAP projects stored in harvest.projects")
 
     except Exception as e:
-        conn.rollback()
+        if not conn.closed:
+            conn.rollback()
         logger.error(f"Pipeline error: {e}")
         raise e
     finally:

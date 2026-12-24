@@ -586,3 +586,22 @@ Decisions: cron runs steps 1–45 live every Sunday 01:00 (`validate` only), pub
 - Replaces the GitHub part of section 16: the server updates from the branch `Ahmad` on AWS CodeCommit, not from `production` on GitHub.
 - CodeCommit runs no tests, so `git pushall` (`deploy/push_all.sh`) pushes to GitHub, waits until `promote` has moved `production` to that commit, and only then pushes to `Ahmad`.
 - Tests: `tests/unit/test_push_all.py` (PA1 to PA3).
+
+## 19. Update (2026-12-24): harvest steps that lost data but reported success
+
+The first full server run (steps 1–44, empty `msp-kh-dev`) ended `OK` but had far fewer records than stage. Causes and fixes, checked on the live sites with a throwaway database:
+
+| Step | Cause | Before | Now |
+|---|---|---:|---:|
+| 2 EU-FarmBook projects | one HTTP 500 page was taken for the end of the list | 40 | 429 of 429 |
+| 3 EU CAP projects | opened `/projects_en`, which ignores the filter | 0 | 446 pages, 423 projects |
+| 5 EU-FarmBook contributions | read page 1 of each project only | 94 | all pages, 1,500 new per run (about 14,000 in all, estimate) |
+| 12 practice abstracts | matched by acronym only, and step 3 had stored no projects | 515 | 10,020 of 10,021 |
+
+- Step 1: a time limit, and each site on its own. ESDAC is closed by the JRC until 3 January 2027; the message says so.
+- Step 3 uses step 6's search code, keeps rows of other sources, and writes `data/eucap_projects.json` for step 12. It no longer writes to `harvest.items` (step 4 stores the CORDIS record). The EU CAP site allows only a few pages a minute: the full crawl took 35 minutes.
+- Step 4 asks each numeric grant once. `common/eufarmbook.py` opens the pages for steps 2 and 5. Time limits: steps 2, 3 and 4 have 2 h, step 5 has 6 h. No step number and no table changed.
+- Of the 515 abstracts linked before, none lost its project. 87 have another project name now: 79 BIOservicES (the Mission Soil site writes BIOservisES, same grant), 1 LANDMARK (EU-FarmBook's long name, same grant) and 7 moved from AGenT to BIOVALUE, which is a correction (step 6 matches parts of words: "agent-based").
+- Not used: the CORDIS search for missing grant numbers, because `robots.txt` excludes it. 36 projects keep an internal id `eucap-…`.
+- Known limits: `validate.projects` holds one project per name, so two projects with the same acronym share it (WATSON). Step 6's loose matching itself is unchanged. FAO, INSPIRE and NGR are no longer in the SoilWise catalogue. Step 5 uses EU-FarmBook's `/api/` for dates, which its `robots.txt` excludes; ask EU-FarmBook for permission or an export.
+- Tests: `tests/unit/test_harvest_complete.py` (HC1 to HC19), `tests/db/test_harvest_projects.py` (HP1 to HP4).

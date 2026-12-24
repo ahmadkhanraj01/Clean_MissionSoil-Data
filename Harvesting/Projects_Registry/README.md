@@ -27,4 +27,6 @@ No reads from the DB. No deletes. The table must already exist with the unique i
 ```bash
 python Harvesting/Projects_Registry/harvest_esdac_projects.py
 ```
-There are no flags and no dry run: it writes as it goes. Each insert is its own connection and commit (`common.database.dbQuery`). A failed row is printed (`Error record …`) and skipped. A source that gives no project is reported, and the script exits 1 when nothing was stored at all.
+There are no flags and no dry run: it writes as it goes. Each insert is its own connection and commit (`common.database.dbQuery`). A failed row is printed (`Error record …`) and skipped. Each site is read on its own with a 60 s limit, so one that is down does not stop the other. A source that gives no project is reported with the reason and the number of its projects that stay in the database; the script exits 1 when nothing was stored at all.
+
+ESDAC was closed by the JRC from 22 December 2026 to 3 January 2027 (it redirects to "Temporary unavailability of services"); the script names that page in its message.

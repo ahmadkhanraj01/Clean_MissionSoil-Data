@@ -49,7 +49,7 @@ Optional: `--host --port --dbname --user --password` (defaults come from `.env`)
 
 | `resulttype` | Parser | Typical sources |
 |---|---|---|
-| `yaml` | `parse_mcf_yaml` | CORDIS, EU CAP Network |
+| `yaml` | `parse_mcf_yaml` | CORDIS (and EU CAP Network items from before 2026-12-24) |
 | `schema.org` | `parse_schema_org` | Solr records, EU-FarmBook contributions |
 | anything else | `parse_solr_json` | old flat Solr JSON |
 
@@ -86,11 +86,12 @@ python Harmonize/harmonize_all_to_validate.py --sync-distributions  # rebuild va
 
 ## `insert_eucap_practices.py` (pipeline step 12)
 
-**Purpose:** loads the EU CAP Practice Abstracts JSON (from `Harvesting/EUCAP/`) directly into `validate`: one record per abstract, its URL as a distribution, and a link to its project (matched by acronym or grant number against `validate.projects.name`).
+**Purpose:** loads the EU CAP Practice Abstracts JSON (from `Harvesting/EUCAP/`) directly into `validate`: one record per abstract, its URL as a distribution, and a link to its project (`validate.projects.name`), found by its project page in `data/eucap_projects.json`, else by its acronym. An abstract without a project in the database is skipped; the log counts the skipped ones by reason.
 
 | Direction | Source / table | Operation | Details |
 |---|---|---|---|
 | Input | `data/eu_cap_practice_abstracts.json` | read file | |
+| Input | `data/eucap_projects.json` | read file | project page → project code, from step 3; without it only acronyms are used |
 | Input | `validate.projects` | SELECT | `id, name` |
 | Input | `validate.records` | SELECT | `id, identifier` (skip existing) |
 | Output | `validate.records` | INSERT | `resource_type='Practice Abstract'`, `approval_status='pending'` · `ON CONFLICT (identifier) DO NOTHING` |

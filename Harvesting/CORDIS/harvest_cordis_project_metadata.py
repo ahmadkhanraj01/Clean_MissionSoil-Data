@@ -22,9 +22,10 @@ print('This harvester selects relevant projects from the harvest.projects table 
 # Fetch project identifiers in batches
 # -------------------------------------------------
 def fetch_project_ids():
+    """Grant numbers, each once. Internal ids (eufb-..., eucap-...) of projects without one are not in CORDIS."""
     dbconn = dbInit()
     with dbconn.cursor() as cur:
-        cur.execute("SELECT grantnr FROM harvest.projects where coalesce(grantnr, '') != ''")
+        cur.execute("SELECT DISTINCT grantnr FROM harvest.projects WHERE grantnr ~ '^[0-9]+$' ORDER BY grantnr")
         rows = [r[0] for r in cur.fetchall()]
     dbconn.commit()   
     dbconn.close()

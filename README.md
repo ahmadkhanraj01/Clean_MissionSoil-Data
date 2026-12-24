@@ -97,7 +97,7 @@ Each run writes its logs to `Pipeline/logs/`; when a step fails, `Pipeline/logs/
 | `Harvesting/Projects_Registry/` | ESDAC + Mission Soil Platform projects → `harvest.projects` |
 | `Harvesting/CORDIS/` | CORDIS SPARQL project metadata → `harvest.items` |
 | `Harvesting/EUFarmbook/` | EU-FarmBook projects → `harvest.projects`, contributions → `harvest.items` |
-| `Harvesting/EUCAP/` | EU CAP projects → `harvest.projects` + `harvest.items`; practice abstracts → JSON |
+| `Harvesting/EUCAP/` | EU CAP projects → `harvest.projects` + JSON; practice abstracts → JSON |
 | `Harvesting/Solar_API/` | SoilWise Solr API → `harvest.items` (schema.org) |
 | `Augmentation/Enrichment/` | missing abstracts from Crossref / DataCite / OpenAlex (step 8); the DOI completer: date and authors from Crossref / DataCite / OpenAIRE, and for OpenAIRE ids and data.europa.eu datasets without a DOI (step 9); `fill_validate_from_doi_completer.py` (one-off) copies step 9's results into an already cleaned `validate` |
 | `Harmonize/` | `harvest.*` → `validate.*` |

@@ -142,7 +142,9 @@ LIMIT_STEPS = {8, 9, 20, 35, 36, 40, 45}
 # 30 min default is too short for a full EU CAP crawl or a 30k-record DOI enrichment).
 # Step 45 classifies about 0.43 records/s with Mistral: a first full run on dev takes about 12 h.
 # Step 17 downloads the whole catalogue, about 25 min.
-STEP_TIMEOUTS = {6: 2 * 3600, 8: 4 * 3600, 9: 2 * 3600, 17: 2 * 3600, 45: 24 * 3600}
+# Steps 2 to 4 read about 430, 450 and 900 projects one page at a time; step 5 reads up to 1,500 new
+# contributions (about 7 s each) plus the project lists.
+STEP_TIMEOUTS = {2: 2 * 3600, 3: 2 * 3600, 4: 2 * 3600, 5: 6 * 3600, 6: 2 * 3600, 8: 4 * 3600, 9: 2 * 3600, 17: 2 * 3600, 45: 24 * 3600}
 # Steps 46 and 47 do their "dry run" inside one transaction that always rolls back
 # (46 renames/copies, 47 builds a temp id map); they need a writable session even in a dry pipeline run.
 WRITE_DRYRUN_STEPS = {46, 47}

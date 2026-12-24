@@ -48,6 +48,7 @@ DB_DEFAULTS = {
 }
 
 JSON_PATH = DATA_DIR / "eu_cap_practice_abstracts.json"
+PROJECT_MAP_PATH = DATA_DIR / "eucap_projects.json"      # project page -> project code, from step 3
 
 logging.basicConfig(
     level=logging.INFO,
@@ -63,6 +64,14 @@ def is_valid_url(url: str | None) -> bool:
     return bool(url and url.strip().startswith("http"))
 
 
+def load_project_map(path=None) -> dict:
+    """{project page: lower(project code)}; empty when step 3 has not written the file."""
+    path = path or PROJECT_MAP_PATH
+    if not path.exists():
+        return {}
+    return {url: code.strip().lower() for url, code in json.loads(path.read_text(encoding="utf-8")).items()}
+
+
 def get_db_conn(password: str = DEFAULT_PASSWORD):
     return psycopg2.connect(**DB_DEFAULTS, password=password)
 
@@ -71,8 +80,9 @@ def get_db_conn(password: str = DEFAULT_PASSWORD):
 # Main inserter
 # ---------------------------------------------------------------------------
 class PracticeInserter:
-    def __init__(self, conn):
+    def __init__(self, conn, project_map=None):
         self.conn = conn
+        self.project_map = project_map or {}           # project page -> lower(project code)
         self.cur = conn.cursor()
 
         # caches: key -> UUID
@@ -102,29 +112,36 @@ class PracticeInserter:
         )
 
     # ------------------------------------------------------------------
+    def find_project(self, item: dict):
+        """Project id of an abstract: by its project page (step 3), else by acronym. A third of the
+        pages show no acronym, so the acronym alone cannot link their abstracts."""
+        code = self.project_map.get(item.get("project_url") or "")
+        acronym = str(item.get("project_acronym") or "").strip().lower()
+        return self.projects_by_acronym.get(code) or self.projects_by_acronym.get(acronym)
+
+    # ------------------------------------------------------------------
     def run(self, data: list[dict]):
         records_batch        = []
         distributions_batch  = []
         record_project_batch = []
 
-        skipped = 0
+        skipped = {"already stored": 0, "project not in the database": 0, "no title": 0, "no id": 0}
 
         for item in data:
             ident = (item.get("id") or "").strip()
             if not ident:
-                skipped += 1
+                skipped["no id"] += 1
                 continue
 
             # Skip if already in DB
             if ident in self.records_by_ident:
-                skipped += 1
+                skipped["already stored"] += 1
                 continue
 
             # Resolve project first — skip entirely if no match
-            acronym = str(item.get("project_acronym") or "").strip().lower()
-            proj_uuid = self.projects_by_acronym.get(acronym)
+            proj_uuid = self.find_project(item)
             if not proj_uuid:
-                skipped += 1
+                skipped["project not in the database"] += 1
                 continue
 
             title = (item.get("title") or "").strip()
@@ -135,7 +152,7 @@ class PracticeInserter:
 
             # Skip record if we still have no title
             if not title:
-                skipped += 1
+                skipped["no title"] += 1
                 continue
             url           = item.get("url", "").strip()
             rec_url       = url if is_valid_url(url) else None
@@ -176,7 +193,7 @@ class PracticeInserter:
                 proj_uuid,
             ))
 
-        logger.info(f"Skipped (no project match / already exist / no ID): {skipped}")
+        logger.info("Skipped: " + ", ".join(f"{n:,} {why}" for why, n in skipped.items()))
 
         # ---- INSERT validate.records ----
         logger.info(f"Writing {len(records_batch)} records into validate.records...")
@@ -240,7 +257,9 @@ def main():
 
     conn = get_db_conn(password=args.password)
     try:
-        inserter = PracticeInserter(conn)
+        project_map = load_project_map()
+        logger.info(f"Project pages known from step 3: {len(project_map)}")
+        inserter = PracticeInserter(conn, project_map)
         inserter.load_caches()
 
         rec_cnt, dist_cnt, rp_cnt = inserter.run(data)

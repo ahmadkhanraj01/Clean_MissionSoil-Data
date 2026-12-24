@@ -6,20 +6,24 @@ EU CAP Network (eu-cap-network.ec.europa.eu): Horizon 2020 / Horizon Europe proj
 
 ## `harvest_eucap_projects.py` (pipeline step 3)
 
-**Purpose:** a single pipeline for EU CAP projects.
-1. Scrapes the project pages: title, description, keywords (`a.chip--keyword`), website.
-2. Resolves acronym, grant number and CORDIS URL. It uses the practice-abstracts JSON, if present, as a lookup, plus a built-in override table.
-3. Upserts the projects into `harvest.projects`.
-4. Builds MCF YAML and upserts it into `harvest.items` from the scraped page data. (CORDIS partner/metadata enrichment moved to `Harvesting/CORDIS` step 4: the old EURIO SPARQL endpoint now needs an EU Login session, and fetching every factsheet here would duplicate traffic and trigger CORDIS rate limits.)
+**Purpose:** the Horizon 2020 and Horizon Europe projects of the portal (447 on 2026-12-24).
+1. Finds them with step 6's own search, paging and rate limits, so both steps see the same projects. When the portal's search is broken, it tries 3 times and exits 1, as step 6 does (see below).
+2. Reads every project page: title, acronym, description, keywords (`a.chip--keyword`), website, CORDIS link.
+3. Resolves acronym and grant number: the built-in override table, then the page, then the practice-abstracts JSON (only when the title gives the same name: step 6 matches by parts of words). A project found in `harvest.projects` by grant number, by the same title (a long one may differ at its start or end) or by the same name uses that row. When that row has only an internal id and EU CAP knows the grant number, a row with the same name and the real number is added, so step 4 can fetch its CORDIS record. Else the name comes from the title (`PoshBee: …`, `… (COASTAL)`) and the key is the internal id `eucap-<hash of the page>`.
+4. Upserts `harvest.projects`. **A row of another source is not taken over**: only its empty fields are filled, and `source` never changes (step 5 selects the EU-FarmBook projects by it).
+5. Writes `data/eucap_projects.json` (project page → project code). Step 12 links the practice abstracts with it, because about a third of them come from pages without an acronym.
+
+It writes nothing to `harvest.items`: step 4 stores the CORDIS record of every grant number.
+
+Until 2026-12-24 it opened `/projects_en` with a filter the portal ignores, read 7 menu links and stored 0 projects, but reported success.
 
 | Direction | Source / target | Details |
 |---|---|---|
 | Input | EU CAP Network project search + detail pages | live scrape (default) |
 | Input | `data/eu_cap_practice_abstracts.json` | optional lookup (project URL → grant / acronym / CORDIS) |
 | Input | file passed with `--seed-json` | optional: use this project list instead of scraping |
-| Input | `https://cordis.europa.eu/datalab/sparql` | no longer public; step 4 fetches the public CORDIS JSON + factsheet instead |
 | Output | `harvest.projects` | `source='EU CAP Network'`, plus `keywords`, `description`, `cordis_url` |
-| Output | `harvest.items` | `source='EU CAP Network'`, `resulttype='yaml'`, `itemtype='project'` |
+| Output | `data/eucap_projects.json` | project page → project code; not written in a dry run. Pages that failed keep their entry |
 
 **Database operations**
 
@@ -28,18 +32,16 @@ EU CAP Network (eu-cap-network.ec.europa.eu): Horizon 2020 / Horizon Europe proj
 | `harvest` (schema) | CREATE SCHEMA IF NOT EXISTS | n/a | n/a |
 | `harvest.projects` | CREATE TABLE IF NOT EXISTS; ALTER TABLE ADD COLUMN IF NOT EXISTS `keywords text[]`, `description text`, `cordis_url text`; UNIQUE INDEX `(code, grantnr)` | n/a | n/a |
 | `harvest.items` | CREATE TABLE IF NOT EXISTS; UNIQUE INDEX `(hash)` | n/a | n/a |
-| `harvest.projects` | INSERT (batch) | `code, title, funding, website, grantnr, source, keywords, description, cordis_url` | `ON CONFLICT (code, grantnr) DO UPDATE SET title, funding, website, source, keywords, description, cordis_url` |
-| `harvest.items` | INSERT | `identifier, identifiertype, uri, resultobject, resulttype, hash, source, itemtype, title, project` | `ON CONFLICT (hash) DO UPDATE SET resultobject, resulttype` |
-| both | SELECT count(*) | verification counts at the end | n/a |
+| `harvest.projects` | SELECT | `code, grantnr, title` (rows to reuse) | n/a |
+| `harvest.projects` | INSERT (batch) | `code, title, funding, website, grantnr, source, keywords, description, cordis_url` | `ON CONFLICT (code, grantnr) DO UPDATE`: all fields but `source` when the row is ours, else only the empty ones |
 
-One transaction for the whole run. With `--dry-run` it is rolled back at the end.
+One transaction, opened after the site has been read. With `--dry-run` it is rolled back at the end.
 
 **Run**
 ```bash
 python Harvesting/EUCAP/harvest_eucap_projects.py --dry-run --limit 5   # test, rolls back
 python Harvesting/EUCAP/harvest_eucap_projects.py                       # scrape + write
 python Harvesting/EUCAP/harvest_eucap_projects.py --seed-json data/eucap_projects_not_in_msp_testing.json
-python Harvesting/EUCAP/harvest_eucap_projects.py --skip-cordis
 ```
 
 ---

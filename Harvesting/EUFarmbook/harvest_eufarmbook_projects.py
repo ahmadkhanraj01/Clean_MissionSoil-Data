@@ -30,13 +30,15 @@ from common.db import DATA_DIR, get_connection, db_config  # noqa: E402,F401  (l
 import sys, os, time, re, json, argparse
 from pathlib import Path
 from common.database import dbInit, dbQuery
-from common.utils import require_results
+from common.eufarmbook import USER_AGENT, PageUnavailable, last_page, open_page
+from common.utils import report_shortfall, require_results
 from psycopg2.extras import execute_values
 
 GRANT_NUM_RE = re.compile(r"10\.3030/(\d+)")
 PROJECT_LINK_RE = re.compile(r"/en/projects/([a-f0-9]{16,})")
-BASE_URL = "https://eufarmbook.eu"
-PROJECTS_URL = "https://eufarmbook.eu/en/projects"
+BASE_URL = os.environ.get("EUFARMBOOK_BASE_URL", "https://eufarmbook.eu")   # a local server in tests
+PROJECTS_URL = f"{BASE_URL}/en/projects"
+RESULTS_RE = re.compile(r">\s*([\d.,]+)(?:\s|<!--.*?-->)*results\b")
 
 
 def ensure_table():
@@ -101,7 +103,7 @@ def get_best_grant(p):
 
 def batch_insert_projects(projects):
     """Fast batch insert/update into harvest.projects in a single network round-trip."""
-    rows = []
+    rows = {}            # one row per key: PostgreSQL refuses to upsert the same row twice in one statement
     for p in projects:
         code = (p.get("title") or "").strip()[:99]
         title = (p.get("subtitle") or p.get("title") or "").strip()
@@ -111,7 +113,8 @@ def batch_insert_projects(projects):
         grantnr = get_best_grant(p)
 
         if code and grantnr:
-            rows.append((code, title, funding, website, grantnr, 'EU-FarmBook', eufarmbook_url))
+            rows[(code, grantnr)] = (code, title, funding, website, grantnr, 'EU-FarmBook', eufarmbook_url)
+    rows = list(rows.values())
 
     if not rows:
         return 0
@@ -141,74 +144,56 @@ def batch_insert_projects(projects):
 
 
 
+def collect_project_links(page, listing_url, max_projects=None):
+    """(sorted project URLs, number of results the site says it has or None).
+
+    Reads every page up to the last one in the pager. A page that does not load is retried by
+    open_page and then reported: it is never taken for the end of the list."""
+    links, total, last, page_num = set(), None, 1, 1
+    while page_num <= last:
+        url = listing_url if page_num == 1 else f"{listing_url}&page={page_num}"
+        print(f"Fetching listing page {page_num}...")
+        try:
+            html = open_page(page, url, ready=PROJECT_LINK_RE.search)
+        except PageUnavailable as e:
+            print(f"Error on listing page {page_num}: {e}")
+            if page_num == 1:
+                break
+        else:
+            before = len(links)
+            links.update(f"{BASE_URL}/en/projects/{h}" for h in PROJECT_LINK_RE.findall(html))
+            last = max(last, last_page(html))
+            m = RESULTS_RE.search(html)
+            if m:
+                total = int(re.sub(r"\D", "", m.group(1)))
+            print(f"Collected {len(links)} links (+{len(links) - before}), page {page_num} of {last}")
+        if max_projects and len(links) >= max_projects:
+            break
+        page_num += 1
+    return sorted(links), total
+
+
 def scrape_eufarmbook(project_types=("Horizon 2020", "Horizon Europe"), max_projects=None, headless=True):
     """Live harvest from EU-FarmBook website using Playwright."""
     from playwright.sync_api import sync_playwright
     from bs4 import BeautifulSoup
-    from urllib.parse import quote, urljoin
-
-    def safe_content(page):
-        for _ in range(5):
-            try:
-                return page.content()
-            except Exception:
-                time.sleep(0.5)
-        return page.content()
-
-    def wait_past_anubis(page, timeout_s=30):
-        deadline = time.time() + timeout_s
-        while time.time() < deadline:
-            content = safe_content(page)
-            if "Protected by EU-FarmBook BotStopper" not in content and "Anubis" not in content:
-                if "Projects" in content:
-                    return True
-            time.sleep(0.8)
-        return False
+    from urllib.parse import quote
 
     listing_url = f"{PROJECTS_URL}?projectType={quote('_'.join(project_types))}"
     print(f"Connecting to EU-FarmBook: {listing_url}")
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless)
-        # EU-FarmBook is behind Anubis: the default HeadlessChrome UA is refused
-        # ("Oh noes!" page) and wait_past_anubis() then times out at 0 links.
-        # Same UA as harvest_eufarmbook_contributions.py.
-        page = browser.new_page(
-            user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                        "AppleWebKit/537.36 (KHTML, like Gecko) "
-                        "Chrome/124.0.0.0 Safari/537.36")
-        )
-        page.goto(listing_url, wait_until="domcontentloaded", timeout=60000)
-        wait_past_anubis(page)
-
-        links = set()
-        for page_num in range(1, 100):
-            url = listing_url if page_num == 1 else f"{listing_url}&page={page_num}"
-            print(f"Fetching listing page {page_num}...")
-            page.goto(url, wait_until="domcontentloaded", timeout=30000)
-            wait_past_anubis(page)
-
-            soup = BeautifulSoup(safe_content(page), "html.parser")
-            before = len(links)
-            for a in soup.find_all("a", href=True):
-                m = PROJECT_LINK_RE.search(a["href"])
-                if m:
-                    links.add(urljoin(BASE_URL, "/en/projects/" + m.group(1)))
-
-            gained = len(links) - before
-            print(f"Collected {len(links)} links (+{gained})")
-            if gained == 0 or (max_projects and len(links) >= max_projects):
-                break
+        page = browser.new_page(user_agent=USER_AGENT)
+        links, site_total = collect_project_links(page, listing_url, max_projects)
 
         print(f"Extracting details for {len(links)} projects...")
         all_items = []
-        for i, url in enumerate(sorted(links), 1):
+        for i, url in enumerate(links, 1):
             if max_projects and i > max_projects:
                 break
             try:
-                page.goto(url, wait_until="domcontentloaded", timeout=30000)
-                wait_past_anubis(page)
-                soup = BeautifulSoup(safe_content(page), "html.parser")
+                soup = BeautifulSoup(open_page(page, url), "html.parser")
 
                 h1 = soup.find("h1")
                 code = h1.get_text(strip=True) if h1 else None
@@ -259,6 +244,8 @@ def scrape_eufarmbook(project_types=("Horizon 2020", "Horizon Europe"), max_proj
 
     # Insert directly to DB — no JSON file
     count = batch_insert_projects(all_items)
+    if not max_projects:
+        report_shortfall(count, site_total, "EU-FarmBook projects stored")
     print(f"Done! Scraped {len(all_items)} projects, inserted {count} directly to harvest.projects.")
     return count
 

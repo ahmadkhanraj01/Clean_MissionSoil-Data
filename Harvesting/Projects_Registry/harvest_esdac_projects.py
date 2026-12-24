@@ -15,9 +15,23 @@ from common.db import DATA_DIR, get_connection, db_config  # noqa: E402,F401  (l
 # --------------------------------------------------------------------------------------------
 import requests
 from bs4 import BeautifulSoup
-import sys,time,hashlib,os
 from common.database import dbQuery
 from common.utils import require_results
+
+TIMEOUT = 60        # seconds without an answer before a site is given up
+ESDAC_URL = 'https://esdac.jrc.ec.europa.eu/projects/Eufunded/Eufunded.html'
+MISSION_URL = 'https://mission-soil-platform.ec.europa.eu/project-hub/funded-projects-under-mission-soil'
+
+
+def fetch(url, headers):
+    """HTML of a page. Raises when the site does not answer, answers an error, or sends us to the JRC
+    notice "Temporary unavailability of services" (HTTP 200; ESDAC did from 22 December 2026)."""
+    r = requests.get(url, headers=headers, timeout=TIMEOUT)
+    if "temporary-unavailability" in r.url:
+        raise RuntimeError(f"the site is temporarily closed, see {r.url}")
+    r.raise_for_status()
+    return r.text
+
 
 # CREATE TABLE IF NOT EXISTS harvest.projects
 # (
@@ -33,12 +47,6 @@ from common.utils import require_results
 def main():
     print('This harvester ingests projects from esdac and soil mission platform into the harvest.projects table')
 
-    startTime = time.perf_counter()
-    def elapsed():
-        return f"{(time.perf_counter() - startTime):0.1f}s"
-
-    # for debug, select types to harvest
-
     headers = {'Accept': 'text/html', "User-Agent": "Soilwise Harvest v0.1"}
 
     stored = {'ESDAC': 0, 'Mission soil': 0}
@@ -51,10 +59,18 @@ def main():
         except Exception as e:
             print(f"Error record {code}: {e}")
 
+    why = {}
+    def fetch_or_report(source, url):
+        """'' when a site fails, so the other site is still harvested."""
+        try:
+            return fetch(url, headers)
+        except Exception as e:
+            why[source] = str(e)
+            return ''
+
     # fetch projects from esdac
     print('Fetch ESDAC projects')
-    url = f'https://esdac.jrc.ec.europa.eu/projects/Eufunded/Eufunded.html'
-    html = requests.get(url,headers=headers).text
+    html = fetch_or_report('ESDAC', ESDAC_URL)
     soup = BeautifulSoup(html, "html.parser")
     for tbl in soup.find_all("div", {"class": "pane-content"}):
         first = True
@@ -79,8 +95,7 @@ def main():
 
     #fetch projects from mission soil
     print('Fetch Mission soil projects')
-    url = 'https://mission-soil-platform.ec.europa.eu/project-hub/funded-projects-under-mission-soil'
-    html = requests.get(url,headers=headers).text
+    html = fetch_or_report('Mission soil', MISSION_URL)
     soup = BeautifulSoup(html, "html.parser")
     for tbl in soup.find_all("table", {"class": "ecl-table"}):
         first = True
@@ -117,7 +132,9 @@ def main():
 
     for source, count in stored.items():
         if not count:
-            print(f"Error: no {source} project stored (page changed or unreachable, or see the errors above)")
+            kept = dbQuery("SELECT count(*) FROM harvest.projects WHERE lower(source) = %s", (source.lower(),))[0][0]
+            print(f"Error: no {source} project stored: {why.get(source, 'the page changed, or see the errors above')}. "
+                  f"{kept} from earlier runs stay in harvest.projects.")
     require_results(sum(stored.values()), "projects stored")
     print(f"Done: {stored}")
 
